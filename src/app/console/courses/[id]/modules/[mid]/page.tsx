@@ -13,6 +13,8 @@ export default function ModuleDetailPage() {
   const [module, setModule] = useState<any>(null)
   const [lessons, setLessons] = useState<any[]>([])
   const [title, setTitle] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [uploading, setUploading] = useState(false)
 
   const load = async () => {
     const { data: m } = await supabase.from('modules').select('*').eq('id', mid).single()
@@ -25,8 +27,20 @@ export default function ModuleDetailPage() {
 
   const addLesson = async () => {
     if (!title.trim()) return
-    await supabase.from('lessons').insert({ module_id: mid, title: title.trim(), position: lessons.length, type: 'video' })
+    setUploading(true)
+    let videoUrl = ''
+    if (file) {
+      const path = `courses/${id}/modules/${mid}/${Date.now()}-${file.name}`
+      const { error: upErr } = await supabase.storage.from('lms-videos').upload(path, file)
+      if (!upErr) {
+        const { data } = supabase.storage.from('lms-videos').getPublicUrl(path)
+        videoUrl = data.publicUrl
+      }
+    }
+    await supabase.from('lessons').insert({ module_id: mid, title: title.trim(), position: lessons.length, type: 'video', video_url: videoUrl })
     setTitle('')
+    setFile(null)
+    setUploading(false)
     await load()
   }
 
@@ -36,13 +50,17 @@ export default function ModuleDetailPage() {
     <ConsoleShell>
       <Link href={`/console/courses/${id}`} className="underline mb-4 inline-block">← Back</Link>
       <h1 className="text-2xl font-bold mb-4">{module.title}</h1>
-      <div className="flex gap-2 mb-4">
-        <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="New lesson title" className="border p-2 rounded flex-1"/>
-        <button onClick={addLesson} className="px-3 py-2 rounded text-white" style={{backgroundColor:'var(--brand)'}}>Add Lesson</button>
+      <div className="space-y-2 mb-4">
+        <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="New lesson title" className="border p-2 rounded w-full"/>
+        <input type="file" accept="video/*" onChange={e=>setFile(e.target.files?.[0]||null)} className="block"/>
+        <button onClick={addLesson} disabled={uploading} className="px-3 py-2 rounded text-white" style={{backgroundColor:'var(--brand)'}}>{uploading ? 'Uploading...' : 'Add Lesson'}</button>
       </div>
       <h2 className="font-semibold mb-2">Lessons</h2>
       <ul className="list-disc pl-6">
-        {lessons.map(l => <li key={l.id}>{l.title} <span className="text-sm text-[var(--muted)]">({l.type})</span></li>)}
+        {lessons.map(l => <li key={l.id}>
+          {l.title} <span className="text-sm text-[var(--muted)]">({l.type})</span>
+          {l.video_url && <a href={l.video_url} target="_blank" className="ml-2 underline text-sm">video</a>}
+        </li>)}
         {lessons.length === 0 && <li className="text-[var(--muted)]">No lessons yet</li>}
       </ul>
     </ConsoleShell>
