@@ -2,9 +2,17 @@
 
 import { ConsoleShell } from '@/components/ConsoleShell'
 import { useTenant } from '@/lib/tenant/TenantContext'
+import { useEffect } from 'react'
 
 export default function BillingPage(){
   const { currentTenant } = useTenant()
+
+  useEffect(() => {
+    const s = document.createElement('script')
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    s.async = true
+    document.body.appendChild(s)
+  }, [])
 
   const upgrade = async () => {
     const res = await fetch('/api/payments/create-order', {
@@ -13,7 +21,20 @@ export default function BillingPage(){
       body: JSON.stringify({ tenantId: currentTenant?.id, planId:'growth', amount: 4999 })
     })
     const { order } = await res.json()
-    alert('Order created: '+order.id+'\nIntegrate Razorpay Checkout here')
+    const options = {
+      key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+      amount: order.amount,
+      currency: order.currency,
+      name: 'D-Axis LMS',
+      description: 'Plan upgrade',
+      order_id: order.id,
+      handler: async function (response:any){
+        await fetch('/api/payments/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(response) })
+        alert('Payment successful')
+      }
+    }
+    const rzp = new (window as any).Razorpay(options)
+    rzp.open()
   }
 
   return (
