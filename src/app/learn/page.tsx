@@ -41,6 +41,11 @@ export default function LearnPage(){
     setCurrentLesson(data?.[0] ?? null)
   }
 
+  useEffect(() => {
+    if (!user || !currentLesson) return
+    supabase.from('lesson_progress').upsert({ user_id: user.id, lesson_id: currentLesson.id, completed_at: new Date().toISOString() }, { onConflict: 'user_id,lesson_id' })
+  }, [user, currentLesson?.id])
+
   return (
     <div className="p-8 grid grid-cols-3 gap-6">
       <div className="col-span-1">
