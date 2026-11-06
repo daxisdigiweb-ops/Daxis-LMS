@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from 'react'
 import { useTenant } from '@/lib/tenant/TenantContext'
+import { useAuth } from '@/lib/auth/AuthProvider'
 import { supabase } from '@/lib/supabase/client'
 
 export default function LearnPage(){
   const { currentTenantId } = useTenant()
+  const { user } = useAuth()
   const [courses, setCourses] = useState<any[]>([])
   const [selected, setSelected] = useState<any>(null)
   const [modules, setModules] = useState<any[]>([])
@@ -13,9 +15,12 @@ export default function LearnPage(){
   const [currentLesson, setCurrentLesson] = useState<any>(null)
 
   useEffect(() => {
-    if (!currentTenantId) return
-    supabase.from('courses').select('*').eq('tenant_id', currentTenantId).eq('status','published').then(({ data }) => setCourses(data ?? []))
-  }, [currentTenantId])
+    if (!currentTenantId || !user) return
+    supabase.from('enrollments').select('course_id, courses!inner(id,title,status,tenant_id)').eq('user_id', user.id).eq('courses.tenant_id', currentTenantId).eq('courses.status','published').then(({ data }) => {
+      const cs = (data ?? []).map(d => d.courses)
+      setCourses(cs)
+    })
+  }, [currentTenantId, user])
 
   useEffect(() => {
     if (!selected) return
