@@ -6,6 +6,7 @@ import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
 import { AuthProvider } from "@/lib/auth/AuthProvider"
 import { TenantProvider } from "@/lib/tenant/TenantContext"
+import { TenantBranding } from "@/components/TenantBranding"
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,6 +35,7 @@ export default function RootLayout({
       >
         <AuthProvider>
           <TenantProvider>
+            <TenantBranding />
             <TooltipProvider>
               <Toaster />
               {children}
