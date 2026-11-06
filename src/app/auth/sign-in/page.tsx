@@ -15,10 +15,18 @@ export default function SignInPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
-    const { error } = await supabase.auth.signInWithPassword({ email, password })
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     setLoading(false)
     if (error) setError(error.message)
-    else router.push('/')
+    else {
+      const userId = data.user?.id
+      if (userId) {
+        await supabase.from('profiles').upsert({ id: userId, email })
+      }
+      const { data: superRow } = await supabase.from('super_admins').select('user_id').eq('user_id', userId).maybeSingle()
+      if (superRow) router.push('/admin')
+      else router.push('/console')
+    }
   }
 
   const handleSignUp = async (e: React.FormEvent) => {
