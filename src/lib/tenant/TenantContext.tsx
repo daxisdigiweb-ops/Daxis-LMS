@@ -50,7 +50,7 @@ export function TenantProvider({ children }: { children: React.ReactNode }) {
         .eq('user_id', user.id)
         .eq('is_active', true)
       if (!error && data) {
-        const t = data.map(d => d.tenants as Tenant).filter(Boolean)
+        const t = (data as any[]).map(d => d.tenants).filter(Boolean) as Tenant[]
         setTenants(t)
         if (t.length && !currentTenantId) {
           setCurrentTenantId(t[0].id)

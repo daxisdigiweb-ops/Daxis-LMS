@@ -1,0 +1,1 @@
+export default function TeachPage(){ return <div>Teach Dashboard</div> }

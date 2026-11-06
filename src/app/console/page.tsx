@@ -1,0 +1,1 @@
+export default function ConsolePage(){ return <div>Institute Console</div> }

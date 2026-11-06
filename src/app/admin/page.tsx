@@ -1,0 +1,1 @@
+export default function AdminPage(){ return <div>Super Admin Console</div> }
