@@ -91,6 +91,12 @@ export default function LearnPage(){
       <div className="col-span-2">
         <h1 className="text-2xl font-bold mb-4">Learner Home & Course Player</h1>
         {selected && <p className="mb-2 text-sm">Progress: {progressPct}%</p>}
+        {progressPct >= 100 && selected && (
+          <div className="mb-4 p-3 border rounded bg-green-50">
+            <p className="font-semibold">Course completed! 🎉</p>
+            <button className="mt-2 px-3 py-1 rounded bg-green-600 text-white">Download Certificate</button>
+          </div>
+        )}
         {currentLesson?.video_url ? (
           <video src={currentLesson.video_url} controls className="w-full rounded border" />
         ) : <p className="text-[var(--muted)]">Select a course to start learning.</p>}
