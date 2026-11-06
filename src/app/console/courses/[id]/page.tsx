@@ -29,11 +29,20 @@ export default function CourseDetailPage() {
     await load()
   }
 
+  const togglePublish = async () => {
+    const newStatus = course.status === 'published' ? 'draft' : 'published'
+    await supabase.from('courses').update({ status: newStatus }).eq('id', id)
+    await load()
+  }
+
   if (!course) return <ConsoleShell><p>Loading...</p></ConsoleShell>
   return (
     <ConsoleShell>
       <Link href="/console/courses" className="underline mb-4 inline-block">← Back</Link>
-      <h1 className="text-2xl font-bold mb-4">{course.title}</h1>
+      <div className="flex items-center gap-4">
+        <h1 className="text-2xl font-bold mb-4">{course.title}</h1>
+        <button onClick={togglePublish} className="px-3 py-1 rounded border">{course.status === 'published' ? 'Unpublish' : 'Publish'}</button>
+      </div>
       <p>Status: {course.status}</p>
       <div className="mt-6">
         <div className="flex gap-2 mb-2">
