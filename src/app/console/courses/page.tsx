@@ -12,6 +12,7 @@ export default function CoursesPage() {
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [title, setTitle] = useState('')
+  const [error, setError] = useState('')
 
   const refresh = async () => {
     if (!currentTenantId) return
@@ -23,9 +24,23 @@ export default function CoursesPage() {
 
   useEffect(() => { refresh() }, [currentTenantId])
 
+  const slugify = (s:string) => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
   const createCourse = async () => {
     if (!currentTenantId || !title.trim()) return
-    await supabase.from('courses').insert({ tenant_id: currentTenantId, title: title.trim(), status: 'draft' })
+    setError('')
+    let base = slugify(title.trim())
+    let slug = base
+    let suffix = 2
+    while (true) {
+      const { data: existing } = await supabase.from('courses').select('slug').eq('tenant_id', currentTenantId).eq('slug', slug).maybeSingle()
+      if (!existing) break
+      slug = `${base}-${suffix++}`
+    }
+    const { error: insErr } = await supabase.from('courses').insert({ tenant_id: currentTenantId, title: title.trim(), slug, status: 'draft' })
+    if (insErr) {
+      setError(insErr.message || 'Failed to create course')
+      return
+    }
     setTitle('')
     setShowModal(false)
     await refresh()
@@ -48,7 +63,8 @@ export default function CoursesPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-xl w-[90%] max-w-md">
             <h2 className="text-lg font-semibold mb-4">New Course</h2>
-            <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Course title" className="w-full border p-2 rounded mb-4"/>
+            <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Course title" className="w-full border p-2 rounded mb-2"/>
+            {error && <div className="text-sm text-red-600 mb-3">{error}</div>}
             <div className="flex justify-end gap-2">
               <button onClick={()=>setShowModal(false)} className="px-3 py-1 border rounded">Cancel</button>
               <button onClick={createCourse} className="px-3 py-1 rounded text-white bg-[var(--brand)]">Create</button>

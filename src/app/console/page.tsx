@@ -17,10 +17,11 @@ export default function ConsolePage() {
     const load = async () => {
       if (!currentTenant?.id) return
       const tenantId = currentTenant.id
+      const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(),1).toISOString()
       const [mRes, cRes, eRes, tRes] = await Promise.all([
         supabase.from('memberships').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).eq('role','student').eq('is_active', true),
         supabase.from('courses').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId),
-        supabase.from('enrollments').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).gte('created_at', new Date(new Date().getFullYear(), new Date().getMonth(),1).toISOString()),
+        supabase.from('enrollments').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).gte('started_at', monthStart),
         supabase.from('support_tickets').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).neq('status','resolved').neq('status','closed')
       ])
       setStats({
@@ -32,9 +33,11 @@ export default function ConsolePage() {
 
       const now = new Date()
       const in7 = new Date(); in7.setDate(now.getDate()+7)
-      const { data: live } = await supabase.from('live_sessions').select('title,start_at,type').eq('tenant_id', tenantId).gte('start_at', now.toISOString()).lte('start_at', in7.toISOString()).order('start_at', { ascending:true }).limit(10)
-      const { data: book } = await supabase.from('bookings').select('title,start_at,type').eq('tenant_id', tenantId).gte('start_at', now.toISOString()).lte('start_at', in7.toISOString()).order('start_at', { ascending:true }).limit(10)
-      const merged = [...(live||[]), ...(book||[])].sort((a,b)=> new Date(a.start_at).getTime() - new Date(b.start_at).getTime())
+      const { data: live } = await supabase.from('live_sessions').select('title,starts_at').eq('tenant_id', tenantId).gte('starts_at', now.toISOString()).lte('starts_at', in7.toISOString()).order('starts_at', { ascending:true }).limit(10)
+      const { data: book } = await supabase.from('bookings').select('starts_at, session_types!inner(title)').eq('tenant_id', tenantId).eq('status','confirmed').gte('starts_at', now.toISOString()).lte('starts_at', in7.toISOString()).order('starts_at', { ascending:true }).limit(10)
+      const liveItems = (live||[]).map(l=>({ title:l.title, starts_at:l.starts_at, type:'Live class' }))
+      const bookItems = (book||[]).map(b=>({ title:b.session_types?.title || 'Consultation', starts_at:b.starts_at, type:'Consultation' }))
+      const merged = [...liveItems, ...bookItems].sort((a,b)=> new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())
       setUpcoming(merged)
       setLoading(false)
     }
@@ -104,12 +107,12 @@ export default function ConsolePage() {
             {upcoming.length===0 ? (
               <div className="text-sm text-[var(--muted)]">Nothing scheduled</div>
             ) : upcoming.map(item=>(
-              <div key={item.title+item.start_at} className="flex gap-3">
-                <div className="text-xs bg-red-50 text-red-700 rounded p-2 w-16">{new Date(item.start_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+              <div key={item.title+item.starts_at} className="flex gap-3">
+                <div className="text-xs bg-red-50 text-red-700 rounded p-2 w-16">{new Date(item.starts_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
                 <div className="flex-1">
                   <div className="text-sm font-medium">{item.title}</div>
                 </div>
-                <span className="text-[10px] px-2 py-1 rounded-full border">{item.type || 'Event'}</span>
+                <span className="text-[10px] px-2 py-1 rounded-full border">{item.type}</span>
               </div>
             ))}
           </div>
