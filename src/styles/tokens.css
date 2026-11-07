@@ -1,10 +1,10 @@
 :root {
-  --brand: #1F3A5F;
-  --accent: #0E7C7B;
-  --background: #FFFFFF;
+  --brand: #D93C3C;
+  --accent: #7C3AED;
+  --background: #F7F8FA;
   --surface: #F7F8FA;
   --surface-2: #EEF1F5;
-  --border: #DDE2E9;
+  --border: #E7E9EF;
   --foreground: #16202E;
   --muted: #5B6675;
   --success: #1E7F4F;
@@ -13,5 +13,9 @@
   --warning-bg: #FFF4D6;
   --danger: #B3261E;
   --danger-bg: #FDECEA;
+  --whatsapp: #25D366;
+  --review-purple: #7C3AED;
+  --sidebar: #1A1F2E;
+  --card: #FFFFFF;
   --radius: 10px;
 }
