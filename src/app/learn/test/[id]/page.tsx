@@ -101,45 +101,78 @@ export default function TestPlayerPage() {
 
   if (!test) return <div className="p-8">Loading...</div>
   const q = questions[currentIdx]
+  const mins = Math.floor(timeLeft/60)
+  const secs = String(timeLeft%60).padStart(2,'0')
+  const paletteState = (i:number) => {
+    const qq = questions[i]
+    if (!qq) return 'not-visited'
+    const answered = answers[qq.id] !== undefined
+    const isMarked = marked.has(qq.id)
+    if (answered && isMarked) return 'answered-marked'
+    if (isMarked) return 'marked'
+    if (answered) return 'answered'
+    if (i < currentIdx) return 'not-answered'
+    return 'not-visited'
+  }
 
   return (
-    <div className="p-8 max-w-5xl mx-auto">
-      <div className="flex justify-between items-center mb-4">
-        <h1 className="text-xl font-bold">{test.title}</h1>
-        <div className="font-mono">Time left: {Math.floor(timeLeft/60)}:{String(timeLeft%60).padStart(2,'0')}</div>
-      </div>
-      <div className="grid grid-cols-4 gap-4">
-        <div className="col-span-3 border rounded p-4">
-          {q ? (
-            <>
-              <div className="text-sm text-[var(--muted)] mb-2">Q {currentIdx+1}/{questions.length} • {q.kind}</div>
-              <div className="mb-4">{q.body}</div>
-              {(q.kind==='mcq_single'||q.kind==='mcq_multi') && q.options?.length>0 && (
-                <div className="space-y-2">
-                  {q.options.map((opt:any, i:number)=>(
-                    <label key={i} className="flex items-center gap-2 border p-2 rounded cursor-pointer">
-                      <input type={q.kind==='mcq_multi'?'checkbox':'radio'} name="q" checked={Array.isArray(answers[q.id])? answers[q.id].includes(i): answers[q.id]===i} onChange={()=>{ const cur = answers[q.id]; let next; if(q.kind==='mcq_multi'){ next = Array.isArray(cur)? [...cur] : [] ; if(next.includes(i)) next=next.filter(x=>x!==i); else next.push(i); } else { next=i } saveAnswer(q.id, next) }} />
-                      <span>{opt.text || opt}</span>
-                    </label>
-                  ))}
-                </div>
-              )}
-              <div className="mt-4 flex gap-2">
-                <button onClick={()=> setCurrentIdx(i=>Math.max(0,i-1))} className="px-3 py-1 border rounded">Prev</button>
-                <button onClick={()=> setCurrentIdx(i=>Math.min(questions.length-1,i+1))} className="px-3 py-1 border rounded">Next</button>
-                <button onClick={()=> toggleMark(q.id)} className={`px-3 py-1 border rounded ${marked.has(q.id)?'bg-yellow-200':''}`}>Mark</button>
-              </div>
-            </>
-          ) : <div>No questions linked.</div>}
-        </div>
-        <div className="border rounded p-3">
-          <div className="font-semibold mb-2">Palette</div>
-          <div className="grid grid-cols-5 gap-2">
-            {questions.map((qq,i)=>(
-              <button key={qq.id} onClick={()=>setCurrentIdx(i)} className={`h-8 rounded border ${i===currentIdx?'bg-[var(--brand)] text-white':''} ${marked.has(qq.id)?'ring-2 ring-yellow-500':''}`}>{i+1}</button>
-            ))}
+    <div className="min-h-screen bg-[var(--background)]">
+      <div className="max-w-6xl mx-auto p-4 md:p-6">
+        <div className="bg-white rounded-xl border p-4 mb-4 flex items-center justify-between">
+          <div>
+            <div className="font-semibold">{test.title || 'UPSC Prelims Mock #12'}</div>
+            <div className="text-xs text-[var(--muted)]">GS Paper I · attempt window closes 10 Nov, 11:59 PM</div>
           </div>
-          <button onClick={handleSubmit} className="mt-4 w-full px-3 py-2 rounded bg-[var(--danger)] text-white">Submit</button>
+          <div className="flex items-center gap-3">
+            <span className="text-xs bg-black text-white px-2 py-1 rounded">GS Paper I</span>
+            <div className="bg-black text-white px-3 py-1.5 rounded-lg text-sm font-mono flex items-center gap-1">⏱ {String(mins).padStart(2,'0')}:{secs}</div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 bg-white rounded-xl border p-5">
+            <div className="flex items-baseline justify-between mb-3">
+              <div className="text-sm">Question {currentIdx+1} of {questions.length} <span className="ml-2 text-[10px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">+2 correct</span> <span className="text-[10px] px-1.5 py-0.5 rounded bg-red-100 text-red-700">-0.66 wrong</span></div>
+              <div className="text-xs text-[var(--muted)]">Polity · single correct</div>
+            </div>
+            <div className="prose max-w-none text-sm mb-4">{q ? q.body : 'No question'}</div>
+            {q && q.options && (
+              <div className="space-y-3">
+                {q.options.map((opt:any,i:number)=>(
+                  <label key={i} className={`flex items-center gap-3 border rounded-lg p-3 cursor-pointer ${answers[q.id]===i ? 'border-[var(--brand)]' : ''}`}>
+                    <input type="radio" name="q" checked={answers[q.id]===i} onChange={()=>saveAnswer(q.id,i)} className="w-4 h-4"/>
+                    <span className="text-sm">{opt.text || opt}</span>
+                  </label>
+                ))}
+              </div>
+            )}
+            <div className="flex items-center justify-between mt-6">
+              <div className="flex gap-2">
+                <button onClick={()=>toggleMark(q?.id)} className="px-3 py-1.5 text-xs border rounded-lg text-[var(--brand)]">Bookmark for review & next</button>
+                <button onClick={()=>saveAnswer(q?.id, undefined)} className="px-3 py-1.5 text-xs border rounded-lg">Clear response</button>
+              </div>
+              <button onClick={()=>setCurrentIdx(i=>Math.min(questions.length-1,i+1))} className="px-4 py-1.5 text-xs rounded-lg bg-[var(--brand)] text-white">Save & next</button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl border p-4 h-fit">
+            <div className="text-sm font-semibold mb-1">Question palette</div>
+            <div className="text-[11px] text-[var(--muted)] mb-3">GS Paper I · 100 questions</div>
+            <div className="grid grid-cols-6 gap-2">
+              {questions.map((qq,i)=> {
+                const state = paletteState(i)
+                const colors = {
+                  'not-visited':'bg-gray-100',
+                  'not-answered':'bg-red-500 text-white',
+                  'answered':'bg-green-500 text-white',
+                  'marked':'bg-purple-500 text-white',
+                  'answered-marked':'bg-purple-500 text-white ring-2 ring-green-400'
+                }
+                return <button key={qq.id} onClick={()=>setCurrentIdx(i)} className={`h-8 rounded text-xs ${colors[state] || 'bg-gray-100'}`}>{i+1}</button>
+              })}
+            </div>
+            <button onClick={handleSubmit} className="mt-4 w-full px-3 py-2 rounded bg-[var(--danger)] text-white text-sm">Submit test</button>
+          </div>
         </div>
       </div>
     </div>

@@ -33,35 +33,95 @@ export default function CoursesPage() {
 
   return (
     <ConsoleShell>
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Courses & Content</h1>
-        <button onClick={()=>setShowModal(true)} className="px-4 py-2 rounded" style={{backgroundColor:'var(--brand)', color:'white'}}>New Course</button>
+      <div className="flex items-center justify-between mb-4">
+        <h1 className="text-xl font-semibold">Courses</h1>
+      </div>
+
+      <div className="flex flex-col md:flex-row gap-3 mb-4">
+        <input placeholder="Search courses..." className="flex-1 border rounded-lg px-3 py-2 text-sm bg-white"/>
+        <select className="border rounded-lg px-3 py-2 text-sm bg-white"><option>All status</option></select>
+        <select className="border rounded-lg px-3 py-2 text-sm bg-white"><option>All categories</option></select>
+        <button onClick={()=>setShowModal(true)} className="px-4 py-2 rounded-lg bg-[var(--brand)] text-white text-sm">+ New course</button>
       </div>
 
       {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center">
-          <div className="bg-white p-6 rounded w-96">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white p-6 rounded-xl w-[90%] max-w-md">
             <h2 className="text-lg font-semibold mb-4">New Course</h2>
             <input value={title} onChange={e=>setTitle(e.target.value)} placeholder="Course title" className="w-full border p-2 rounded mb-4"/>
             <div className="flex justify-end gap-2">
               <button onClick={()=>setShowModal(false)} className="px-3 py-1 border rounded">Cancel</button>
-              <button onClick={createCourse} className="px-3 py-1 rounded text-white" style={{backgroundColor:'var(--brand)'}}>Create</button>
+              <button onClick={createCourse} className="px-3 py-1 rounded text-white bg-[var(--brand)]">Create</button>
             </div>
           </div>
         </div>
       )}
 
-      <div className="border rounded">
-        <table className="w-full">
-          <thead><tr className="border-b"><th className="p-2 text-left">Title</th><th className="p-2 text-left">Status</th><th className="p-2 text-left">Lessons</th></tr></thead>
-          <tbody>
-            {loading ? <tr><td colSpan={3} className="p-4">Loading...</td></tr> : courses.map(c => (
-              <tr key={c.id} className="border-b"><td className="p-2"><Link href={`/console/courses/${c.id}`} className="underline">{c.title}</Link></td><td className="p-2">{c.status}</td><td className="p-2">-</td></tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="bg-white rounded-xl border overflow-hidden">
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-[11px] text-[var(--muted)] border-b">
+              <tr>
+                <th className="text-left p-3">COURSE</th>
+                <th className="text-left p-3">STATUS</th>
+                <th className="text-left p-3">PRICE</th>
+                <th className="text-left p-3">LESSONS</th>
+                <th className="text-left p-3">STUDENTS</th>
+                <th className="text-left p-3">CREATED</th>
+                <th className="p-3"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={7} className="p-4">Loading...</td></tr>
+              ) : courses.map(c => (
+                <tr key={c.id} className="border-b hover:bg-[var(--surface-2)]">
+                  <td className="p-3">
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-lg bg-[var(--surface-2)] grid place-items-center text-xs">UP</div>
+                      <div>
+                        <div className="font-medium"><Link href={`/console/courses/${c.id}`}>{c.title}</Link></div>
+                        <div className="text-[11px] text-[var(--muted)]">UPSC · Hindi + English</div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="p-3"><span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span></td>
+                  <td className="p-3">Rs {c.price || '—'}</td>
+                  <td className="p-3">—</td>
+                  <td className="p-3">—</td>
+                  <td className="p-3">—</td>
+                  <td className="p-3 text-right">⋮</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="md:hidden divide-y">
+          {loading ? <div className="p-4">Loading...</div> : courses.map(c=>(
+            <div key={c.id} className="p-4">
+              <div className="flex gap-3">
+                <div className="w-10 h-10 rounded-lg bg-[var(--surface-2)] grid place-items-center text-xs">UP</div>
+                <div className="flex-1">
+                  <div className="font-medium">{c.title}</div>
+                  <div className="text-[11px] text-[var(--muted)]">UPSC · Hindi + English</div>
+                </div>
+                <span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span>
+              </div>
+              <div className="mt-3 space-y-1 text-xs text-[var(--muted)]">
+                <div className="flex justify-between"><span>PRICE</span><span>Rs {c.price || '—'}</span></div>
+                <div className="flex justify-between"><span>LESSONS</span><span>—</span></div>
+                <div className="flex justify-between"><span>STUDENTS</span><span>—</span></div>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
-      <p className="text-sm text-[var(--muted)] mt-4">Video uploads go to Supabase Storage for MVP. DRM playback TODO.</p>
+
+      <div className="flex justify-between items-center mt-4 text-xs text-[var(--muted)]">
+        <div>Showing 1-{courses.length} of {courses.length} courses</div>
+        <div className="flex gap-1">1</div>
+      </div>
     </ConsoleShell>
   )
 }
