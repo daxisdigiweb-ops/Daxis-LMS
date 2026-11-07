@@ -58,64 +58,73 @@ export default function CoursesPage() {
       )}
 
       <div className="bg-white rounded-xl border overflow-hidden">
-        <div className="hidden md:block overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead className="text-[11px] text-[var(--muted)] border-b">
-              <tr>
-                <th className="text-left p-3">COURSE</th>
-                <th className="text-left p-3">STATUS</th>
-                <th className="text-left p-3">PRICE</th>
-                <th className="text-left p-3">LESSONS</th>
-                <th className="text-left p-3">STUDENTS</th>
-                <th className="text-left p-3">CREATED</th>
-                <th className="p-3"></th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                <tr><td colSpan={7} className="p-4">Loading...</td></tr>
-              ) : courses.map(c => (
-                <tr key={c.id} className="border-b hover:bg-[var(--surface-2)]">
-                  <td className="p-3">
-                    <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-[var(--surface-2)] grid place-items-center text-xs">UP</div>
-                      <div>
-                        <div className="font-medium"><Link href={`/console/courses/${c.id}`}>{c.title}</Link></div>
-                        <div className="text-[11px] text-[var(--muted)]">UPSC · Hindi + English</div>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="p-3"><span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span></td>
-                  <td className="p-3">Rs {c.price || '—'}</td>
-                  <td className="p-3">—</td>
-                  <td className="p-3">—</td>
-                  <td className="p-3">—</td>
-                  <td className="p-3 text-right">⋮</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="md:hidden divide-y">
-          {loading ? <div className="p-4">Loading...</div> : courses.map(c=>(
-            <div key={c.id} className="p-4">
-              <div className="flex gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[var(--surface-2)] grid place-items-center text-xs">UP</div>
-                <div className="flex-1">
-                  <div className="font-medium">{c.title}</div>
-                  <div className="text-[11px] text-[var(--muted)]">UPSC · Hindi + English</div>
-                </div>
-                <span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span>
-              </div>
-              <div className="mt-3 space-y-1 text-xs text-[var(--muted)]">
-                <div className="flex justify-between"><span>PRICE</span><span>Rs {c.price || '—'}</span></div>
-                <div className="flex justify-between"><span>LESSONS</span><span>—</span></div>
-                <div className="flex justify-between"><span>STUDENTS</span><span>—</span></div>
-              </div>
+        {loading ? (
+          <div className="p-4">Loading...</div>
+        ) : courses.length===0 ? (
+          <div className="p-8 text-center">
+            <div className="text-[var(--muted)] mb-3">No courses yet. Create your first course.</div>
+            <button onClick={()=>setShowModal(true)} className="px-4 py-2 rounded-lg bg-[var(--brand)] text-white text-sm">+ New course</button>
+          </div>
+        ) : (
+          <>
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead className="text-[11px] text-[var(--muted)] border-b">
+                  <tr>
+                    <th className="text-left p-3">COURSE</th>
+                    <th className="text-left p-3">STATUS</th>
+                    <th className="text-left p-3">PRICE</th>
+                    <th className="text-left p-3">LESSONS</th>
+                    <th className="text-left p-3">STUDENTS</th>
+                    <th className="text-left p-3">CREATED</th>
+                    <th className="p-3"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {courses.map(c => (
+                    <tr key={c.id} className="border-b hover:bg-[var(--surface-2)]">
+                      <td className="p-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg bg-[var(--surface-2)] grid place-items-center text-xs">UP</div>
+                          <div>
+                            <div className="font-medium"><Link href={`/console/courses/${c.id}`}>{c.title}</Link></div>
+                            <div className="text-[11px] text-[var(--muted)]">{c.language || ''}</div>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-3"><span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span></td>
+                      <td className="p-3">Rs {c.price || '—'}</td>
+                      <td className="p-3">—</td>
+                      <td className="p-3">—</td>
+                      <td className="p-3">—</td>
+                      <td className="p-3 text-right">⋮</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ))}
-        </div>
+
+            <div className="md:hidden divide-y">
+              {courses.map(c=>(
+                <div key={c.id} className="p-4">
+                  <div className="flex gap-3">
+                    <div className="w-10 h-10 rounded-lg bg-[var(--surface-2)] grid place-items-center text-xs">UP</div>
+                    <div className="flex-1">
+                      <div className="font-medium">{c.title}</div>
+                      <div className="text-[11px] text-[var(--muted)]">{c.language || ''}</div>
+                    </div>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span>
+                  </div>
+                  <div className="mt-3 space-y-1 text-xs text-[var(--muted)]">
+                    <div className="flex justify-between"><span>PRICE</span><span>Rs {c.price || '—'}</span></div>
+                    <div className="flex justify-between"><span>LESSONS</span><span>—</span></div>
+                    <div className="flex justify-between"><span>STUDENTS</span><span>—</span></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
       </div>
 
       <div className="flex justify-between items-center mt-4 text-xs text-[var(--muted)]">
