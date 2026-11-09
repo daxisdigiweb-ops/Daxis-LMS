@@ -1,0 +1,1782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D-Axis LMS — UI Prototype</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ================= PROTOTYPE SWITCHER ================= -->
+<header class="proto-bar">
+  <div class="proto-row1">
+    <div class="proto-brand"><span class="logo-dot">D</span>D-Axis LMS <em>· clickable UI prototype — sample data only, no backend</em></div>
+    <nav class="proto-groups" id="protoGroups">
+      <button class="proto-group active" data-group="admin">ADMIN</button>
+      <button class="proto-group" data-group="student">STUDENT</button>
+      <button class="proto-group" data-group="public">PUBLIC</button>
+    </nav>
+  </div>
+  <div class="proto-row2" data-links="admin">
+    <a class="proto-link" href="#/admin/dashboard"><span class="proto-num">1</span>Dashboard</a>
+    <a class="proto-link" href="#/admin/courses"><span class="proto-num">2</span>Courses</a>
+    <a class="proto-link" href="#/admin/students"><span class="proto-num">3</span>Students</a>
+    <a class="proto-link" href="#/admin/student-detail"><span class="proto-num">4</span>Student detail</a>
+    <a class="proto-link" href="#/admin/live-classes"><span class="proto-num">5</span>Live classes</a>
+    <a class="proto-link" href="#/admin/consultations"><span class="proto-num">6</span>Consultations</a>
+    <a class="proto-link" href="#/admin/tests"><span class="proto-num">7</span>Test builder</a>
+    <a class="proto-link" href="#/admin/fees"><span class="proto-num">8</span>Fees &amp; payments</a>
+    <a class="proto-link" href="#/admin/batches">Batches</a>
+    <a class="proto-link" href="#/admin/support">Support</a>
+    <a class="proto-link" href="#/admin/reports">Reports</a>
+    <a class="proto-link" href="#/admin/settings">Settings</a>
+  </div>
+  <div class="proto-row2 hide" data-links="student">
+    <a class="proto-link" href="#/student/home"><span class="proto-num">9</span>Home</a>
+    <a class="proto-link" href="#/student/course-player"><span class="proto-num">10</span>Course player</a>
+    <a class="proto-link" href="#/student/test-player"><span class="proto-num">11</span>Test player</a>
+    <a class="proto-link" href="#/student/test-result"><span class="proto-num">12</span>Test result</a>
+    <a class="proto-link" href="#/student/my-courses">My courses</a>
+    <a class="proto-link" href="#/student/tests">Tests</a>
+    <a class="proto-link" href="#/student/live">Live classes</a>
+    <a class="proto-link" href="#/student/doubts">Doubts</a>
+    <a class="proto-link" href="#/student/profile">Profile</a>
+  </div>
+  <div class="proto-row2 hide" data-links="public">
+    <a class="proto-link" href="#/public/course"><span class="proto-num">13</span>Course sales page</a>
+    <a class="proto-link" href="#/public/consult"><span class="proto-num">14</span>Consultation booking</a>
+    <a class="proto-link" href="#/public/checkout"><span class="proto-num">15</span>Checkout</a>
+  </div>
+</header>
+
+<!-- ================= ADMIN SHELL ================= -->
+<div class="shell shell-admin" id="shell-admin">
+  <aside class="sidebar">
+    <div class="inst-switch">
+      <button class="inst-btn" id="instBtn">
+        <span class="inst-logo" id="instLogo">R</span>
+        <span class="inst-meta"><b id="instName">Rise IAS Academy</b><i id="instSub">riseias.daxis.in</i></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+      </button>
+      <div class="inst-menu" id="instMenu">
+        <button class="inst-opt active" data-name="Rise IAS Academy" data-sub="riseias.daxis.in" data-logo="R">
+          <span class="inst-logo" style="width:30px;height:30px;font-size:13px;background:#D93C3C">R</span>
+          <span><b>Rise IAS Academy</b><span>UPSC · SSC · Banking</span></span>
+          <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button class="inst-opt" data-name="Ace NEET Classes" data-sub="aceneet.daxis.in" data-logo="A">
+          <span class="inst-logo" style="width:30px;height:30px;font-size:13px;background:#4F46E5">A</span>
+          <span><b>Ace NEET Classes</b><span>NEET · JEE</span></span>
+          <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+        <button class="inst-opt" data-name="Sharma IELTS Studio" data-sub="sharmaielts.daxis.in" data-logo="S">
+          <span class="inst-logo" style="width:30px;height:30px;font-size:13px;background:#0E9F6E">S</span>
+          <span><b>Sharma IELTS Studio</b><span>IELTS · PTE</span></span>
+          <svg class="tick" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <nav class="side-nav">
+      <a class="side-link" data-nav="dashboard" href="#/admin/dashboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>Dashboard</a>
+      <a class="side-link" data-nav="courses" href="#/admin/courses"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Courses</a>
+      <a class="side-link" data-nav="students" href="#/admin/students"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Students</a>
+      <a class="side-link" data-nav="batches" href="#/admin/batches"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>Batches</a>
+      <a class="side-link" data-nav="live-classes" href="#/admin/live-classes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Live classes</a>
+      <a class="side-link" data-nav="consultations" href="#/admin/consultations"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><circle cx="12" cy="16" r="1.4" fill="currentColor" stroke="none"/></svg>Consultations</a>
+      <a class="side-link" data-nav="tests" href="#/admin/tests"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>Tests</a>
+      <a class="side-link" data-nav="fees" href="#/admin/fees"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>Fees &amp; payments</a>
+      <a class="side-link" data-nav="support" href="#/admin/support"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Support</a>
+      <a class="side-link" data-nav="reports" href="#/admin/reports"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>Reports</a>
+      <a class="side-link" data-nav="settings" href="#/admin/settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>Settings</a>
+    </nav>
+    <div class="side-user">
+      <span class="avatar a3">AS</span>
+      <div><b>Ananya Sharma</b><i>Institute admin</i></div>
+      <button class="icon-btn" data-toast="Prototype only — no login/logout flow" title="Log out"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg></button>
+    </div>
+  </aside>
+  <div class="side-overlay" id="sideOverlay"></div>
+
+  <div class="admin-body">
+    <header class="admin-top">
+      <button class="icon-btn hamburger" id="hamburger" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
+      <h1 id="pageTitle">Dashboard</h1>
+      <div class="top-search search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input class="input" placeholder="Search students, courses, payments…" data-toast-input>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="#/public/course" style="margin-left:auto">View site</a>
+      <button class="icon-btn" data-toast="3 unread notifications (prototype)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="dot"></span></button>
+    </header>
+
+    <main class="admin-main">
+
+      <!-- ======== SCREEN 1 · ADMIN DASHBOARD ======== -->
+      <section class="screen" data-screen="admin/dashboard">
+        <div class="greet-row">
+          <div>
+            <h2>Good morning, Ananya</h2>
+            <p>Here&rsquo;s what&rsquo;s happening at <b id="greetInst">Rise IAS Academy</b> today &middot; Saturday, 7 November 2026</p>
+          </div>
+          <div class="row-actions">
+            <a class="btn btn-ghost" href="#/admin/reports">View reports</a>
+            <a class="btn btn-primary" href="#/admin/live-classes"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Schedule class</a>
+          </div>
+        </div>
+
+        <div class="grid-stats">
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="stat-label">Active students</span></div>
+            <div class="stat-value">1,284</div>
+            <div><span class="stat-delta up">&#9650; 42 <span class="stat-sub">new this week</span></span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span><span class="stat-label">Courses</span></div>
+            <div class="stat-value">32</div>
+            <div><span class="stat-delta neutral">4 drafts &middot; 28 published</span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a6 6 0 0 0 6-5"/></svg></span><span class="stat-label">Revenue this month</span></div>
+            <div class="stat-value">Rs 4,82,300</div>
+            <div><span class="stat-delta up">&#9650; 9.6% <span class="stat-sub">vs October</span></span></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><span class="stat-label">Fees overdue</span></div>
+            <div class="stat-value">Rs 86,500</div>
+            <div><span class="stat-delta down">57 students <span class="stat-sub">need reminders</span></span></div>
+          </div>
+        </div>
+
+        <div class="grid-2 mt">
+          <div class="card">
+            <div class="card-head"><div><h3>Revenue</h3><div class="sub">Collections &middot; last 6 months</div></div><div class="spacer"></div>
+              <select class="input btn-sm" style="width:auto;padding:6px 32px 6px 12px;font-size:12.5px"><option>Last 6 months</option><option>Last 12 months</option><option>2026</option></select>
+            </div>
+            <div class="chart-box" id="revChart"></div>
+            <div class="chart-legend"><span class="lg"><span class="sw"></span>Fee collections (Rs lakh)</span><span style="margin-left:auto">Total: <b style="color:var(--text)">Rs 22,72,300</b></span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Coming up</h3><div class="sub">Live classes &amp; consultations</div></div><div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#/admin/live-classes">All classes</a></div>
+            <div class="list-row">
+              <div class="time-chip today"><b>6:00 PM</b><span>Today</span></div>
+              <div class="grow"><b>Polity — Parliament &amp; Privileges</b><div class="meta">UPSC 2027 Morning batch &middot; 214 enrolled</div></div>
+              <span class="badge badge-red"><span class="b-dot"></span>Live class</span>
+            </div>
+            <div class="list-row">
+              <div class="time-chip today"><b>8:30 PM</b><span>Today</span></div>
+              <div class="grow"><b>Essay review — Priya Verma</b><div class="meta">45 min consultation &middot; Google Meet</div></div>
+              <span class="badge badge-purple"><span class="b-dot"></span>Consultation</span>
+            </div>
+            <div class="list-row">
+              <div class="time-chip"><b>7:00 AM</b><span>Sun 8 Nov</span></div>
+              <div class="grow"><b>Geography — Indian Monsoon</b><div class="meta">UPSC 2027 Morning batch &middot; 214 enrolled</div></div>
+              <span class="badge badge-red"><span class="b-dot"></span>Live class</span>
+            </div>
+            <div class="list-row">
+              <div class="time-chip"><b>10:00 AM</b><span>Sun 8 Nov</span></div>
+              <div class="grow"><b>Doubt session — Rahul Meena</b><div class="meta">30 min consultation &middot; Zoom</div></div>
+              <span class="badge badge-purple"><span class="b-dot"></span>Consultation</span>
+            </div>
+            <div class="list-row">
+              <div class="time-chip"><b>6:00 PM</b><span>Mon 9 Nov</span></div>
+              <div class="grow"><b>History — The 1857 Revolt</b><div class="meta">UPSC 2027 Evening batch &middot; 186 enrolled</div></div>
+              <span class="badge badge-red"><span class="b-dot"></span>Live class</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-head"><div><h3>Open support tickets</h3><div class="sub">4 need a response</div></div><div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#/admin/support">View all</a></div>
+          <div class="table-wrap">
+            <table class="table resp">
+              <thead><tr><th>Ticket</th><th>Student</th><th>Subject</th><th>Priority</th><th>Status</th><th>Updated</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Ticket"><b>#SUP-1042</b></td>
+                  <td data-label="Student"><div class="cell-main"><span class="avatar a2" style="width:30px;height:30px;font-size:11px">RM</span>Rahul Meena</div></td>
+                  <td data-label="Subject">Video buffering on Lesson 3 (Polity)</td>
+                  <td data-label="Priority"><span class="badge badge-red">High</span></td>
+                  <td data-label="Status"><span class="badge badge-amber">Open</span></td>
+                  <td data-label="Updated" class="muted">2h ago</td>
+                </tr>
+                <tr>
+                  <td data-label="Ticket"><b>#SUP-1041</b></td>
+                  <td data-label="Student"><div class="cell-main"><span class="avatar a7" style="width:30px;height:30px;font-size:11px">SS</span>Sana Sheikh</div></td>
+                  <td data-label="Subject">Refund request — IELTS Speaking Bootcamp</td>
+                  <td data-label="Priority"><span class="badge badge-amber">Medium</span></td>
+                  <td data-label="Status"><span class="badge badge-blue">Waiting</span></td>
+                  <td data-label="Updated" class="muted">5h ago</td>
+                </tr>
+                <tr>
+                  <td data-label="Ticket"><b>#SUP-1039</b></td>
+                  <td data-label="Student"><div class="cell-main"><span class="avatar a4" style="width:30px;height:30px;font-size:11px">AN</span>Arjun Nair</div></td>
+                  <td data-label="Subject">Certificate not generated after course completion</td>
+                  <td data-label="Priority"><span class="badge badge-amber">Medium</span></td>
+                  <td data-label="Status"><span class="badge badge-amber">Open</span></td>
+                  <td data-label="Updated" class="muted">Yesterday</td>
+                </tr>
+                <tr>
+                  <td data-label="Ticket"><b>#SUP-1036</b></td>
+                  <td data-label="Student"><div class="cell-main"><span class="avatar a5" style="width:30px;height:30px;font-size:11px">KR</span>Kavya Reddy</div></td>
+                  <td data-label="Subject">Doubt unanswered for 3 days — Economy module</td>
+                  <td data-label="Priority"><span class="badge badge-grey">Low</span></td>
+                  <td data-label="Status"><span class="badge badge-amber">Open</span></td>
+                  <td data-label="Updated" class="muted">2 days ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== SCREEN 2 · COURSES LIST ======== -->
+      <section class="screen" data-screen="admin/courses">
+        <div class="toolbar">
+          <div class="search-box" style="flex:1;min-width:200px;max-width:340px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="input" placeholder="Search courses…">
+          </div>
+          <select class="input" style="width:auto"><option>All status</option><option>Published</option><option>Draft</option></select>
+          <select class="input" style="width:auto"><option>All categories</option><option>UPSC</option><option>NEET / JEE</option><option>SSC</option><option>IELTS</option></select>
+          <div class="grow"></div>
+          <button class="btn btn-primary" data-toast="Course creator opens here (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New course</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table resp">
+              <thead><tr><th style="min-width:260px">Course</th><th>Status</th><th class="num">Price</th><th class="num">Lessons</th><th class="num">Students</th><th>Created</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g1">UP</span><div><b>UPSC Prelims 2027 — Complete Course</b><i>UPSC &middot; Hindi + English</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-green">Published</span></td>
+                  <td data-label="Price" class="num">Rs 4,999</td>
+                  <td data-label="Lessons" class="num">148</td>
+                  <td data-label="Students" class="num">412</td>
+                  <td data-label="Created">12 Aug 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><a href="#/public/course">View sales page</a><button data-toast="Course unpublished (prototype)">Unpublish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g2">NB</span><div><b>NEET Biology Masterclass</b><i>NEET &middot; English</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-green">Published</span></td>
+                  <td data-label="Price" class="num">Rs 3,499</td>
+                  <td data-label="Lessons" class="num">96</td>
+                  <td data-label="Students" class="num">287</td>
+                  <td data-label="Created">02 Sep 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><a href="#/public/course">View sales page</a><button data-toast="Course unpublished (prototype)">Unpublish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g5">SQ</span><div><b>SSC CGL Quant — 45-Day Crash Course</b><i>SSC &middot; Hindi</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-green">Published</span></td>
+                  <td data-label="Price" class="num">Rs 1,499</td>
+                  <td data-label="Lessons" class="num">60</td>
+                  <td data-label="Students" class="num">198</td>
+                  <td data-label="Created">18 Sep 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><a href="#/public/course">View sales page</a><button data-toast="Course unpublished (prototype)">Unpublish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g4">IS</span><div><b>IELTS Speaking Bootcamp</b><i>IELTS &middot; English</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-green">Published</span></td>
+                  <td data-label="Price" class="num">Rs 2,999</td>
+                  <td data-label="Lessons" class="num">42</td>
+                  <td data-label="Students" class="num">121</td>
+                  <td data-label="Created">05 Oct 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><a href="#/public/course">View sales page</a><button data-toast="Course unpublished (prototype)">Unpublish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g6">JP</span><div><b>JEE Main Physics — Problem Bank</b><i>JEE &middot; English</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-green">Published</span></td>
+                  <td data-label="Price" class="num">Rs 2,499</td>
+                  <td data-label="Lessons" class="num">78</td>
+                  <td data-label="Students" class="num">96</td>
+                  <td data-label="Created">11 Oct 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><a href="#/public/course">View sales page</a><button data-toast="Course unpublished (prototype)">Unpublish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g3">IP</span><div><b>Indian Polity by Ananya Sharma</b><i>UPSC &middot; Hindi + English</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-amber">Draft</span></td>
+                  <td data-label="Price" class="num">Rs 1,999</td>
+                  <td data-label="Lessons" class="num">54</td>
+                  <td data-label="Students" class="num">—</td>
+                  <td data-label="Created">24 Oct 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><button data-toast="Published (prototype)">Publish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g8">EG</span><div><b>Ethics GS-IV — Case Study Module</b><i>UPSC &middot; English</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-amber">Draft</span></td>
+                  <td data-label="Price" class="num">Rs 1,299</td>
+                  <td data-label="Lessons" class="num">30</td>
+                  <td data-label="Students" class="num">—</td>
+                  <td data-label="Created">28 Oct 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><button data-toast="Published (prototype)">Publish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Course" class="cell-first"><div class="cell-main cell-course"><span class="thumb g7">GM</span><div><b>Geography Map Work — India &amp; World</b><i>UPSC &middot; Hindi</i></div></div></td>
+                  <td data-label="Status"><span class="badge badge-green">Published</span></td>
+                  <td data-label="Price" class="num">Rs 999</td>
+                  <td data-label="Lessons" class="num">24</td>
+                  <td data-label="Students" class="num">58</td>
+                  <td data-label="Created">01 Nov 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><button data-toast="Edit course (prototype)">Edit course</button><button data-toast="Duplicated (prototype)">Duplicate</button><a href="#/public/course">View sales page</a><button data-toast="Course unpublished (prototype)">Unpublish</button><button class="danger" data-toast="Delete flow (prototype)">Delete</button></div></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span class="info">Showing 1&ndash;8 of 32 courses</span>
+            <button disabled>&lsaquo;</button><button class="cur">1</button><button>2</button><button>3</button><button>4</button><button>&rsaquo;</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== SCREEN 3 · STUDENTS LIST ======== -->
+      <section class="screen" data-screen="admin/students">
+        <div class="toolbar">
+          <div class="search-box" style="flex:1;min-width:200px;max-width:340px">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input class="input" placeholder="Search by name or phone…">
+          </div>
+          <select class="input" style="width:auto"><option>All batches</option><option>UPSC 2027 Morning</option><option>UPSC 2027 Evening</option><option>NEET Dropper 2027</option><option>SSC CGL Tier-I</option><option>IELTS Evening</option></select>
+          <select class="input" style="width:auto"><option>Fee status: All</option><option>Paid</option><option>Due</option><option>Overdue</option></select>
+          <div class="grow"></div>
+          <button class="btn btn-ghost" data-toast="CSV import wizard (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Import CSV</button>
+          <button class="btn btn-primary" data-toast="Add student form (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add student</button>
+        </div>
+
+        <div class="card">
+          <div class="table-wrap">
+            <table class="table resp">
+              <thead><tr><th style="min-width:210px">Student</th><th>Phone</th><th>Batch</th><th class="num">Courses</th><th>Fee status</th><th>Joined</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a1">PV</span><div><b style="color:var(--blue)">Priya Verma</b><i>priya.verma@gmail.com</i></div></a></td>
+                  <td data-label="Phone">+91 98110 22435</td>
+                  <td data-label="Batch">UPSC 2027 Morning</td>
+                  <td data-label="Courses" class="num">3</td>
+                  <td data-label="Fee status"><span class="badge badge-amber">Due</span></td>
+                  <td data-label="Joined">12 Aug 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a2">RM</span><div><b style="color:var(--blue)">Rahul Meena</b><i>rahul.m98@gmail.com</i></div></a></td>
+                  <td data-label="Phone">+91 99286 51042</td>
+                  <td data-label="Batch">NEET Dropper 2027</td>
+                  <td data-label="Courses" class="num">2</td>
+                  <td data-label="Fee status"><span class="badge badge-green">Paid</span></td>
+                  <td data-label="Joined">28 Aug 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a7">SS</span><div><b style="color:var(--blue)">Sana Sheikh</b><i>sana.sheikh@yahoo.in</i></div></a></td>
+                  <td data-label="Phone">+91 98331 74520</td>
+                  <td data-label="Batch">IELTS Evening</td>
+                  <td data-label="Courses" class="num">1</td>
+                  <td data-label="Fee status"><span class="badge badge-red">Overdue</span></td>
+                  <td data-label="Joined">03 Sep 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a4">AN</span><div><b style="color:var(--blue)">Arjun Nair</b><i>arjun.nair@outlook.com</i></div></a></td>
+                  <td data-label="Phone">+91 97460 18327</td>
+                  <td data-label="Batch">SSC CGL Tier-I</td>
+                  <td data-label="Courses" class="num">2</td>
+                  <td data-label="Fee status"><span class="badge badge-green">Paid</span></td>
+                  <td data-label="Joined">15 Sep 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a5">KR</span><div><b style="color:var(--blue)">Kavya Reddy</b><i>kavya.reddy@gmail.com</i></div></a></td>
+                  <td data-label="Phone">+91 99481 60395</td>
+                  <td data-label="Batch">UPSC 2027 Evening</td>
+                  <td data-label="Courses" class="num">4</td>
+                  <td data-label="Fee status"><span class="badge badge-amber">Due</span></td>
+                  <td data-label="Joined">22 Sep 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a6">DY</span><div><b style="color:var(--blue)">Deepak Yadav</b><i>deepak.ydv@gmail.com</i></div></a></td>
+                  <td data-label="Phone">+91 96540 81276</td>
+                  <td data-label="Batch">UPSC 2027 Morning</td>
+                  <td data-label="Courses" class="num">2</td>
+                  <td data-label="Fee status"><span class="badge badge-red">Overdue</span></td>
+                  <td data-label="Joined">30 Sep 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a8">MP</span><div><b style="color:var(--blue)">Mehul Patel</b><i>mehul.p21@gmail.com</i></div></a></td>
+                  <td data-label="Phone">+91 98980 45613</td>
+                  <td data-label="Batch">NEET Dropper 2027</td>
+                  <td data-label="Courses" class="num">1</td>
+                  <td data-label="Fee status"><span class="badge badge-green">Paid</span></td>
+                  <td data-label="Joined">09 Oct 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+                <tr>
+                  <td data-label="Student" class="cell-first"><a class="cell-main" href="#/admin/student-detail"><span class="avatar a3">IB</span><div><b style="color:var(--blue)">Ishita Bose</b><i>ishita.bose@gmail.com</i></div></a></td>
+                  <td data-label="Phone">+91 98301 92674</td>
+                  <td data-label="Batch">SSC CGL Tier-I</td>
+                  <td data-label="Courses" class="num">3</td>
+                  <td data-label="Fee status"><span class="badge badge-green">Paid</span></td>
+                  <td data-label="Joined">17 Oct 2026</td>
+                  <td><div class="row-menu-wrap"><button class="kebab"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
+                    <div class="row-menu"><a href="#/admin/student-detail">View profile</a><button data-toast="Fee reminder sent on WhatsApp (prototype)">Send fee reminder</button><button class="danger" data-toast="Deactivate flow (prototype)">Deactivate</button></div></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager">
+            <span class="info">Showing 1&ndash;8 of 1,284 students</span>
+            <button disabled>&lsaquo;</button><button class="cur">1</button><button>2</button><button>3</button><button>&hellip;</button><button>161</button><button>&rsaquo;</button>
+          </div>
+        </div>
+      </section>
+      <!-- ======== SCREEN 4 · STUDENT DETAIL ======== -->
+      <section class="screen" data-screen="admin/student-detail">
+        <a href="#/admin/students" class="small" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;margin-bottom:12px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>Back to students</a>
+
+        <div class="card card-pad" style="display:flex;gap:18px;align-items:center;flex-wrap:wrap">
+          <span class="avatar avatar-xl a1">PV</span>
+          <div style="flex:1;min-width:220px">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><h2 style="font-size:19px">Priya Verma</h2><span class="badge badge-green">Active</span><span class="badge badge-amber">Fee due</span></div>
+            <div class="muted small" style="margin-top:5px">+91 98110 22435 &middot; priya.verma@gmail.com</div>
+            <div class="muted small" style="margin-top:2px">UPSC 2027 Morning batch &middot; Joined 12 Aug 2026 &middot; Student ID #STU-1042</div>
+          </div>
+          <div style="display:flex;gap:16px;flex-wrap:wrap">
+            <div><div class="small muted">Courses</div><b style="font-size:16px">3</b></div>
+            <div><div class="small muted">Attendance</div><b style="font-size:16px">86%</b></div>
+            <div><div class="small muted">Avg. test score</div><b style="font-size:16px">64%</b></div>
+            <div><div class="small muted">Fees pending</div><b style="font-size:16px;color:var(--red)">Rs 2,498</b></div>
+          </div>
+          <div class="row-actions">
+            <button class="btn btn-wa" data-toast="Payment link sent on WhatsApp to +91 98110 22435 (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.4l.9 2.1c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.4-.1.7.2.3.9 1.5 2 2.4 1.4 1.2 2.5 1.6 2.9 1.7.3.2.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.6.4 0 .1 0 .7-.2 1.2z"/></svg>Send payment link on WhatsApp</button>
+            <button class="btn btn-ghost" data-toast="Edit student (prototype)">Edit</button>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="tabs" data-tabs>
+            <button class="tab" data-tab="enrol">Enrolments</button>
+            <button class="tab" data-tab="attend">Attendance</button>
+            <button class="tab" data-tab="tests">Test history</button>
+            <button class="tab active" data-tab="fees">Fees</button>
+            <button class="tab" data-tab="support">Support <span class="cnt">2</span></button>
+          </div>
+
+          <div class="tab-pane" data-pane="enrol">
+            <div class="stack">
+              <div class="list-row" style="padding-left:0;padding-right:0">
+                <span class="thumb g1">UP</span>
+                <div class="grow"><b>UPSC Prelims 2027 — Complete Course</b><div class="meta">Enrolled 12 Aug 2026 &middot; Instalment plan (2 of 3 paid)</div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div class="pbar" style="flex:1;max-width:260px"><i style="width:62%"></i></div><span class="small muted">62%</span></div>
+                </div>
+                <span class="badge badge-green">Active</span>
+              </div>
+              <div class="list-row" style="padding-left:0;padding-right:0">
+                <span class="thumb g8">TS</span>
+                <div class="grow"><b>UPSC Prelims Test Series 2027</b><div class="meta">Enrolled 20 Aug 2026 &middot; One-time payment</div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div class="pbar" style="flex:1;max-width:260px"><i style="width:35%"></i></div><span class="small muted">35%</span></div>
+                </div>
+                <span class="badge badge-green">Active</span>
+              </div>
+              <div class="list-row" style="padding-left:0;padding-right:0">
+                <span class="thumb g7">GM</span>
+                <div class="grow"><b>Geography Map Work — India &amp; World</b><div class="meta">Enrolled 02 Nov 2026 &middot; Free with course</div>
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><div class="pbar" style="flex:1;max-width:260px"><i style="width:8%"></i></div><span class="small muted">8%</span></div>
+                </div>
+                <span class="badge badge-green">Active</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tab-pane" data-pane="attend">
+            <div class="grid-stats" style="margin-bottom:16px">
+              <div class="stat-card"><div class="stat-label">Live class attendance</div><div class="stat-value" style="font-size:19px">86%</div><span class="stat-delta up">48 of 56 sessions</span></div>
+              <div class="stat-card"><div class="stat-label">Last attended</div><div class="stat-value" style="font-size:19px">6 Nov</div><span class="stat-delta neutral">Polity — Judiciary</span></div>
+              <div class="stat-card"><div class="stat-label">Watch time (30 days)</div><div class="stat-value" style="font-size:19px">41h 20m</div><span class="stat-delta neutral">Recorded + live</span></div>
+            </div>
+            <div class="table-wrap"><table class="table resp">
+              <thead><tr><th>Recent session</th><th>Date</th><th>Status</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Session">Polity — Judiciary &amp; Basic Structure</td><td data-label="Date">06 Nov 2026</td><td data-label="Status"><span class="badge badge-green">Present</span></td></tr>
+                <tr><td data-label="Session">Geography — Rivers of India</td><td data-label="Date">04 Nov 2026</td><td data-label="Status"><span class="badge badge-green">Present</span></td></tr>
+                <tr><td data-label="Session">History — Gandhi-Irwin Pact</td><td data-label="Date">02 Nov 2026</td><td data-label="Status"><span class="badge badge-red">Absent</span></td></tr>
+                <tr><td data-label="Session">Economy — Union Budget basics</td><td data-label="Date">30 Oct 2026</td><td data-label="Status"><span class="badge badge-green">Present</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="tab-pane" data-pane="tests">
+            <div class="table-wrap"><table class="table resp">
+              <thead><tr><th>Test</th><th>Date</th><th class="num">Score</th><th class="num">Percentile</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Test"><b>UPSC Prelims Mock #11</b></td><td data-label="Date">01 Nov 2026</td><td data-label="Score" class="num">112 / 200</td><td data-label="Percentile" class="num">96.4</td><td data-label="Result"><span class="badge badge-green">Passed</span></td></tr>
+                <tr><td data-label="Test"><b>Polity Sectional Test #4</b></td><td data-label="Date">25 Oct 2026</td><td data-label="Score" class="num">38 / 50</td><td data-label="Percentile" class="num">91.2</td><td data-label="Result"><span class="badge badge-green">Passed</span></td></tr>
+                <tr><td data-label="Test"><b>UPSC Prelims Mock #10</b></td><td data-label="Date">18 Oct 2026</td><td data-label="Score" class="num">96 / 200</td><td data-label="Percentile" class="num">88.7</td><td data-label="Result"><span class="badge badge-green">Passed</span></td></tr>
+                <tr><td data-label="Test"><b>Geography Sectional Test #2</b></td><td data-label="Date">11 Oct 2026</td><td data-label="Score" class="num">22 / 50</td><td data-label="Percentile" class="num">64.1</td><td data-label="Result"><span class="badge badge-red">Below cutoff</span></td></tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="tab-pane active" data-pane="fees">
+            <div class="grid-stats" style="margin-bottom:16px">
+              <div class="stat-card"><div class="stat-label">Total payable</div><div class="stat-value" style="font-size:19px">Rs 5,998</div></div>
+              <div class="stat-card"><div class="stat-label">Paid so far</div><div class="stat-value" style="font-size:19px;color:var(--green)">Rs 3,500</div></div>
+              <div class="stat-card"><div class="stat-label">Pending</div><div class="stat-value" style="font-size:19px;color:var(--red)">Rs 2,498</div><span class="stat-delta down">Rs 999 overdue</span></div>
+            </div>
+            <div class="table-wrap"><table class="table resp">
+              <thead><tr><th>Instalment</th><th>Course</th><th>Due date</th><th class="num">Amount</th><th>Status</th><th>Paid on</th><th>Mode</th><th></th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Instalment"><b>Instalment 1</b></td>
+                  <td data-label="Course">UPSC Prelims 2027</td>
+                  <td data-label="Due date">12 Aug 2026</td>
+                  <td data-label="Amount" class="num">Rs 2,000</td>
+                  <td data-label="Status"><span class="badge badge-green">Paid</span></td>
+                  <td data-label="Paid on">12 Aug 2026</td>
+                  <td data-label="Mode"><span class="mode-badge mode-upi">UPI</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td data-label="Instalment"><b>Instalment 2</b></td>
+                  <td data-label="Course">UPSC Prelims 2027</td>
+                  <td data-label="Due date">12 Oct 2026</td>
+                  <td data-label="Amount" class="num">Rs 1,500</td>
+                  <td data-label="Status"><span class="badge badge-green">Paid</span></td>
+                  <td data-label="Paid on">14 Oct 2026</td>
+                  <td data-label="Mode"><span class="mode-badge mode-cash">Cash</span></td>
+                  <td></td>
+                </tr>
+                <tr>
+                  <td data-label="Instalment"><b>Instalment 3</b></td>
+                  <td data-label="Course">UPSC Prelims 2027</td>
+                  <td data-label="Due date">12 Dec 2026</td>
+                  <td data-label="Amount" class="num">Rs 1,499</td>
+                  <td data-label="Status"><span class="badge badge-amber">Due</span></td>
+                  <td data-label="Paid on" class="muted">—</td>
+                  <td data-label="Mode" class="muted">—</td>
+                  <td><button class="btn btn-wa btn-sm" data-toast="Payment link sent on WhatsApp (prototype)">Send link</button></td>
+                </tr>
+                <tr>
+                  <td data-label="Instalment"><b>One-time</b></td>
+                  <td data-label="Course">Prelims Test Series 2027</td>
+                  <td data-label="Due date">01 Oct 2026</td>
+                  <td data-label="Amount" class="num">Rs 999</td>
+                  <td data-label="Status"><span class="badge badge-red">Overdue</span></td>
+                  <td data-label="Paid on" class="muted">—</td>
+                  <td data-label="Mode" class="muted">—</td>
+                  <td><button class="btn btn-wa btn-sm" data-toast="Payment link sent on WhatsApp (prototype)">Send link</button></td>
+                </tr>
+              </tbody>
+            </table></div>
+          </div>
+
+          <div class="tab-pane" data-pane="support">
+            <div class="table-wrap"><table class="table resp">
+              <thead><tr><th>Ticket</th><th>Subject</th><th>Status</th><th>Updated</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Ticket"><b>#SUP-1018</b></td><td data-label="Subject">App logs out on low network</td><td data-label="Status"><span class="badge badge-green">Resolved</span></td><td data-label="Updated">21 Oct 2026</td></tr>
+                <tr><td data-label="Ticket"><b>#SUP-0993</b></td><td data-label="Subject">Request: Hindi notes for Economy module</td><td data-label="Status"><span class="badge badge-green">Resolved</span></td><td data-label="Updated">04 Oct 2026</td></tr>
+              </tbody>
+            </table></div>
+            <div class="empty" style="padding:26px 20px">
+              <div class="e-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+              <h4>No open tickets</h4>
+              <p>Priya has no unresolved support requests right now.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== SCREEN 5 · LIVE CLASSES ======== -->
+      <section class="screen" data-screen="admin/live-classes">
+        <div class="toolbar">
+          <div class="seg" id="calViewSeg">
+            <button class="active" data-view="calendar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Calendar</button>
+            <button data-view="list"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>List</button>
+          </div>
+          <div class="grow"></div>
+          <button class="btn btn-primary" data-open-drawer="schedule"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Schedule live class</button>
+        </div>
+
+        <div class="card" id="calWrap">
+          <div class="cal-head">
+            <button class="icon-btn" data-toast="Previous month (prototype)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+            <h3>November 2026</h3>
+            <button class="icon-btn" data-toast="Next month (prototype)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+            <div class="spacer" style="flex:1"></div>
+            <span class="badge badge-grey">Mon – Sun</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+
+        <div class="card hide" id="calList">
+          <div class="card-head"><div><h3>All scheduled classes</h3><div class="sub">November 2026</div></div></div>
+          <div class="lc-row"><div class="time-chip"><b>6:00 PM</b><span>Mon 2 Nov</span></div><div class="grow"><b>Economy — Inflation &amp; RBI</b><div class="meta">UPSC 2027 Morning &middot; Zoom &middot; 90 min</div></div><span class="badge badge-grey">Completed</span></div>
+          <div class="lc-row"><div class="time-chip"><b>6:00 PM</b><span>Wed 4 Nov</span></div><div class="grow"><b>Geography — Rivers of India</b><div class="meta">UPSC 2027 Morning &middot; Zoom &middot; 90 min</div></div><span class="badge badge-grey">Completed</span></div>
+          <div class="lc-row"><div class="time-chip"><b>7:00 AM</b><span>Fri 6 Nov</span></div><div class="grow"><b>NEET Biology — Human Physiology</b><div class="meta">NEET Dropper 2027 &middot; Google Meet &middot; 120 min</div></div><span class="badge badge-grey">Completed</span></div>
+          <div class="lc-row"><div class="time-chip today"><b>6:00 PM</b><span>Today</span></div><div class="grow"><b>Polity — Parliament &amp; Privileges</b><div class="meta">UPSC 2027 Morning &middot; Zoom &middot; 90 min</div></div><button class="btn btn-primary btn-sm" data-toast="Joining Zoom (prototype)">Join</button></div>
+          <div class="lc-row"><div class="time-chip"><b>7:00 AM</b><span>Sun 8 Nov</span></div><div class="grow"><b>Geography — Indian Monsoon</b><div class="meta">UPSC 2027 Morning &middot; Zoom &middot; 90 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Copied class link (prototype)">Copy link</button></div>
+          <div class="lc-row"><div class="time-chip"><b>6:00 PM</b><span>Mon 9 Nov</span></div><div class="grow"><b>History — The 1857 Revolt</b><div class="meta">UPSC 2027 Evening &middot; Google Meet &middot; 90 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Copied class link (prototype)">Copy link</button></div>
+          <div class="lc-row"><div class="time-chip"><b>7:00 AM</b><span>Wed 11 Nov</span></div><div class="grow"><b>NEET Biology — Genetics</b><div class="meta">NEET Dropper 2027 &middot; Google Meet &middot; 120 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Copied class link (prototype)">Copy link</button></div>
+          <div class="lc-row"><div class="time-chip"><b>6:00 PM</b><span>Fri 13 Nov</span></div><div class="grow"><b>Polity — Federalism &amp; Centre–State Relations</b><div class="meta">UPSC 2027 Morning &middot; Zoom &middot; 90 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Copied class link (prototype)">Copy link</button></div>
+          <div class="lc-row"><div class="time-chip"><b>5:00 PM</b><span>Sat 14 Nov</span></div><div class="grow"><b>SSC Quant — Percentage shortcuts</b><div class="meta">SSC CGL Tier-I &middot; Zoom &middot; 60 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Copied class link (prototype)">Copy link</button></div>
+          <div class="lc-row"><div class="time-chip"><b>6:00 PM</b><span>Mon 16 Nov</span></div><div class="grow"><b>Ethics GS-IV — Orientation (new batch)</b><div class="meta">UPSC 2027 Evening &middot; Google Meet &middot; 60 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Copied class link (prototype)">Copy link</button></div>
+        </div>
+      </section>
+
+      <!-- ======== SCREEN 6 · CONSULTATIONS ======== -->
+      <section class="screen" data-screen="admin/consultations">
+        <div class="grid-2">
+          <div class="stack">
+            <div class="card card-pad">
+              <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+                <span class="avatar avatar-lg a3">AS</span>
+                <div style="flex:1;min-width:180px"><h3 style="font-size:16px">Ananya Sharma</h3><div class="muted small">Host profile &middot; shown on your public booking page</div></div>
+                <button class="btn btn-ghost btn-sm" data-toast="Copied: riseias.daxis.in/book/ananya (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>riseias.daxis.in/book/ananya</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Session types</h3><div class="sub">What students can book with you</div></div><div class="spacer"></div><button class="btn btn-ghost btn-sm" data-toast="Add session type (prototype)">+ Add type</button></div>
+              <div class="list-row"><div class="grow"><b>1:1 Doubt session</b><div class="meta">30 minutes &middot; video call</div></div><b>Rs 499</b><button class="kebab" data-toast="Edit session type (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button></div>
+              <div class="list-row"><div class="grow"><b>Essay / answer review</b><div class="meta">45 minutes &middot; video call + marked script</div></div><b>Rs 899</b><button class="kebab" data-toast="Edit session type (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button></div>
+              <div class="list-row"><div class="grow"><b>Mentorship call — strategy &amp; planning</b><div class="meta">60 minutes &middot; video call</div></div><b>Rs 1,499</b><button class="kebab" data-toast="Edit session type (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Weekly availability</h3><div class="sub">Times in India Standard Time (IST)</div></div></div>
+            <div class="avail-row"><span class="avail-day">Monday</span><label class="switch"><input type="checkbox" checked><span class="sl"></span></label><div class="avail-chips"><span class="tchip">10:00 – 13:00</span><span class="tchip">17:00 – 20:00</span><button class="tchip add" data-toast="Add time window (prototype)">+ Add</button></div></div>
+            <div class="avail-row"><span class="avail-day">Tuesday</span><label class="switch"><input type="checkbox" checked><span class="sl"></span></label><div class="avail-chips"><span class="tchip">17:00 – 20:00</span><button class="tchip add" data-toast="Add time window (prototype)">+ Add</button></div></div>
+            <div class="avail-row"><span class="avail-day">Wednesday</span><label class="switch"><input type="checkbox" checked><span class="sl"></span></label><div class="avail-chips"><span class="tchip">10:00 – 13:00</span><span class="tchip">17:00 – 20:00</span><button class="tchip add" data-toast="Add time window (prototype)">+ Add</button></div></div>
+            <div class="avail-row"><span class="avail-day">Thursday</span><label class="switch"><input type="checkbox" checked><span class="sl"></span></label><div class="avail-chips"><span class="tchip">17:00 – 19:00</span><button class="tchip add" data-toast="Add time window (prototype)">+ Add</button></div></div>
+            <div class="avail-row"><span class="avail-day">Friday</span><label class="switch"><input type="checkbox" checked><span class="sl"></span></label><div class="avail-chips"><span class="tchip">10:00 – 12:00</span><button class="tchip add" data-toast="Add time window (prototype)">+ Add</button></div></div>
+            <div class="avail-row"><span class="avail-day">Saturday</span><label class="switch"><input type="checkbox" checked><span class="sl"></span></label><div class="avail-chips"><span class="tchip">09:00 – 13:00</span><span class="tchip">15:00 – 18:00</span><button class="tchip add" data-toast="Add time window (prototype)">+ Add</button></div></div>
+            <div class="avail-row"><span class="avail-day">Sunday</span><label class="switch"><input type="checkbox"><span class="sl"></span></label><div class="avail-chips"><span class="avail-off">Unavailable</span></div></div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-head"><div><h3>Upcoming bookings</h3><div class="sub">Next 7 days</div></div><div class="spacer"></div><a class="btn btn-ghost btn-sm" href="#/public/consult">Open public booking page</a></div>
+          <div class="table-wrap"><table class="table resp">
+            <thead><tr><th>Student</th><th>Session</th><th>When</th><th>Join link</th><th>Notes from student</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr>
+                <td data-label="Student"><div class="cell-main"><span class="avatar a1" style="width:30px;height:30px;font-size:11px">PV</span>Priya Verma</div></td>
+                <td data-label="Session">Essay review &middot; 45 min</td>
+                <td data-label="When"><b>Today, 8:30 PM</b></td>
+                <td data-label="Join link"><button class="btn btn-ghost btn-sm" data-toast="Opening Google Meet (prototype)">Join Meet</button></td>
+                <td data-label="Notes" class="muted">Wants feedback on GS-II essay draft</td>
+                <td data-label="Status"><span class="badge badge-green">Confirmed</span></td>
+              </tr>
+              <tr>
+                <td data-label="Student"><div class="cell-main"><span class="avatar a2" style="width:30px;height:30px;font-size:11px">RM</span>Rahul Meena</div></td>
+                <td data-label="Session">Doubt session &middot; 30 min</td>
+                <td data-label="When"><b>Sun 8 Nov, 10:00 AM</b></td>
+                <td data-label="Join link"><button class="btn btn-ghost btn-sm" data-toast="Opening Zoom (prototype)">Join Zoom</button></td>
+                <td data-label="Notes" class="muted">Human physiology — cardiac cycle</td>
+                <td data-label="Status"><span class="badge badge-green">Confirmed</span></td>
+              </tr>
+              <tr>
+                <td data-label="Student"><div class="cell-main"><span class="avatar a5" style="width:30px;height:30px;font-size:11px">KR</span>Kavya Reddy</div></td>
+                <td data-label="Session">Mentorship call &middot; 60 min</td>
+                <td data-label="When"><b>Mon 9 Nov, 5:30 PM</b></td>
+                <td data-label="Join link"><button class="btn btn-ghost btn-sm" data-toast="Opening Google Meet (prototype)">Join Meet</button></td>
+                <td data-label="Notes" class="muted">Working professional — time management plan</td>
+                <td data-label="Status"><span class="badge badge-green">Confirmed</span></td>
+              </tr>
+              <tr>
+                <td data-label="Student"><div class="cell-main"><span class="avatar a6" style="width:30px;height:30px;font-size:11px">DY</span>Deepak Yadav</div></td>
+                <td data-label="Session">Doubt session &middot; 30 min</td>
+                <td data-label="When"><b>Tue 10 Nov, 6:00 PM</b></td>
+                <td data-label="Join link"><button class="btn btn-ghost btn-sm" data-toast="Opening Zoom (prototype)">Join Zoom</button></td>
+                <td data-label="Notes" class="muted">CSAT comprehension speed</td>
+                <td data-label="Status"><span class="badge badge-amber">Awaiting payment</span></td>
+              </tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+      <!-- ======== SCREEN 7 · TEST BUILDER ======== -->
+      <section class="screen" data-screen="admin/tests">
+        <div class="builder-grid">
+          <div class="stack">
+            <div class="card card-pad">
+              <div class="field" style="margin-bottom:14px">
+                <label for="testTitle">Test title</label>
+                <input class="input" id="testTitle" value="UPSC Prelims Mock #12" style="font-weight:600">
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                <div class="field">
+                  <label for="patternPreset">Exam pattern preset</label>
+                  <select class="input" id="patternPreset">
+                    <option value="upsc" selected>UPSC Prelims</option>
+                    <option value="neet">NEET</option>
+                    <option value="jee">JEE Main</option>
+                    <option value="ssc">SSC CGL</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="testBatch">Visible to batch</label>
+                  <select class="input" id="testBatch"><option>UPSC 2027 Morning</option><option>UPSC 2027 Evening</option><option>All students</option></select>
+                </div>
+              </div>
+              <div class="field" style="margin-top:14px">
+                <label for="testInstr">Instructions shown before start</label>
+                <textarea class="input" id="testInstr" rows="2">All questions are compulsory. Negative marking applies as shown on each question. Do not refresh the browser during the test.</textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><h3>Sections</h3><div class="sub">From the selected pattern preset</div></div><div class="spacer"></div><button class="btn btn-ghost btn-sm" data-toast="Add section (prototype)">+ Add section</button></div>
+              <div id="sectionList"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><div><h3>Questions</h3><div class="sub" id="qCountSub">Showing 6 of 100 picked from the question bank</div></div><div class="spacer"></div><button class="btn btn-ghost btn-sm" data-toast="Question bank picker (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add from question bank</button></div>
+              <div class="q-row"><span class="q-drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+                <div class="grow"><div class="q-text">Q1. Which Article of the Indian Constitution deals with the Right to Equality?</div><div class="meta muted small" style="margin-top:3px"><span class="sect-chip">Polity</span></div></div>
+                <div class="q-marks"><span class="plus" data-mk-plus>+2</span><span class="minus" data-mk-minus>&minus;0.66</span></div>
+                <button class="kebab" data-toast="Remove question (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+              <div class="q-row"><span class="q-drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+                <div class="grow"><div class="q-text">Q2. The Speaker of the Lok Sabha is elected by…</div><div class="meta muted small" style="margin-top:3px"><span class="sect-chip">Polity</span></div></div>
+                <div class="q-marks"><span class="plus" data-mk-plus>+2</span><span class="minus" data-mk-minus>&minus;0.66</span></div>
+                <button class="kebab" data-toast="Remove question (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+              <div class="q-row"><span class="q-drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+                <div class="grow"><div class="q-text">Q3. The Dandi March is associated with which movement?</div><div class="meta muted small" style="margin-top:3px"><span class="sect-chip">History</span></div></div>
+                <div class="q-marks"><span class="plus" data-mk-plus>+2</span><span class="minus" data-mk-minus>&minus;0.66</span></div>
+                <button class="kebab" data-toast="Remove question (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+              <div class="q-row"><span class="q-drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+                <div class="grow"><div class="q-text">Q4. Which river forms the Sundarbans delta along with the Ganga?</div><div class="meta muted small" style="margin-top:3px"><span class="sect-chip">Geography</span></div></div>
+                <div class="q-marks"><span class="plus" data-mk-plus>+2</span><span class="minus" data-mk-minus>&minus;0.66</span></div>
+                <button class="kebab" data-toast="Remove question (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+              <div class="q-row"><span class="q-drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+                <div class="grow"><div class="q-text">Q5. The Goods and Services Tax was introduced in India in…</div><div class="meta muted small" style="margin-top:3px"><span class="sect-chip">Economy</span></div></div>
+                <div class="q-marks"><span class="plus" data-mk-plus>+2</span><span class="minus" data-mk-minus>&minus;0.66</span></div>
+                <button class="kebab" data-toast="Remove question (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+              <div class="q-row"><span class="q-drag"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></span>
+                <div class="grow"><div class="q-text">Q6. Project Cheetah was first implemented in which state?</div><div class="meta muted small" style="margin-top:3px"><span class="sect-chip">Environment</span></div></div>
+                <div class="q-marks"><span class="plus" data-mk-plus>+2</span><span class="minus" data-mk-minus>&minus;0.66</span></div>
+                <button class="kebab" data-toast="Remove question (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+            </div>
+          </div>
+
+          <div class="card sticky">
+            <div class="card-head"><h3>Test summary</h3></div>
+            <div class="card-pad" style="padding-top:10px">
+              <div class="summary-row"><span class="muted">Pattern</span><b id="sumPattern">UPSC Prelims</b></div>
+              <div class="summary-row"><span class="muted">Sections</span><b id="sumSections">1</b></div>
+              <div class="summary-row"><span class="muted">Questions</span><b id="sumQuestions">100</b></div>
+              <div class="summary-row"><span class="muted">Total marks</span><b id="sumMarks">200</b></div>
+              <div class="summary-row"><span class="muted">Duration</span><b id="sumDuration">2h 00m</b></div>
+              <div class="summary-row"><span class="muted">Negative marking</span><b id="sumNeg">&minus;0.66 per wrong answer</b></div>
+              <p class="small muted" style="margin:12px 0">Students see the countdown, section tabs and the question palette — just like the NTA / UPSC interface.</p>
+              <div style="display:flex;flex-direction:column;gap:9px">
+                <button class="btn btn-primary btn-block" data-toast="Test published to UPSC 2027 Morning (prototype)">Publish test</button>
+                <button class="btn btn-ghost btn-block" data-toast="Saved as draft (prototype)">Save as draft</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======== SCREEN 8 · FEES & PAYMENTS ======== -->
+      <section class="screen" data-screen="admin/fees">
+        <div class="grid-stats">
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic green"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a6 6 0 0 0 6-5"/></svg></span><span class="stat-label">Collected this month</span></div>
+            <div class="stat-value" style="color:var(--green)">Rs 4,82,300</div>
+            <span class="stat-delta up">&#9650; 9.6% <span class="stat-sub">vs October</span></span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic blue"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span><span class="stat-label">Due this month</span></div>
+            <div class="stat-value">Rs 1,24,000</div>
+            <span class="stat-delta neutral">112 instalments due by 30 Nov</span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic red"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span><span class="stat-label">Overdue (all time)</span></div>
+            <div class="stat-value" style="color:var(--red)">Rs 86,500</div>
+            <span class="stat-delta down">57 students &middot; <a href="#/admin/students" style="text-decoration:underline">send reminders</a></span>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top"><span class="stat-ic purple"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></span><span class="stat-label">Refunds this month</span></div>
+            <div class="stat-value">Rs 4,998</div>
+            <span class="stat-delta neutral">2 processed &middot; 1 pending</span>
+          </div>
+        </div>
+
+        <div class="grid-2 mt">
+          <div class="card">
+            <div class="card-head"><div><h3>Overdue ageing</h3><div class="sub">How long fees have been pending</div></div></div>
+            <div class="table-wrap"><table class="table resp">
+              <thead><tr><th>Ageing bucket</th><th class="num">Students</th><th class="num">Amount</th><th style="width:34%">Share</th></tr></thead>
+              <tbody>
+                <tr><td data-label="Bucket"><b>0–30 days</b></td><td data-label="Students" class="num">42</td><td data-label="Amount" class="num">Rs 38,400</td><td data-label="Share"><div class="age-bar"><i style="width:44%;background:#F0B429"></i></div></td></tr>
+                <tr><td data-label="Bucket"><b>31–60 days</b></td><td data-label="Students" class="num">18</td><td data-label="Amount" class="num">Rs 21,600</td><td data-label="Share"><div class="age-bar"><i style="width:25%;background:#E0653A"></i></div></td></tr>
+                <tr><td data-label="Bucket"><b>61–90 days</b></td><td data-label="Students" class="num">9</td><td data-label="Amount" class="num">Rs 15,300</td><td data-label="Share"><div class="age-bar"><i style="width:18%;background:#D93C3C"></i></div></td></tr>
+                <tr><td data-label="Bucket"><b>90+ days</b></td><td data-label="Students" class="num">6</td><td data-label="Amount" class="num">Rs 11,200</td><td data-label="Share"><div class="age-bar"><i style="width:13%;background:#8E1F1F"></i></div></td></tr>
+                <tr style="background:#FBFBFD"><td data-label="Bucket"><b>Total overdue</b></td><td data-label="Students" class="num"><b>75</b></td><td data-label="Amount" class="num"><b>Rs 86,500</b></td><td></td></tr>
+              </tbody>
+            </table></div>
+            <div class="card-pad" style="border-top:1px solid var(--border-2);display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-wa btn-sm" data-toast="Reminders queued on WhatsApp for 75 students (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.7 14.9L2 22l5.3-1.3A10 10 0 1 0 12 2z"/></svg>Send reminder to all overdue</button>
+              <button class="btn btn-ghost btn-sm" data-toast="Ageing report exported (prototype)">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><h3>Collect a payment</h3><div class="sub">Record offline or send a link</div></div></div>
+            <div class="card-pad stack">
+              <div class="field"><label>Student</label><select class="input"><option>Sana Sheikh — Rs 2,999 overdue</option><option>Deepak Yadav — Rs 1,499 overdue</option><option>Priya Verma — Rs 2,498 due</option></select></div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <div class="field"><label>Amount (Rs)</label><input class="input" value="2,999"></div>
+                <div class="field"><label>Mode</label><select class="input"><option>Cash</option><option>UPI</option><option>Razorpay link</option></select></div>
+              </div>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <button class="btn btn-primary" data-toast="Payment recorded &amp; receipt sent (prototype)">Record payment</button>
+                <button class="btn btn-wa" data-toast="Payment link sent on WhatsApp (prototype)">Send payment link</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-head"><div><h3>Recent payments</h3><div class="sub">November 2026</div></div><div class="spacer"></div>
+            <div class="search-box" style="width:210px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" placeholder="Search receipt…"></div>
+          </div>
+          <div class="table-wrap"><table class="table resp">
+            <thead><tr><th>Receipt</th><th>Student</th><th>For</th><th class="num">Amount</th><th>Mode</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+              <tr><td data-label="Receipt"><b>#RC-20841</b></td><td data-label="Student">Kavya Reddy</td><td data-label="For">JEE Physics Problem Bank</td><td data-label="Amount" class="num"><b>Rs 2,499</b></td><td data-label="Mode"><span class="mode-badge mode-upi">UPI</span></td><td data-label="Date">06 Nov 2026</td>
+                <td><button class="btn btn-ghost btn-sm" data-open-drawer="refund">Refund</button></td></tr>
+              <tr><td data-label="Receipt"><b>#RC-20832</b></td><td data-label="Student">Arjun Nair</td><td data-label="For">SSC CGL Quant Crash Course</td><td data-label="Amount" class="num"><b>Rs 1,499</b></td><td data-label="Mode"><span class="mode-badge mode-rzp">Razorpay</span></td><td data-label="Date">05 Nov 2026</td>
+                <td><button class="btn btn-ghost btn-sm" data-open-drawer="refund">Refund</button></td></tr>
+              <tr><td data-label="Receipt"><b>#RC-20827</b></td><td data-label="Student">Sana Sheikh</td><td data-label="For">IELTS Speaking Bootcamp</td><td data-label="Amount" class="num"><b>Rs 2,999</b></td><td data-label="Mode"><span class="mode-badge mode-upi">UPI</span></td><td data-label="Date">03 Nov 2026</td>
+                <td><button class="btn btn-ghost btn-sm" data-open-drawer="refund">Refund</button></td></tr>
+              <tr><td data-label="Receipt"><b>#RC-20819</b></td><td data-label="Student">Rahul Meena</td><td data-label="For">NEET Biology Masterclass</td><td data-label="Amount" class="num"><b>Rs 3,499</b></td><td data-label="Mode"><span class="mode-badge mode-rzp">Razorpay</span></td><td data-label="Date">02 Nov 2026</td>
+                <td><button class="btn btn-ghost btn-sm" data-open-drawer="refund">Refund</button></td></tr>
+              <tr><td data-label="Receipt"><b>#RC-20785</b></td><td data-label="Student">Priya Verma</td><td data-label="For">UPSC Prelims 2027 — Instalment 2</td><td data-label="Amount" class="num"><b>Rs 1,500</b></td><td data-label="Mode"><span class="mode-badge mode-cash">Cash</span></td><td data-label="Date">14 Oct 2026</td>
+                <td><button class="btn btn-ghost btn-sm" data-open-drawer="refund">Refund</button></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ======== ADMIN · BATCHES ======== -->
+      <section class="screen" data-screen="admin/batches">
+        <div class="toolbar">
+          <div class="search-box" style="flex:1;min-width:200px;max-width:320px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" placeholder="Search batches…"></div>
+          <div class="grow"></div>
+          <button class="btn btn-primary" data-toast="New batch form (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>New batch</button>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table class="table resp">
+            <thead><tr><th>Batch</th><th>Linked courses</th><th class="num">Students</th><th>Class schedule</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr><td data-label="Batch" class="cell-first"><b>UPSC 2027 Morning</b></td><td data-label="Courses">UPSC Prelims 2027, Test Series</td><td data-label="Students" class="num">214</td><td data-label="Schedule">Mon / Wed / Fri &middot; 6:00 PM</td><td data-label="Status"><span class="badge badge-green">Active</span></td>
+                <td><button class="kebab" data-toast="Batch options (prototype)"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></td></tr>
+              <tr><td data-label="Batch" class="cell-first"><b>UPSC 2027 Evening</b></td><td data-label="Courses">UPSC Prelims 2027, Ethics GS-IV</td><td data-label="Students" class="num">186</td><td data-label="Schedule">Tue / Thu / Sat &middot; 7:30 PM</td><td data-label="Status"><span class="badge badge-green">Active</span></td>
+                <td><button class="kebab" data-toast="Batch options (prototype)"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></td></tr>
+              <tr><td data-label="Batch" class="cell-first"><b>NEET Dropper 2027</b></td><td data-label="Courses">NEET Biology Masterclass</td><td data-label="Students" class="num">240</td><td data-label="Schedule">Daily &middot; 7:00 AM</td><td data-label="Status"><span class="badge badge-green">Active</span></td>
+                <td><button class="kebab" data-toast="Batch options (prototype)"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></td></tr>
+              <tr><td data-label="Batch" class="cell-first"><b>SSC CGL Tier-I</b></td><td data-label="Courses">SSC CGL Quant Crash Course</td><td data-label="Students" class="num">132</td><td data-label="Schedule">Sat / Sun &middot; 5:00 PM</td><td data-label="Status"><span class="badge badge-green">Active</span></td>
+                <td><button class="kebab" data-toast="Batch options (prototype)"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></td></tr>
+              <tr><td data-label="Batch" class="cell-first"><b>IELTS Evening</b></td><td data-label="Courses">IELTS Speaking Bootcamp</td><td data-label="Students" class="num">64</td><td data-label="Schedule">Mon / Thu &middot; 8:00 PM</td><td data-label="Status"><span class="badge badge-green">Active</span></td>
+                <td><button class="kebab" data-toast="Batch options (prototype)"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></td></tr>
+              <tr><td data-label="Batch" class="cell-first"><b>UPSC 2026 — Mains</b></td><td data-label="Courses">Ethics GS-IV Module</td><td data-label="Students" class="num">98</td><td data-label="Schedule">Ended 30 Sep 2026</td><td data-label="Status"><span class="badge badge-grey">Archived</span></td>
+                <td><button class="kebab" data-toast="Batch options (prototype)"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ======== ADMIN · SUPPORT ======== -->
+      <section class="screen" data-screen="admin/support">
+        <div class="toolbar">
+          <div class="search-box" style="flex:1;min-width:200px;max-width:320px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input class="input" placeholder="Search tickets…"></div>
+          <select class="input" style="width:auto"><option>Status: Open + waiting</option><option>Open</option><option>Waiting</option><option>Resolved</option></select>
+          <select class="input" style="width:auto"><option>Priority: All</option><option>High</option><option>Medium</option><option>Low</option></select>
+        </div>
+        <div class="card">
+          <div class="table-wrap"><table class="table resp">
+            <thead><tr><th>Ticket</th><th>Student</th><th>Subject</th><th>Priority</th><th>Status</th><th>Updated</th><th></th></tr></thead>
+            <tbody>
+              <tr><td data-label="Ticket"><b>#SUP-1042</b></td><td data-label="Student">Rahul Meena</td><td data-label="Subject">Video buffering on Lesson 3 (Polity)</td><td data-label="Priority"><span class="badge badge-red">High</span></td><td data-label="Status"><span class="badge badge-amber">Open</span></td><td data-label="Updated" class="muted">2h ago</td><td><button class="btn btn-ghost btn-sm" data-toast="Ticket thread (prototype)">Reply</button></td></tr>
+              <tr><td data-label="Ticket"><b>#SUP-1041</b></td><td data-label="Student">Sana Sheikh</td><td data-label="Subject">Refund request — IELTS Speaking Bootcamp</td><td data-label="Priority"><span class="badge badge-amber">Medium</span></td><td data-label="Status"><span class="badge badge-blue">Waiting</span></td><td data-label="Updated" class="muted">5h ago</td><td><button class="btn btn-ghost btn-sm" data-toast="Ticket thread (prototype)">Reply</button></td></tr>
+              <tr><td data-label="Ticket"><b>#SUP-1039</b></td><td data-label="Student">Arjun Nair</td><td data-label="Subject">Certificate not generated after completion</td><td data-label="Priority"><span class="badge badge-amber">Medium</span></td><td data-label="Status"><span class="badge badge-amber">Open</span></td><td data-label="Updated" class="muted">Yesterday</td><td><button class="btn btn-ghost btn-sm" data-toast="Ticket thread (prototype)">Reply</button></td></tr>
+              <tr><td data-label="Ticket"><b>#SUP-1036</b></td><td data-label="Student">Kavya Reddy</td><td data-label="Subject">Doubt unanswered for 3 days — Economy module</td><td data-label="Priority"><span class="badge badge-grey">Low</span></td><td data-label="Status"><span class="badge badge-amber">Open</span></td><td data-label="Updated" class="muted">2 days ago</td><td><button class="btn btn-ghost btn-sm" data-toast="Ticket thread (prototype)">Reply</button></td></tr>
+              <tr><td data-label="Ticket"><b>#SUP-1018</b></td><td data-label="Student">Priya Verma</td><td data-label="Subject">App logs out on low network</td><td data-label="Priority"><span class="badge badge-amber">Medium</span></td><td data-label="Status"><span class="badge badge-green">Resolved</span></td><td data-label="Updated" class="muted">21 Oct</td><td><button class="btn btn-ghost btn-sm" data-toast="Ticket thread (prototype)">View</button></td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- ======== ADMIN · REPORTS ======== -->
+      <section class="screen" data-screen="admin/reports">
+        <div class="toolbar">
+          <select class="input" style="width:auto"><option>Last 30 days</option><option>This month</option><option>Last quarter</option><option>Custom range…</option></select>
+          <div class="grow"></div>
+        </div>
+        <div class="grid-2e">
+          <div class="card card-pad"><span class="stat-ic green" style="margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M6 8h12M6 13l8.5 8M6 13h3a6 6 0 0 0 6-5"/></svg></span>
+            <h3 style="font-size:15px">Revenue report</h3><p class="small muted" style="margin:5px 0 14px">Collections by course, mode and month with Razorpay settlement matching.</p>
+            <button class="btn btn-ghost btn-sm" data-toast="Revenue report exported (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button></div>
+          <div class="card card-pad"><span class="stat-ic blue" style="margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></span>
+            <h3 style="font-size:15px">Attendance report</h3><p class="small muted" style="margin:5px 0 14px">Live class attendance by batch and student, with watch-time minutes.</p>
+            <button class="btn btn-ghost btn-sm" data-toast="Attendance report exported (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button></div>
+          <div class="card card-pad"><span class="stat-ic purple" style="margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+            <h3 style="font-size:15px">Test performance</h3><p class="small muted" style="margin:5px 0 14px">Score distribution, toppers and topic-wise accuracy across all tests.</p>
+            <button class="btn btn-ghost btn-sm" data-toast="Test report exported (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button></div>
+          <div class="card card-pad"><span class="stat-ic red" style="margin-bottom:12px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+            <h3 style="font-size:15px">Fee defaulters</h3><p class="small muted" style="margin:5px 0 14px">Students with overdue instalments, bucketed by ageing, ready for follow-up.</p>
+            <button class="btn btn-ghost btn-sm" data-toast="Defaulter list exported (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button></div>
+        </div>
+      </section>
+
+      <!-- ======== ADMIN · SETTINGS ======== -->
+      <section class="screen" data-screen="admin/settings">
+        <div class="grid-2e">
+          <div class="card">
+            <div class="card-head"><div><h3>Institute profile</h3><div class="sub">Shown on your public pages and receipts</div></div></div>
+            <div class="card-pad stack">
+              <div class="field"><label>Institute name</label><input class="input" value="Rise IAS Academy"></div>
+              <div class="field"><label>Subdomain</label><input class="input" value="riseias.daxis.in"></div>
+              <div class="field"><label>Support WhatsApp number</label><input class="input" value="+91 98110 00000"></div>
+              <div class="field"><label>Logo</label>
+                <div style="display:flex;align-items:center;gap:12px"><span class="inst-logo" style="width:44px;height:44px;font-size:18px">R</span><button class="btn btn-ghost btn-sm" data-toast="Logo upload (prototype)">Upload new</button></div>
+              </div>
+              <div><button class="btn btn-primary" data-toast="Settings saved (prototype)">Save changes</button></div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="card-head"><div><h3>Brand colour</h3><div class="sub">White-label theming for your student app</div></div></div>
+              <div class="card-pad" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <button class="swatch" style="width:34px;height:34px;border-radius:9px;background:#D93C3C;box-shadow:0 0 0 2px #fff,0 0 0 4px #D93C3C" data-toast="Brand colour set to red (prototype)"></button>
+                <button class="swatch" style="width:34px;height:34px;border-radius:9px;background:#2563EB" data-toast="Brand colour set to blue (prototype)"></button>
+                <button class="swatch" style="width:34px;height:34px;border-radius:9px;background:#0E9F6E" data-toast="Brand colour set to green (prototype)"></button>
+                <button class="swatch" style="width:34px;height:34px;border-radius:9px;background:#7C3AED" data-toast="Brand colour set to purple (prototype)"></button>
+                <button class="swatch" style="width:34px;height:34px;border-radius:9px;background:#B45309" data-toast="Brand colour set to amber (prototype)"></button>
+                <span class="small muted" style="margin-left:6px">Applied to buttons, links and the student app header.</span>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><div><h3>Notifications</h3><div class="sub">What we email / WhatsApp you about</div></div></div>
+              <div class="card-pad stack" style="gap:12px">
+                <label style="display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox" checked><span class="sl"></span></label>New enrolment</label>
+                <label style="display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox" checked><span class="sl"></span></label>Payment received</label>
+                <label style="display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox" checked><span class="sl"></span></label>Fee overdue for 3+ days</label>
+                <label style="display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox"><span class="sl"></span></label>Weekly summary digest</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<!-- ================= STUDENT SHELL ================= -->
+<div class="shell shell-student" id="shell-student">
+  <header class="stu-top">
+    <div class="stu-top-in">
+      <a class="brand" href="#/student/home"><span class="inst-logo">R</span><span>Rise IAS Academy<small>STUDENT PORTAL</small></span></a>
+      <nav class="stu-links" id="stuLinks">
+        <a class="stu-link" data-nav="home" href="#/student/home">Home</a>
+        <a class="stu-link" data-nav="my-courses" href="#/student/my-courses">My courses</a>
+        <a class="stu-link" data-nav="tests" href="#/student/tests">Tests</a>
+        <a class="stu-link" data-nav="live" href="#/student/live">Live classes</a>
+        <a class="stu-link" data-nav="doubts" href="#/student/doubts">Doubts</a>
+        <a class="stu-link" data-nav="profile" href="#/student/profile">Profile</a>
+      </nav>
+      <div class="stu-right">
+        <button class="icon-btn" data-toast="2 unread notifications (prototype)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span class="dot"></span></button>
+        <a href="#/student/profile"><span class="avatar a1" style="width:34px;height:34px">PV</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="stu-main">
+
+    <!-- ======== SCREEN 9 · STUDENT HOME ======== -->
+    <section class="screen" data-screen="student/home">
+      <div class="hero-card">
+        <div style="flex:1;min-width:230px">
+          <h2>Welcome back, Priya</h2>
+          <p>Saturday, 7 November 2026 &middot; You&rsquo;re 62% through UPSC Prelims 2027. Keep the streak going.</p>
+        </div>
+        <span class="hero-chip"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFC94D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>12-day study streak</span>
+      </div>
+
+      <div class="grid-2 mt">
+        <div class="stack">
+          <div class="card card-pad continue-card">
+            <div class="ring-wrap">
+              <svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="38" fill="none" stroke="#ECEFF5" stroke-width="9"/><circle id="ringHome" cx="46" cy="46" r="38" fill="none" stroke="#D93C3C" stroke-width="9" stroke-linecap="round" stroke-dasharray="238.8" stroke-dashoffset="238.8"/></svg>
+              <div class="ring-txt">62%</div>
+            </div>
+            <div style="flex:1;min-width:220px">
+              <div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Continue learning</div>
+              <h3 style="font-size:16.5px;margin:5px 0 3px">UPSC Prelims 2027 — Complete Course</h3>
+              <div class="muted small">Next up: <b style="color:var(--text-2)">L2.3 Fundamental Rights — Part III</b> &middot; 12:40 left</div>
+              <div style="margin-top:13px;display:flex;gap:10px;flex-wrap:wrap">
+                <a class="btn btn-primary" href="#/student/course-player"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>Resume lesson</a>
+                <a class="btn btn-ghost" href="#/student/my-courses">All my courses</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Recent announcements</h3></div>
+            <div class="ann-row"><span class="ann-ic" style="background:var(--red-tint);color:var(--red)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/></svg></span>
+              <div><b style="font-size:13.5px">Mock #12 goes live tomorrow at 10:00 AM</b><div class="meta small muted">Full-length GS Paper I &middot; attempt window: 8–10 Nov</div></div></div>
+            <div class="ann-row"><span class="ann-ic" style="background:var(--green-bg);color:var(--green)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></span>
+              <div><b style="font-size:13.5px">New batch: Ethics GS-IV starts 16 November</b><div class="meta small muted">Enrolled students get it free &middot; check My courses</div></div></div>
+            <div class="ann-row"><span class="ann-ic" style="background:var(--blue-bg);color:var(--blue)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></span>
+              <div><b style="font-size:13.5px">Diwali wishes from Ananya ma&rsquo;am — no live class on 8 Nov evening</b><div class="meta small muted">Sunday morning class runs as scheduled</div></div></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card card-pad">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="live-badge"><i></i>LIVE CLASS</span><span class="small muted">Today &middot; 6:00 PM IST</span></div>
+            <h3 style="font-size:16px">Polity — Parliament &amp; Privileges</h3>
+            <div class="muted small" style="margin-top:3px">Ananya Sharma &middot; UPSC 2027 Morning &middot; 90 min</div>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-block" data-toast="Joining the live class on Zoom (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>Join class</button>
+              <button class="btn btn-ghost btn-block btn-sm" data-toast="We&rsquo;ll remind you 15 min before (prototype)">Remind me</button>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><span class="badge badge-blue"><span class="b-dot"></span>NEXT TEST</span><span class="small muted">Sun 8 Nov &middot; 10:00 AM</span></div>
+            <h3 style="font-size:16px">UPSC Prelims Mock #12</h3>
+            <div class="muted small" style="margin-top:3px">100 questions &middot; 200 marks &middot; 2 hours &middot; negative marking &minus;0.66</div>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+              <a class="btn btn-primary" href="#/student/test-player">Start practice attempt</a>
+              <a class="btn btn-ghost" href="#/student/tests">All tests</a>
+            </div>
+          </div>
+
+          <div class="card card-pad" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+            <span class="avatar a3 avatar-lg">AS</span>
+            <div style="flex:1;min-width:200px"><b>Stuck on a topic?</b><div class="muted small">Book a 1:1 doubt session with Ananya ma&rsquo;am from Rs 499.</div></div>
+            <a class="btn btn-ghost btn-sm" href="#/public/consult">Book a slot</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== STUDENT · MY COURSES ======== -->
+    <section class="screen" data-screen="student/my-courses">
+      <h2 style="font-size:19px;margin-bottom:14px">My courses</h2>
+      <div class="grid-2e" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr));display:grid">
+        <div class="card" style="overflow:hidden">
+          <div class="buy-hero" style="height:120px;border-radius:0"><b style="font-size:15px;letter-spacing:.02em">UPSC PRELIMS 2027</b><span style="bottom:10px">Complete Course</span></div>
+          <div class="card-pad">
+            <b>UPSC Prelims 2027 — Complete Course</b>
+            <div class="muted small" style="margin:3px 0 10px">148 lessons &middot; valid till Prelims 2027</div>
+            <div style="display:flex;align-items:center;gap:10px"><div class="pbar" style="flex:1"><i style="width:62%"></i></div><span class="small" style="font-weight:700">62%</span></div>
+            <a class="btn btn-primary btn-block" style="margin-top:14px" href="#/student/course-player">Continue</a>
+          </div>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div class="buy-hero" style="height:120px;border-radius:0;background:linear-gradient(130deg,#1A1F2E,#1D4ED8)"><b style="font-size:15px;letter-spacing:.02em">TEST SERIES</b><span style="bottom:10px">12 full-length mocks</span></div>
+          <div class="card-pad">
+            <b>UPSC Prelims Test Series 2027</b>
+            <div class="muted small" style="margin:3px 0 10px">12 mocks &middot; All-India ranking</div>
+            <div style="display:flex;align-items:center;gap:10px"><div class="pbar" style="flex:1"><i style="width:35%"></i></div><span class="small" style="font-weight:700">35%</span></div>
+            <a class="btn btn-ghost btn-block" style="margin-top:14px" href="#/student/tests">View tests</a>
+          </div>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div class="buy-hero" style="height:120px;border-radius:0;background:linear-gradient(130deg,#1A1F2E,#0E9F6E)"><b style="font-size:15px;letter-spacing:.02em">MAP WORK</b><span style="bottom:10px">India &amp; World</span></div>
+          <div class="card-pad">
+            <b>Geography Map Work — India &amp; World</b>
+            <div class="muted small" style="margin:3px 0 10px">24 lessons &middot; free with your course</div>
+            <div style="display:flex;align-items:center;gap:10px"><div class="pbar" style="flex:1"><i style="width:8%"></i></div><span class="small" style="font-weight:700">8%</span></div>
+            <a class="btn btn-ghost btn-block" style="margin-top:14px" href="#/student/course-player">Start</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== SCREEN 10 · COURSE PLAYER ======== -->
+    <section class="screen" data-screen="student/course-player">
+      <a href="#/student/my-courses" class="small" style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-weight:600;margin-bottom:12px"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>My courses</a>
+      <div class="player-grid">
+        <div class="stack">
+          <div class="video-box">
+            <button class="vplay" data-toast="Playing lesson (prototype)"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" style="margin-left:3px"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
+            <div class="watermark"><span>Priya Verma &middot; priya.verma@gmail.com</span></div>
+            <div class="watermark-corner">Priya Verma &middot; 98110 22435</div>
+            <div class="video-bar"><svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg><span>12:20 / 32:46</span><div class="vb-track"><i></i></div><span>720p</span></div>
+          </div>
+          <div>
+            <h2 style="font-size:18px">L2.3 Fundamental Rights — Part III</h2>
+            <div class="muted small" style="margin-top:3px">Section 2: Constitutional Framework &middot; UPSC Prelims 2027 Complete Course</div>
+          </div>
+          <div class="card">
+            <div class="tabs" data-tabs>
+              <button class="tab active" data-tab="notes">Notes (PDF)</button>
+              <button class="tab" data-tab="doubts">Doubts <span class="cnt">0</span></button>
+            </div>
+            <div class="tab-pane active" data-pane="notes" style="padding:6px 0">
+              <div class="note-row"><span class="pdf-ic">PDF</span><div class="grow"><b style="font-size:13.5px">L2.3 Fundamental Rights — class notes</b><div class="meta muted small">18 pages &middot; 2.4 MB &middot; Hindi + English</div></div><button class="btn btn-ghost btn-sm" data-toast="Downloading PDF (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button></div>
+              <div class="note-row"><span class="pdf-ic">PDF</span><div class="grow"><b style="font-size:13.5px">Article 12–35 quick revision chart</b><div class="meta muted small">2 pages &middot; 0.8 MB</div></div><button class="btn btn-ghost btn-sm" data-toast="Downloading PDF (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button></div>
+              <div class="note-row"><span class="pdf-ic">PDF</span><div class="grow"><b style="font-size:13.5px">Landmark judgements on Fundamental Rights</b><div class="meta muted small">9 pages &middot; 1.6 MB</div></div><button class="btn btn-ghost btn-sm" data-toast="Downloading PDF (prototype)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download</button></div>
+            </div>
+            <div class="tab-pane" data-pane="doubts" style="padding:0">
+              <div class="empty">
+                <div class="e-ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+                <h4>No doubts on this lesson yet</h4>
+                <p>Ask anything about Fundamental Rights — your teacher usually replies within a day.</p>
+                <button class="btn btn-primary btn-sm" data-toast="Ask-a-doubt box (prototype)">Ask your first doubt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="overflow:hidden">
+          <div class="card-pad" style="border-bottom:1px solid var(--border-2)">
+            <b style="font-size:14px">Course content</b>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:9px"><div class="pbar" style="flex:1"><i style="width:62%"></i></div><span class="small" style="font-weight:700">62%</span></div>
+            <div class="small muted" style="margin-top:5px">92 of 148 lessons completed</div>
+          </div>
+          <div>
+            <div class="sect-head"><span>1 &middot; Orientation</span><span>2 / 2</span></div>
+            <div class="lesson-row"><span class="lk-ic lk-done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div class="grow"><b>Welcome &amp; how to use this course</b><span class="dur">08:12</span></div></div>
+            <div class="lesson-row"><span class="lk-ic lk-done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div class="grow"><b>Syllabus decoded — what UPSC really asks</b><span class="dur">21:05</span></div></div>
+
+            <div class="sect-head"><span>2 &middot; Constitutional Framework</span><span>2 / 5</span></div>
+            <div class="lesson-row"><span class="lk-ic lk-done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div class="grow"><b>Preamble &amp; the making of the Constitution</b><span class="dur">28:40</span></div></div>
+            <div class="lesson-row"><span class="lk-ic lk-done"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span><div class="grow"><b>Fundamental Rights — Part I &amp; II</b><span class="dur">45:18</span></div></div>
+            <div class="lesson-row current"><span class="lk-ic lk-cur"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><div class="grow"><b>Fundamental Rights — Part III</b><span class="dur">32:46 &middot; watching now</span></div></div>
+            <div class="lesson-row locked"><span class="lk-ic lk-lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div class="grow"><b>Directive Principles (DPSP)</b><span class="dur" style="color:var(--amber);font-weight:600">Unlocks in 3 days</span></div></div>
+            <div class="lesson-row locked"><span class="lk-ic lk-lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div class="grow"><b>Fundamental Duties &amp; Amendments</b><span class="dur" style="color:var(--amber);font-weight:600">Unlocks in 5 days</span></div></div>
+
+            <div class="sect-head"><span>3 &middot; The Union Executive</span><span>0 / 6</span></div>
+            <div class="lesson-row locked"><span class="lk-ic lk-lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div class="grow"><b>President — powers &amp; ordinance</b><span class="dur" style="color:var(--amber);font-weight:600">Unlocks in 7 days</span></div></div>
+            <div class="lesson-row locked"><span class="lk-ic lk-lock"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><div class="grow"><b>Prime Minister &amp; Council of Ministers</b><span class="dur" style="color:var(--amber);font-weight:600">Unlocks in 9 days</span></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== STUDENT · TESTS LIST ======== -->
+    <section class="screen" data-screen="student/tests">
+      <h2 style="font-size:19px;margin-bottom:14px">Tests</h2>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Upcoming</h3></div>
+        <div class="list-row">
+          <div class="time-chip"><b>10:00 AM</b><span>Sun 8 Nov</span></div>
+          <div class="grow"><b>UPSC Prelims Mock #12</b><div class="meta">100 Q &middot; 200 marks &middot; 2h &middot; &minus;0.66 negative</div></div>
+          <a class="btn btn-primary btn-sm" href="#/student/test-player">Start practice attempt</a>
+        </div>
+        <div class="list-row">
+          <div class="time-chip"><b>10:00 AM</b><span>Sun 15 Nov</span></div>
+          <div class="grow"><b>Polity Sectional Test #5</b><div class="meta">25 Q &middot; 50 marks &middot; 30 min</div></div>
+          <span class="badge badge-grey">Opens in 8 days</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Attempted</h3></div>
+        <div class="table-wrap"><table class="table resp">
+          <thead><tr><th>Test</th><th>Date</th><th class="num">Score</th><th class="num">Percentile</th><th></th></tr></thead>
+          <tbody>
+            <tr><td data-label="Test" class="cell-first"><b>UPSC Prelims Mock #11</b></td><td data-label="Date">01 Nov 2026</td><td data-label="Score" class="num"><b>112 / 200</b></td><td data-label="Percentile" class="num">96.4</td><td><a class="btn btn-ghost btn-sm" href="#/student/test-result">View result</a></td></tr>
+            <tr><td data-label="Test" class="cell-first"><b>Polity Sectional Test #4</b></td><td data-label="Date">25 Oct 2026</td><td data-label="Score" class="num"><b>38 / 50</b></td><td data-label="Percentile" class="num">91.2</td><td><a class="btn btn-ghost btn-sm" href="#/student/test-result">View result</a></td></tr>
+            <tr><td data-label="Test" class="cell-first"><b>UPSC Prelims Mock #10</b></td><td data-label="Date">18 Oct 2026</td><td data-label="Score" class="num"><b>96 / 200</b></td><td data-label="Percentile" class="num">88.7</td><td><a class="btn btn-ghost btn-sm" href="#/student/test-result">View result</a></td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ======== SCREEN 11 · TEST PLAYER (exam mode) ======== -->
+    <section class="screen" data-screen="student/test-player">
+      <div class="card card-pad tp-top">
+        <div style="min-width:200px">
+          <h2 style="font-size:16.5px">UPSC Prelims Mock #12</h2>
+          <div class="muted small">GS Paper I &middot; attempt window closes 10 Nov, 11:59 PM</div>
+        </div>
+        <div class="tp-sect">
+          <button class="active">GS Paper I</button>
+          <button class="hide"></button>
+        </div>
+        <div class="timer-chip" id="tpTimer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span id="tpTimerTxt">01:42:36</span></div>
+      </div>
+
+      <div class="tp-grid">
+        <div class="card card-pad">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <h3 style="font-size:15.5px">Question <span id="qNum">14</span> of 100</h3>
+            <span class="q-chip">+2 correct</span>
+            <span class="q-chip" style="background:var(--red-bg);color:var(--red-txt)">&minus;0.66 wrong</span>
+            <span class="small muted" style="margin-left:auto">Polity &middot; single correct</span>
+          </div>
+          <p style="margin:16px 0 18px;font-size:15px;line-height:1.65">With reference to the <b>Right to Constitutional Remedies</b> under Article 32 of the Indian Constitution, consider the following statements:<br><br>
+          1. The Supreme Court can issue writs for the enforcement of Fundamental Rights only.<br>
+          2. Dr. B.&thinsp;R. Ambedkar called Article 32 the &ldquo;heart and soul&rdquo; of the Constitution.<br>
+          3. A writ of <i>quo warranto</i> can be issued against a private individual holding a public office unlawfully.<br><br>
+          Which of the statements given above is/are correct?</p>
+
+          <div id="optList">
+            <label class="opt"><input type="radio" name="qopt" value="0"><span class="opt-body"><span class="opt-key">A</span><span>1 only</span></span></label>
+            <label class="opt"><input type="radio" name="qopt" value="1"><span class="opt-body"><span class="opt-key">B</span><span>2 and 3 only</span></span></label>
+            <label class="opt"><input type="radio" name="qopt" value="2"><span class="opt-body"><span class="opt-key">C</span><span>1 and 3 only</span></span></label>
+            <label class="opt"><input type="radio" name="qopt" value="3"><span class="opt-body"><span class="opt-key">D</span><span>1, 2 and 3</span></span></label>
+          </div>
+
+          <div class="tp-actions">
+            <button class="btn btn-purple" id="btnMark"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>Mark for review &amp; next</button>
+            <button class="btn btn-ghost" id="btnClear">Clear response</button>
+            <button class="btn btn-primary" id="btnSave" style="margin-left:auto">Save &amp; next</button>
+          </div>
+        </div>
+
+        <div class="card tp-palette" id="paletteCard">
+          <div class="card-head" style="position:sticky;top:0;background:#fff;z-index:2"><div><h3>Question palette</h3><div class="sub">GS Paper I &middot; 100 questions</div></div><div class="spacer"></div><button class="icon-btn" id="palClose"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+          <div class="legend">
+            <div class="li"><span class="sw" style="background:#E7EAF1;border:1px solid #D8DCE6"></span>Not visited</div>
+            <div class="li"><span class="sw" style="background:#E25B5B"></span>Not answered</div>
+            <div class="li"><span class="sw" style="background:#3FA46A"></span>Answered</div>
+            <div class="li"><span class="sw" style="background:#8B5CF6"></span>Marked for review</div>
+            <div class="li"><span class="sw am" style="background:#8B5CF6"></span>Answered &amp; marked <span class="muted">(counts as answered)</span></div>
+          </div>
+          <div class="palette-grid" id="palGrid"></div>
+          <div style="padding:0 18px 18px"><button class="btn btn-primary btn-block btn-lg" data-toast="Submit confirmation with attempt summary (prototype)">Submit test</button></div>
+        </div>
+      </div>
+
+      <div class="tp-mobilebar">
+        <span class="timer-chip" style="background:var(--navy)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span class="tp-mob-time">01:42:36</span></span>
+        <div style="flex:1"></div>
+        <button class="btn btn-ghost btn-sm" id="palOpen">Palette</button>
+        <button class="btn btn-primary btn-sm" data-toast="Submit confirmation (prototype)">Submit</button>
+      </div>
+    </section>
+
+    <!-- ======== SCREEN 12 · TEST RESULT ======== -->
+    <section class="screen" data-screen="student/test-result">
+      <div class="card card-pad">
+        <div class="res-hero">
+          <div class="score-ring">
+            <svg width="110" height="110" viewBox="0 0 110 110"><circle cx="55" cy="55" r="46" fill="none" stroke="#ECEFF5" stroke-width="10"/><circle id="ringResult" cx="55" cy="55" r="46" fill="none" stroke="#D93C3C" stroke-width="10" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
+            <div class="ring-txt"><div><b>112</b><span>/ 200</span></div></div>
+          </div>
+          <div style="flex:1;min-width:220px">
+            <div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.06em">Your result</div>
+            <h2 style="font-size:19px;margin-top:3px">UPSC Prelims Mock #12</h2>
+            <div class="muted small" style="margin-top:3px">Attempted 08 Nov 2026 &middot; GS Paper I &middot; All-India ranking across 412 students</div>
+          </div>
+          <a class="btn btn-ghost" href="#/student/tests">Back to tests</a>
+        </div>
+      </div>
+
+      <div class="grid-stats mt" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+        <div class="stat-card"><div class="stat-label">All-India rank</div><div class="stat-value" style="font-size:20px">#14</div><span class="stat-delta up">of 412 students</span></div>
+        <div class="stat-card"><div class="stat-label">Percentile</div><div class="stat-value" style="font-size:20px">96.4</div><span class="stat-delta up">&#9650; 5.2 vs Mock #11</span></div>
+        <div class="stat-card"><div class="stat-label">Accuracy</div><div class="stat-value" style="font-size:20px">78%</div><span class="stat-delta neutral">59 right &middot; 17 wrong</span></div>
+        <div class="stat-card"><div class="stat-label">Attempted</div><div class="stat-value" style="font-size:20px">76<span class="small muted" style="font-size:13px"> / 100</span></div><span class="stat-delta neutral">24 skipped</span></div>
+        <div class="stat-card"><div class="stat-label">Time taken</div><div class="stat-value" style="font-size:20px">1h 52m</div><span class="stat-delta neutral">of 2h 00m</span></div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-head"><div><h3>Topic-wise performance</h3><div class="sub">Share of marks scored in each area</div></div></div>
+        <div style="padding:8px 0">
+          <div class="tbar-row"><span class="lb">Polity</span><div class="tbar"><i style="width:80%"></i></div><span class="val">16 / 20</span></div>
+          <div class="tbar-row"><span class="lb">Current Affairs</span><div class="tbar"><i style="width:75%"></i></div><span class="val">15 / 20</span></div>
+          <div class="tbar-row"><span class="lb">Economy</span><div class="tbar"><i style="width:70%"></i></div><span class="val">14 / 20</span></div>
+          <div class="tbar-row"><span class="lb">History</span><div class="tbar"><i style="width:65%"></i></div><span class="val">13 / 20</span></div>
+          <div class="tbar-row"><span class="lb">Environment</span><div class="tbar"><i style="width:60%"></i></div><span class="val">12 / 20</span></div>
+          <div class="tbar-row"><span class="lb">Geography</span><div class="tbar"><i style="width:55%"></i></div><span class="val">11 / 20</span></div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-head"><div><h3>Question-by-question review</h3><div class="sub">Explanations by your faculty</div></div><div class="spacer"></div>
+          <div class="seg" id="revFilter">
+            <button class="active" data-f="all">All</button><button data-f="ok">Correct</button><button data-f="bad">Wrong</button><button data-f="skip">Skipped</button>
+          </div>
+        </div>
+        <div id="revList">
+          <div class="rev-item" data-state="ok">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Q1.</b><span class="sect-chip">Polity</span><span class="badge badge-green" style="margin-left:auto">Correct &middot; +2</span></div>
+            <p class="small" style="margin:8px 0 4px">Which Article of the Indian Constitution deals with the Right to Equality?</p>
+            <div class="rev-opt ok"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--green);color:#fff">B</span>Article 14<span class="tag">Correct &middot; your answer</span></div>
+            <div class="explain"><b>Why:</b> Articles 14–18 together form the Right to Equality. Article 14 guarantees equality before law and equal protection of laws.</div>
+          </div>
+          <div class="rev-item" data-state="ok">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Q2.</b><span class="sect-chip">Polity</span><span class="badge badge-green" style="margin-left:auto">Correct &middot; +2</span></div>
+            <p class="small" style="margin:8px 0 4px">The Speaker of the Lok Sabha is elected by…</p>
+            <div class="rev-opt ok"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--green);color:#fff">C</span>Members of the Lok Sabha from amongst themselves<span class="tag">Correct &middot; your answer</span></div>
+            <div class="explain"><b>Why:</b> Article 93 — the House of the People chooses two members as Speaker and Deputy Speaker.</div>
+          </div>
+          <div class="rev-item" data-state="bad">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Q3.</b><span class="sect-chip">History</span><span class="badge badge-red" style="margin-left:auto">Wrong &middot; &minus;0.66</span></div>
+            <p class="small" style="margin:8px 0 4px">The Dandi March is associated with which movement?</p>
+            <div class="rev-opt bad"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--red-txt);color:#fff">A</span>Non-Cooperation Movement<span class="tag">Your answer</span></div>
+            <div class="rev-opt ok"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--green);color:#fff">B</span>Civil Disobedience Movement<span class="tag">Correct answer</span></div>
+            <div class="explain"><b>Why:</b> The Salt Satyagraha (12 March 1930) launched the Civil Disobedience Movement. Non-Cooperation began in 1920.</div>
+          </div>
+          <div class="rev-item" data-state="ok">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Q4.</b><span class="sect-chip">Geography</span><span class="badge badge-green" style="margin-left:auto">Correct &middot; +2</span></div>
+            <p class="small" style="margin:8px 0 4px">Which river forms the Sundarbans delta along with the Ganga?</p>
+            <div class="rev-opt ok"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--green);color:#fff">D</span>Brahmaputra<span class="tag">Correct &middot; your answer</span></div>
+            <div class="explain"><b>Why:</b> The Ganga–Brahmaputra system builds the Sundarbans, the world&rsquo;s largest delta.</div>
+          </div>
+          <div class="rev-item" data-state="skip">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Q5.</b><span class="sect-chip">Economy</span><span class="badge badge-grey" style="margin-left:auto">Skipped &middot; 0</span></div>
+            <p class="small" style="margin:8px 0 4px">The Goods and Services Tax was introduced in India in…</p>
+            <div class="rev-opt ok"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--green);color:#fff">C</span>2017<span class="tag">Correct answer</span></div>
+            <div class="explain"><b>Why:</b> GST rolled out on 1 July 2017 via the 101st Constitutional Amendment Act, 2016.</div>
+          </div>
+          <div class="rev-item" data-state="bad">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>Q6.</b><span class="sect-chip">Environment</span><span class="badge badge-red" style="margin-left:auto">Wrong &middot; &minus;0.66</span></div>
+            <p class="small" style="margin:8px 0 4px">Project Cheetah was first implemented in which state?</p>
+            <div class="rev-opt bad"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--red-txt);color:#fff">B</span>Rajasthan<span class="tag">Your answer</span></div>
+            <div class="rev-opt ok"><span class="opt-key" style="width:24px;height:24px;font-size:11px;background:var(--green);color:#fff">A</span>Madhya Pradesh<span class="tag">Correct answer</span></div>
+            <div class="explain"><b>Why:</b> Eight cheetahs from Namibia were released in Kuno National Park, Madhya Pradesh, on 17 September 2022.</div>
+          </div>
+        </div>
+        <div class="card-pad" style="text-align:center;border-top:1px solid var(--border-2)">
+          <span class="small muted">Showing 6 of 100 questions &middot; </span><button class="btn btn-ghost btn-sm" data-toast="Loading remaining questions (prototype)">Load all 100</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== STUDENT · LIVE CLASSES ======== -->
+    <section class="screen" data-screen="student/live">
+      <h2 style="font-size:19px;margin-bottom:14px">Live classes</h2>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-head"><h3>Upcoming</h3></div>
+        <div class="lc-row"><div class="time-chip today"><b>6:00 PM</b><span>Today</span></div><div class="grow"><b>Polity — Parliament &amp; Privileges</b><div class="meta">Ananya Sharma &middot; 90 min</div></div><button class="btn btn-primary btn-sm" data-toast="Joining the live class (prototype)">Join</button></div>
+        <div class="lc-row"><div class="time-chip"><b>7:00 AM</b><span>Sun 8 Nov</span></div><div class="grow"><b>Geography — Indian Monsoon</b><div class="meta">Ananya Sharma &middot; 90 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Reminder set (prototype)">Remind me</button></div>
+        <div class="lc-row"><div class="time-chip"><b>6:00 PM</b><span>Mon 9 Nov</span></div><div class="grow"><b>History — The 1857 Revolt</b><div class="meta">Vikram sir &middot; 90 min</div></div><button class="btn btn-ghost btn-sm" data-toast="Reminder set (prototype)">Remind me</button></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>Recordings</h3></div>
+        <div class="lc-row"><div class="time-chip"><b>90 min</b><span>6 Nov</span></div><div class="grow"><b>Polity — Judiciary &amp; Basic Structure</b><div class="meta">Watched 100%</div></div><button class="btn btn-ghost btn-sm" data-toast="Playing recording (prototype)">Watch again</button></div>
+        <div class="lc-row"><div class="time-chip"><b>92 min</b><span>4 Nov</span></div><div class="grow"><b>Geography — Rivers of India</b><div class="meta">Watched 64%</div></div><button class="btn btn-ghost btn-sm" data-toast="Playing recording (prototype)">Resume</button></div>
+      </div>
+    </section>
+
+    <!-- ======== STUDENT · DOUBTS (empty state) ======== -->
+    <section class="screen" data-screen="student/doubts">
+      <h2 style="font-size:19px;margin-bottom:14px">Doubts</h2>
+      <div class="card">
+        <div class="empty" style="padding:64px 20px">
+          <div class="e-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg></div>
+          <h4>No doubts yet</h4>
+          <p>When you&rsquo;re stuck on a lesson or a test question, ask here — your teachers reply within 24 hours.</p>
+          <button class="btn btn-primary" data-toast="Ask-a-doubt box (prototype)">Ask your first doubt</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== STUDENT · PROFILE ======== -->
+    <section class="screen" data-screen="student/profile">
+      <h2 style="font-size:19px;margin-bottom:14px">Profile</h2>
+      <div class="grid-2e">
+        <div class="card card-pad" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+          <span class="avatar avatar-xl a1">PV</span>
+          <div style="flex:1;min-width:200px">
+            <h3 style="font-size:17px">Priya Verma</h3>
+            <div class="muted small" style="margin-top:4px">priya.verma@gmail.com &middot; +91 98110 22435</div>
+            <div class="muted small">UPSC 2027 Morning batch &middot; student since Aug 2026</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" data-toast="Edit profile (prototype)">Edit profile</button>
+        </div>
+        <div class="card">
+          <div class="card-head"><h3>Preferences</h3></div>
+          <div class="card-pad stack" style="gap:12px">
+            <label style="display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox" checked><span class="sl"></span></label>WhatsApp class reminders</label>
+            <label style="display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox" checked><span class="sl"></span></label>Fee due reminders</label>
+            <label style="display:flex;align-items:center;gap:12px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox"><span class="sl"></span></label>Weekly progress email</label>
+            <div style="border-top:1px solid var(--border-2);padding-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-ghost btn-sm" data-toast="Password reset link sent (prototype)">Change password</button>
+              <button class="btn btn-ghost btn-sm" style="color:var(--red-txt)" data-toast="Prototype only — no login/logout flow">Log out</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+<!-- ================= PUBLIC SHELL ================= -->
+<div class="shell shell-public" id="shell-public">
+  <header class="pub-top">
+    <div class="pub-top-in">
+      <a class="brand" href="#/public/course"><span class="inst-logo">R</span><span>Rise IAS Academy<small>riseias.daxis.in</small></span></a>
+      <nav class="pub-links">
+        <a href="#/public/course" class="active">Courses</a>
+        <a href="#/public/consult">Consultations</a>
+        <a href="#/public/course" data-toast-link>About</a>
+        <a href="#/public/course" data-toast-link>Contact</a>
+      </nav>
+      <div style="margin-left:auto;display:flex;gap:8px">
+        <a class="btn btn-ghost btn-sm" href="#/student/home">Student login</a>
+        <a class="btn btn-primary btn-sm" href="#/public/course">Explore courses</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="pub-main">
+
+    <!-- ======== SCREEN 13 · COURSE SALES PAGE ======== -->
+    <section class="screen" data-screen="public/course">
+      <div class="crumb"><a href="#/public/course">Home</a> &nbsp;/&nbsp; <a href="#/public/course">UPSC</a> &nbsp;/&nbsp; <span style="color:var(--text-2);font-weight:600">UPSC Prelims 2027 Complete Course</span></div>
+
+      <div class="sales-hero">
+        <div>
+          <span class="chip-cat">UPSC &middot; Bestseller</span>
+          <h1 class="sales-title">UPSC Prelims 2027 — Complete Course</h1>
+          <p class="sales-sub">Full GS Paper I + CSAT coverage with 148 recorded lessons, weekly live classes, 12 mock tests with All-India ranking, and personal mentorship till exam day.</p>
+          <div class="meta-row">
+            <span class="mi"><span class="avatar a3" style="width:26px;height:26px;font-size:10px">AS</span>Ananya Sharma</span>
+            <span class="mi"><span class="star">&#9733;</span><b>4.8</b>&nbsp;(1,240 ratings)</span>
+            <span class="mi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 0 20 15.3 15.3 0 0 1 0-20z"/></svg>Hindi + English</span>
+            <span class="mi"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>120+ hours</span>
+            <span class="mi">412 students enrolled</span>
+          </div>
+          <div class="price-row">
+            <span class="price-now">Rs 4,999</span>
+            <span class="price-was">Rs 7,999</span>
+            <span class="price-off">38% off &middot; launch offer</span>
+          </div>
+          <div class="sales-cta">
+            <a class="btn btn-primary btn-lg" href="#/public/checkout">Enrol now</a>
+            <button class="btn btn-ghost btn-lg" id="previewBtn"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>Watch free preview</button>
+          </div>
+          <div class="guarantee"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>7-day full refund &middot; pay in 3 instalments &middot; instant access</div>
+        </div>
+
+        <div class="card buy-card">
+          <div class="buy-hero"><button class="vplay" data-toast="Playing course trailer (prototype)"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" style="margin-left:2px"><polygon points="6 3 20 12 6 21 6 3"/></svg></button><span>Preview this course</span></div>
+          <div class="card-pad">
+            <b class="small" style="text-transform:uppercase;letter-spacing:.06em;color:var(--muted)">This course includes</b>
+            <ul class="buy-inc" style="margin-top:8px">
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>148 recorded lessons (120+ hours)</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Weekly live classes + recordings</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>12 mock tests with All-India rank</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>42 PDF notes, Hindi + English</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Access till Prelims 2027 (18 May)</li>
+              <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Certificate of completion</li>
+            </ul>
+            <a class="btn btn-primary btn-block" style="margin-top:12px" href="#/public/checkout">Enrol now — Rs 4,999</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt" style="margin-top:26px">
+        <div class="card-head"><h3>What you&rsquo;ll learn</h3></div>
+        <ul class="learn-grid">
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Complete GS Paper I — Polity, History, Geography, Economy, Environment</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>CSAT comprehension, reasoning and basic numeracy practice</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Current affairs monthly digests mapped to the syllabus</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Elimination techniques for tricky statement-based MCQs</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Revision planners and NCERT reading schedules</li>
+          <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Exam-day strategy: attempt order, pacing and guesswork rules</li>
+        </ul>
+      </div>
+
+      <div class="card mt" id="curriculum">
+        <div class="card-head"><div><h3>Curriculum</h3><div class="sub">12 sections &middot; 148 lessons &middot; 120+ hours</div></div></div>
+        <div class="card-pad" style="padding-top:14px">
+          <div class="acc open">
+            <button class="acc-head">Section 1: Orientation <span class="muted small" style="font-weight:500">&middot; 2 lessons &middot; 29 min</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body">
+              <div class="cur-row free"><span class="pv-ic pv-play"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span class="grow">Welcome &amp; how to use this course</span><span class="badge badge-green">Free preview</span><span class="dur">08:12</span></div>
+              <div class="cur-row free"><span class="pv-ic pv-play"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span class="grow">Syllabus decoded — what UPSC really asks</span><span class="badge badge-green">Free preview</span><span class="dur">21:05</span></div>
+            </div>
+          </div>
+          <div class="acc">
+            <button class="acc-head">Section 2: Constitutional Framework <span class="muted small" style="font-weight:500">&middot; 5 lessons &middot; 3h 40m</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body">
+              <div class="cur-row free"><span class="pv-ic pv-play"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg></span><span class="grow">Preamble &amp; the making of the Constitution</span><span class="badge badge-green">Free preview</span><span class="dur">28:40</span></div>
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">Fundamental Rights — Part I &amp; II</span><span class="dur">45:18</span></div>
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">Fundamental Rights — Part III</span><span class="dur">32:46</span></div>
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">Directive Principles (DPSP)</span><span class="dur">36:10</span></div>
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">Fundamental Duties &amp; Amendments</span><span class="dur">40:02</span></div>
+            </div>
+          </div>
+          <div class="acc">
+            <button class="acc-head">Section 3: The Union Executive <span class="muted small" style="font-weight:500">&middot; 6 lessons &middot; 4h 12m</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body">
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">President — powers &amp; ordinance</span><span class="dur">42:20</span></div>
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">Prime Minister &amp; Council of Ministers</span><span class="dur">38:44</span></div>
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">Parliament — Lok Sabha &amp; Rajya Sabha</span><span class="dur">51:30</span></div>
+            </div>
+          </div>
+          <div class="acc">
+            <button class="acc-head">Section 4: Modern History Essentials <span class="muted small" style="font-weight:500">&middot; 9 lessons &middot; 6h 05m</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body">
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">The 1857 Revolt</span><span class="dur">44:12</span></div>
+              <div class="cur-row locked"><span class="pv-ic pv-lock"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span><span class="grow">Gandhian movements — a complete timeline</span><span class="dur">58:36</span></div>
+            </div>
+          </div>
+          <div style="text-align:center;margin-top:12px"><button class="btn btn-ghost btn-sm" data-toast="All 12 sections expanded (prototype)">Show all 12 sections</button></div>
+        </div>
+      </div>
+
+      <div class="card mt card-pad">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start">
+          <span class="avatar avatar-xl a3">AS</span>
+          <div style="flex:1;min-width:240px">
+            <h3 style="font-size:16px">Ananya Sharma</h3>
+            <div class="small" style="color:var(--red);font-weight:600;margin-top:2px">UPSC mentor &amp; founder, Rise IAS Academy</div>
+            <p class="small muted" style="margin-top:8px;line-height:1.7">Cleared UPSC CSE mains twice; 8+ years teaching Polity and Ethics. Her answer-writing frameworks are used by 4,000+ aspirants across Hindi and English mediums. Previously with a leading Delhi coaching institute.</p>
+            <div class="inst-stats">
+              <div><b>4.8 &#9733;</b><span>Instructor rating</span></div>
+              <div><b>1,240</b><span>Reviews</span></div>
+              <div><b>4,000+</b><span>Students taught</span></div>
+              <div><b>6</b><span>Courses</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-head"><h3>Frequently asked questions</h3></div>
+        <div class="card-pad" style="padding-top:14px">
+          <div class="acc"><button class="acc-head">Is this course enough for Prelims 2027?<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body"><div class="faq-body">Yes — it covers the full GS Paper I and CSAT syllabus, with NCERT-to-advanced sequencing, monthly current affairs and 12 timed mocks. You also get a printed-style revision planner.</div></div></div>
+          <div class="acc"><button class="acc-head">Can I pay in instalments?<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body"><div class="faq-body">Yes. Pay Rs 2,000 now and the rest in two monthly instalments (Rs 1,500 each). Full access starts from day one.</div></div></div>
+          <div class="acc"><button class="acc-head">What is the refund policy?<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body"><div class="faq-body">Full refund within 7 days of purchase if you&rsquo;ve watched less than 20% of the course. Refunds go back to the original payment method in 5–7 working days.</div></div></div>
+          <div class="acc"><button class="acc-head">How long do I get access?<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="acc-body"><div class="faq-body">Until Prelims 2027 (18 May 2027), on up to 2 devices. All recordings, PDFs and future live classes in this batch are included.</div></div></div>
+        </div>
+      </div>
+
+      <div class="card mt">
+        <div class="card-head"><div><h3>Student reviews</h3><div class="sub"><span class="star" style="color:#F59E0B">&#9733;</span> 4.8 out of 5 &middot; 1,240 ratings</div></div></div>
+        <div class="card-pad"><div class="review-grid">
+          <div class="card card-pad" style="box-shadow:none"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p class="small" style="margin:8px 0 10px">&ldquo;Cleared Prelims 2026 with 118 in GS. Ananya ma&rsquo;am&rsquo;s Polity sections and the mock analysis calls made the difference.&rdquo;</p><div style="display:flex;gap:9px;align-items:center"><span class="avatar a4" style="width:28px;height:28px;font-size:10px">RK</span><div><b class="small">Rohit Kumar</b><div class="muted" style="font-size:11px">Cleared Prelims 2026</div></div></div></div>
+          <div class="card card-pad" style="box-shadow:none"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p class="small" style="margin:8px 0 10px">&ldquo;Working full-time, the drip schedule kept me on track. Notes in both Hindi and English saved me hours every week.&rdquo;</p><div style="display:flex;gap:9px;align-items:center"><span class="avatar a7" style="width:28px;height:28px;font-size:10px">NS</span><div><b class="small">Neha Singh</b><div class="muted" style="font-size:11px">Working professional</div></div></div></div>
+          <div class="card card-pad" style="box-shadow:none"><div class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div><p class="small" style="margin:8px 0 10px">&ldquo;Instalment option made it affordable. Doubt support is genuinely fast — usually answered the same evening.&rdquo;</p><div style="display:flex;gap:9px;align-items:center"><span class="avatar a6" style="width:28px;height:28px;font-size:10px">AM</span><div><b class="small">Aman Mirza</b><div class="muted" style="font-size:11px">2nd attempt</div></div></div></div>
+        </div></div>
+      </div>
+
+      <div class="sticky-buybar">
+        <div class="pr"><b>Rs 4,999</b><s>Rs 7,999</s></div>
+        <a class="btn btn-primary" href="#/public/checkout">Enrol now</a>
+      </div>
+    </section>
+
+    <!-- ======== SCREEN 14 · CONSULTATION BOOKING ======== -->
+    <section class="screen" data-screen="public/consult">
+      <div class="crumb"><a href="#/public/course">Home</a> &nbsp;/&nbsp; <span style="color:var(--text-2);font-weight:600">Book a consultation</span></div>
+
+      <div class="card card-pad" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px">
+        <span class="avatar avatar-xl a3">AS</span>
+        <div style="flex:1;min-width:220px">
+          <h2 style="font-size:18px">Ananya Sharma</h2>
+          <div class="muted small" style="margin-top:3px">UPSC mentor &middot; 8+ years &middot; <span class="star" style="color:#F59E0B">&#9733;</span> <b style="color:var(--text)">4.9</b> (312 sessions)</div>
+          <div class="muted small">Hindi / English &middot; replies to prep questions before every session</div>
+        </div>
+        <span class="badge badge-green"><span class="b-dot"></span>Accepting bookings</span>
+      </div>
+
+      <div class="book-grid">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h3>1 &middot; Choose a session type</h3></div>
+            <div class="card-pad">
+              <label class="stype"><input type="radio" name="stype" value="Doubt session" data-dur="30 min" data-price="499" checked>
+                <span class="stype-body"><span class="grow"><b>1:1 Doubt session</b><span class="meta">30 minutes &middot; video call</span></span><span class="pr">Rs 499</span></span></label>
+              <label class="stype"><input type="radio" name="stype" value="Essay / answer review" data-dur="45 min" data-price="899">
+                <span class="stype-body"><span class="grow"><b>Essay / answer review</b><span class="meta">45 minutes &middot; video call + marked script</span></span><span class="pr">Rs 899</span></span></label>
+              <label class="stype" style="margin-bottom:0"><input type="radio" name="stype" value="Mentorship call" data-dur="60 min" data-price="1499">
+                <span class="stype-body"><span class="grow"><b>Mentorship call — strategy &amp; planning</b><span class="meta">60 minutes &middot; video call</span></span><span class="pr">Rs 1,499</span></span></label>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>2 &middot; Pick a date</h3></div>
+            <div class="card-pad">
+              <div class="date-strip" id="dateStrip"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>3 &middot; Pick a time</h3></div>
+            <div class="card-pad">
+              <div class="slot-grid" id="slotGrid"></div>
+              <div class="ist-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Times shown in India Standard Time (IST)</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card sticky">
+          <div class="card-head"><h3>Booking summary</h3></div>
+          <div class="card-pad">
+            <div class="sum-line"><span>Session</span><b id="sumType">Doubt session</b></div>
+            <div class="sum-line"><span>Duration</span><b id="sumDur">30 min</b></div>
+            <div class="sum-line"><span>Date</span><b id="sumDate" style="color:var(--red)">Not selected</b></div>
+            <div class="sum-line"><span>Time</span><b id="sumTime" style="color:var(--red)">Not selected</b></div>
+            <div class="sum-line"><span>Mode</span><b>Video call (link after payment)</b></div>
+            <div class="sum-line" style="border-bottom:none"><span>Price</span><b id="sumPrice" style="font-size:17px">Rs 499</b></div>
+            <div class="field" style="margin:12px 0"><label>Anything Ananya should know? (optional)</label><textarea class="input" rows="2" placeholder="e.g. CSAT comprehension speed"></textarea></div>
+            <button class="btn btn-primary btn-block btn-lg disabled" id="payConfirm" data-toast="Select a date and time first">Pay and confirm</button>
+            <div class="secure-note"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Secure payment &middot; free reschedule up to 4h before</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== SCREEN 15 · CHECKOUT ======== -->
+    <section class="screen" data-screen="public/checkout">
+      <div class="crumb"><a href="#/public/course">Courses</a> &nbsp;/&nbsp; <span style="color:var(--text-2);font-weight:600">Checkout</span></div>
+      <h1 style="font-size:21px;margin-bottom:16px">Checkout</h1>
+      <div class="co-grid">
+        <div class="stack">
+          <div class="card">
+            <div class="card-head"><h3>Your order</h3><div class="spacer"></div><span class="small muted">2 items</span></div>
+            <div class="cart-row">
+              <span class="thumb g1" style="width:52px;height:52px">UP</span>
+              <div style="flex:1;min-width:0"><b>UPSC Prelims 2027 — Complete Course</b><div class="muted small" style="margin-top:2px">Ananya Sharma &middot; access till 18 May 2027</div></div>
+              <div style="text-align:right"><b>Rs 4,999</b><div class="muted small"><s>Rs 7,999</s></div></div>
+              <button class="kebab" data-toast="Removed from cart (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></button>
+            </div>
+            <div class="cart-row">
+              <span class="thumb g8" style="width:52px;height:52px">TS</span>
+              <div style="flex:1;min-width:0"><b>UPSC Prelims Test Series 2027</b><div class="muted small" style="margin-top:2px">12 full-length mocks &middot; All-India ranking</div></div>
+              <div style="text-align:right"><b>Rs 999</b><div class="muted small"><s>Rs 1,499</s></div></div>
+              <button class="kebab" data-toast="Removed from cart (prototype)"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg></button>
+            </div>
+          </div>
+
+          <div class="card card-pad">
+            <b style="font-size:14px">Have a coupon?</b>
+            <div id="couponBox">
+              <div style="display:flex;gap:10px;margin-top:10px">
+                <input class="input" placeholder="Enter coupon code" value="PREP500" style="text-transform:uppercase;font-weight:600" id="couponInput">
+                <button class="btn btn-primary" id="couponApply" style="flex:none">Apply</button>
+              </div>
+            </div>
+            <div id="couponDone" class="hide">
+              <div class="coupon-applied" style="margin-top:10px">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#177A44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <div style="flex:1"><b>PREP500 applied</b> — you saved <b>Rs 500</b></div>
+                <button class="kebab" id="couponRemove"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card sticky">
+          <div class="card-head"><h3>Price details</h3></div>
+          <div class="card-pad">
+            <div class="sum-line"><span>Subtotal (2 items)</span><b>Rs 5,998</b></div>
+            <div class="sum-line" id="discRow" style="color:var(--green)"><span>Coupon (PREP500)</span><b>&minus; Rs 500</b></div>
+            <div class="sum-line"><span>GST (18%)</span><b>Rs 989.64</b></div>
+            <div class="sum-line" style="border-bottom:none;font-size:16px"><span style="color:var(--text);font-weight:700">Total</span><b style="font-size:19px" id="coTotal">Rs 6,487.64</b></div>
+            <div class="pay-row" style="flex-direction:column">
+              <button class="btn btn-primary btn-lg btn-block" data-toast="Redirecting to Razorpay UPI (prototype)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Pay with UPI</button>
+              <button class="btn btn-ghost btn-block" data-toast="Card payment form (prototype)">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                Pay with card</button>
+            </div>
+            <div class="secure-note"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>256-bit encrypted &middot; payments by Razorpay &middot; 7-day refund policy</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="pub-footer">
+    <div class="pub-footer-in">
+      <div class="pub-foot-brand">
+        <b><span class="inst-logo" style="display:inline-grid;width:28px;height:28px;font-size:12px;vertical-align:-8px;margin-right:8px">R</span>Rise IAS Academy</b>
+        <p>Result-first coaching for UPSC, SSC, NEET and IELTS aspirants — live classes, mocks and mentorship.</p>
+      </div>
+      <div><h5>Institute</h5><a href="#/public/course">About</a><a href="#/public/course">Contact</a><a href="#/public/consult">Book a consultation</a></div>
+      <div><h5>Legal</h5><a href="#/public/course">Privacy Policy</a><a href="#/public/course">Terms of Use</a><a href="#/public/course">Refund Policy</a></div>
+      <div><h5>Reach us</h5><a href="#/public/course">hello@riseias.in</a><a href="#/public/course">+91 98110 00000</a><a href="#/public/course">Mukherjee Nagar, Delhi</a></div>
+    </div>
+    <div class="pub-foot-note">&copy; 2026 Rise IAS Academy &middot; Powered by D-Axis LMS</div>
+  </footer>
+</div>
+
+<!-- ================= GLOBAL: overlay / drawers / toast ================= -->
+<div class="overlay" id="overlay"></div>
+
+<!-- Schedule live class drawer -->
+<div class="drawer" id="drawer-schedule">
+  <div class="drawer-head"><h3>Schedule live class</h3><div style="flex:1"></div>
+    <button class="icon-btn" data-close-drawer><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="drawer-body">
+    <div class="field"><label>Class title</label><input class="input" value="Polity — Emergency Provisions" placeholder="e.g. Polity — Emergency Provisions"></div>
+    <div class="field"><label>Batch</label><select class="input"><option>UPSC 2027 Morning</option><option>UPSC 2027 Evening</option><option>NEET Dropper 2027</option><option>SSC CGL Tier-I</option><option>IELTS Evening</option></select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>Date</label><input class="input" type="date" value="2026-11-10"></div>
+      <div class="field"><label>Start time</label><input class="input" type="time" value="18:00"></div>
+    </div>
+    <div class="field"><label>Duration</label><select class="input"><option>60 minutes</option><option selected>90 minutes</option><option>120 minutes</option></select></div>
+    <div class="field"><label>Platform</label>
+      <div class="seg" id="platformSeg" style="width:100%">
+        <button class="active" data-p="zoom" style="flex:1;justify-content:center">Zoom</button>
+        <button data-p="meet" style="flex:1;justify-content:center">Google Meet</button>
+      </div>
+    </div>
+    <label style="display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:500"><label class="switch"><input type="checkbox" id="recurringChk"><span class="sl"></span></label>Repeats weekly</label>
+    <div class="field hide" id="recurringOpt"><label>Repeat every</label><select class="input"><option>Week on Monday, 6:00 PM</option><option>Week on Wednesday, 6:00 PM</option></select><span class="small muted">Ends after 12 sessions or when the batch ends.</span></div>
+    <div class="field"><label>Class link <span class="muted" style="font-weight:400">(auto-generated if empty)</span></label><input class="input" placeholder="https://zoom.us/j/…"></div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-ghost" data-close-drawer>Cancel</button>
+    <button class="btn btn-primary" data-close-drawer data-toast="Live class scheduled &amp; students notified (prototype)">Schedule class</button>
+  </div>
+</div>
+
+<!-- Refund drawer -->
+<div class="drawer" id="drawer-refund">
+  <div class="drawer-head"><h3>Issue refund</h3><div style="flex:1"></div>
+    <button class="icon-btn" data-close-drawer><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
+  <div class="drawer-body">
+    <div class="field"><label>Payment</label><select class="input"><option>#RC-20841 — Kavya Reddy — Rs 2,499 (UPI)</option><option>#RC-20832 — Arjun Nair — Rs 1,499 (Razorpay)</option><option>#RC-20827 — Sana Sheikh — Rs 2,999 (UPI)</option><option>#RC-20819 — Rahul Meena — Rs 3,499 (Razorpay)</option><option>#RC-20785 — Priya Verma — Rs 1,500 (Cash)</option></select></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <div class="field"><label>Refund amount (Rs)</label><input class="input" value="2,499"></div>
+      <div class="field"><label>Type</label><select class="input"><option>Full refund</option><option>Partial refund</option></select></div>
+    </div>
+    <div class="field"><label>Reason</label><textarea class="input" rows="3" placeholder="e.g. Student requested within 7-day window, watched &lt;20%"></textarea></div>
+    <div class="field"><label>Refund to</label><select class="input"><option>Original payment method (5–7 days)</option><option>Manual (cash / bank transfer)</option></select></div>
+    <div class="coupon-applied" style="background:var(--amber-bg);border-color:var(--amber-border)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <div class="small" style="color:var(--amber)">Course access for this payment is revoked automatically once the refund completes.</div>
+    </div>
+  </div>
+  <div class="drawer-foot">
+    <button class="btn btn-ghost" data-close-drawer>Cancel</button>
+    <button class="btn btn-primary" data-close-drawer data-toast="Refund initiated — receipt emailed (prototype)">Initiate refund</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
