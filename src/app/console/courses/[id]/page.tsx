@@ -86,12 +86,16 @@ export default function CourseDetailPage() {
     let drip_type = 'immediate'
     if (l.drip_date) drip_type = 'date'
     else if (l.drip_days && l.drip_days > 0) drip_type = 'days'
+    const secs = Number(l.duration_sec)||0
+    const duration_input = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`
     setLessonForm({
       title:l.title,
       kind:l.kind||'video',
       status:l.status||'draft',
       is_free_preview:l.is_free_preview||false,
-      duration_sec:l.duration_sec||0,
+      duration_sec: secs,
+      duration_input,
+      durationError: '',
       drip_type,
       drip_days:l.drip_days||0,
       drip_date:l.drip_date||null,
@@ -102,14 +106,16 @@ export default function CourseDetailPage() {
 
   const saveLesson = async () => {
     if(!selectedLesson) return
-    let duration_sec = 0
-    const dur = String(lessonForm.duration_sec||'').trim()
-    if (dur.includes(':')) {
-      const [m,s] = dur.split(':').map(Number)
-      duration_sec = (isNaN(m)?0:m)*60 + (isNaN(s)?0:s)
-    } else {
-      duration_sec = Number(lessonForm.duration_sec)||0
+    const durStr = String(lessonForm.duration_input||'').trim()
+    const durMatch = /^(\d{1,2}):([0-5]\d)$/.exec(durStr)
+    if (!durMatch) {
+      setLessonForm({...lessonForm, durationError:'Duration must be mm:ss'})
+      return
     }
+    let duration_sec = 0
+    const m = Number(durMatch[1])
+    const s = Number(durMatch[2])
+    duration_sec = m*60 + s
     let drip_days = null
     let drip_date = null
     if (lessonForm.drip_type==='days') {
@@ -299,7 +305,8 @@ export default function CourseDetailPage() {
                 </select>
                 <label className="flex items-center gap-2"><input type="checkbox" checked={!!lessonForm.is_free_preview} onChange={e=>setLessonForm({...lessonForm,is_free_preview:e.target.checked})}/> Free preview</label>
                 <div>Duration mm:ss</div>
-                <input placeholder="00:00" value={lessonForm.duration_sec? `${String(Math.floor(lessonForm.duration_sec/60)).padStart(2,'0')}:${String(lessonForm.duration_sec%60).padStart(2,'0')}`:''} onChange={e=>{const [m,s]=e.target.value.split(':'); setLessonForm({...lessonForm,duration_sec: Number(m||0)*60+Number(s||0)})}} className="border p-1 rounded w-full"/>
+                <input placeholder="00:00" value={lessonForm.duration_input||''} onChange={e=>setLessonForm({...lessonForm, duration_input:e.target.value, durationError:''})} className={`border p-1 rounded w-full ${lessonForm.durationError?'border-red-500':''}`}/>
+                {lessonForm.durationError && <div className="text-xs text-red-600">{lessonForm.durationError}</div>}
                 <div>Drip</div>
                 <select value={lessonForm.drip_type||'immediate'} onChange={e=>setLessonForm({...lessonForm,drip_type:e.target.value})} className="border p-1 rounded w-full">
                   <option value="immediate">immediately</option>
