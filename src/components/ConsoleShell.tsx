@@ -25,7 +25,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans">
       <div className="flex">
-        <aside className="hidden md:flex w-[280px] flex-col bg-[var(--sidebar)] text-white min-h-screen p-4">
+        <aside className="hidden md:flex w-[280px] flex-col bg-[#1A1F2E] text-white min-h-screen p-4">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-7 h-7 rounded-lg bg-[var(--brand)] grid place-items-center text-xs font-bold">D</div>
             <div className="text-sm font-semibold">D-Axis LMS</div>
