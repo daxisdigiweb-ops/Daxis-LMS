@@ -9,6 +9,7 @@ import Link from 'next/link'
 export default function CoursesPage() {
   const { currentTenantId } = useTenant()
   const [courses, setCourses] = useState<any[]>([])
+  const [lessonCounts, setLessonCounts] = useState<Record<string,number>>({})
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
   const [title, setTitle] = useState('')
@@ -19,6 +20,10 @@ export default function CoursesPage() {
     setLoading(true)
     const { data } = await supabase.from('courses').select('*').eq('tenant_id', currentTenantId).order('created_at', { ascending: false })
     setCourses(data ?? [])
+    const { data: lessons } = await supabase.from('lessons').select('course_id').eq('tenant_id', currentTenantId)
+    const counts:Record<string,number> = {}
+    ;(lessons||[]).forEach((l:any)=>{ counts[l.course_id]=(counts[l.course_id]||0)+1 })
+    setLessonCounts(counts)
     setLoading(false)
   }
 
@@ -97,7 +102,11 @@ export default function CoursesPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {courses.map(c => (
+                  {courses.map(c => {
+                    const price = c.is_free ? 'Free' : c.price_minor ? `Rs ${Math.round(c.price_minor/100)}` : '—'
+                    const lessonsCount = lessonCounts[c.id]||0
+                    const created = c.created_at ? new Date(c.created_at).toLocaleDateString() : '—'
+                    return (
                     <tr key={c.id} className="border-b hover:bg-[var(--surface-2)]">
                       <td className="p-3">
                         <div className="flex items-center gap-3">
@@ -109,19 +118,22 @@ export default function CoursesPage() {
                         </div>
                       </td>
                       <td className="p-3"><span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span></td>
-                      <td className="p-3">Rs {c.price || '—'}</td>
+                      <td className="p-3">{price}</td>
+                      <td className="p-3">{lessonsCount}</td>
                       <td className="p-3">—</td>
-                      <td className="p-3">—</td>
-                      <td className="p-3">—</td>
+                      <td className="p-3">{created}</td>
                       <td className="p-3 text-right">⋮</td>
                     </tr>
-                  ))}
+                  )})}
                 </tbody>
               </table>
             </div>
 
             <div className="md:hidden divide-y">
-              {courses.map(c=>(
+              {courses.map(c=>{
+                const price = c.is_free ? 'Free' : c.price_minor ? `Rs ${Math.round(c.price_minor/100)}` : '—'
+                const lessonsCount = lessonCounts[c.id]||0
+                return (
                 <div key={c.id} className="p-4">
                   <div className="flex gap-3">
                     <div className="w-10 h-10 rounded-lg bg-[var(--surface-2)] grid place-items-center text-xs">UP</div>
@@ -132,12 +144,12 @@ export default function CoursesPage() {
                     <span className={`text-xs px-2 py-0.5 rounded-full ${c.status==='published'?'bg-green-100 text-green-700':'bg-amber-100 text-amber-700'}`}>{c.status}</span>
                   </div>
                   <div className="mt-3 space-y-1 text-xs text-[var(--muted)]">
-                    <div className="flex justify-between"><span>PRICE</span><span>Rs {c.price || '—'}</span></div>
-                    <div className="flex justify-between"><span>LESSONS</span><span>—</span></div>
+                    <div className="flex justify-between"><span>PRICE</span><span>{price}</span></div>
+                    <div className="flex justify-between"><span>LESSONS</span><span>{lessonsCount}</span></div>
                     <div className="flex justify-between"><span>STUDENTS</span><span>—</span></div>
                   </div>
                 </div>
-              ))}
+              )})}
             </div>
           </>
         )}

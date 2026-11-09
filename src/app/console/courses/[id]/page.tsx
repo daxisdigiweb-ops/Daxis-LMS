@@ -5,61 +5,172 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useParams } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
-import { useAuth } from '@/lib/auth/AuthProvider'
 
 export default function CourseDetailPage() {
   const params = useParams()
   const id = params.id as string
   const { currentTenantId } = useTenant()
-  const { user } = useAuth()
   const [course, setCourse] = useState<any>(null)
   const [sections, setSections] = useState<any[]>([])
+  const [lessons, setLessons] = useState<any[]>([])
   const [tab, setTab] = useState<'details'|'curriculum'|'pricing'|'seo'>('curriculum')
-  const [instructors, setInstructors] = useState<any[]>([])
   const [selectedLesson, setSelectedLesson] = useState<any>(null)
-  const [form, setForm] = useState<any>({})
+  const [lessonForm, setLessonForm] = useState<any>({})
+  const [toast, setToast] = useState<string|null>(null)
+  const [priceRupees, setPriceRupees] = useState<string>('')
+  const [compareRupees, setCompareRupees] = useState<string>('')
+  const [isFree, setIsFree] = useState(false)
+  const [detailsForm, setDetailsForm] = useState<any>({})
+  const [seoForm, setSeoForm] = useState<any>({})
 
   const load = async () => {
-    if (!currentTenantId) return
+    if (!currentTenantId || !id) return
     const { data: c } = await supabase.from('courses').select('*').eq('id', id).single()
     setCourse(c)
-    const { data: secs } = await supabase.from('course_sections').select('id,title,position').eq('course_id', id).order('position')
-    setSections(secs || [])
-    // instructors
-    const { data: mem } = await supabase.from('memberships').select('user_id, profiles(id,email,full_name)').eq('tenant_id', currentTenantId).in('role',['instructor','owner','admin'])
-    setInstructors((mem||[]).map((m:any)=>({ id:m.user_id, ...m.profiles })))
+    setDetailsForm({ title:c?.title||'', subtitle:c?.subtitle||'', description:c?.description||'', language:c?.language||'' })
+    setSeoForm(c?.seo||{})
+    setPriceRupees(c?.price_minor ? String(Math.round(c.price_minor/100)) : '')
+    setCompareRupees(c?.compare_at_minor ? String(Math.round(c.compare_at_minor/100)) : '')
+    setIsFree(!!c?.is_free)
+    const { data: secs } = await supabase.from('course_sections').select('*').eq('course_id', id).order('position', {ascending:true})
+    setSections(secs||[])
+    const { data: les } = await supabase.from('lessons').select('*').eq('course_id', id).order('position', {ascending:true})
+    setLessons(les||[])
   }
 
   useEffect(()=>{ load() }, [id, currentTenantId])
 
-  const totalLessons = sections.reduce((acc:any[], s:any)=> acc, [])
-  // fetch lessons for completeness
-  const [lessons, setLessons] = useState<any[]>([])
-  useEffect(()=>{
-    if (!id) return
-    supabase.from('lessons').select('id,status,duration_sec').eq('course_id', id).then(({data})=> setLessons(data||[]))
-  }, [id, sections])
+  useEffect(()=>{ if(toast){ const t=setTimeout(()=>setToast(null),2000); return ()=>clearTimeout(t)} },[toast])
 
-  const completeness = lessons.length ? Math.round((lessons.filter(l=>l.status==='published').length/lessons.length)*100) : 0
-  const totalTimeSec = lessons.reduce((s,l)=> s+(l.duration_sec||0),0)
-  const fmtTime = (sec:number)=>{ const h=Math.floor(sec/3600); const m=Math.floor((sec%3600)/60); return `${h}h ${m}m` }
+  const lessonsBySection = (sectionId:string|null)=> lessons.filter(l=> (l.section_id||null)===sectionId).sort((a,b)=>(a.position||0)-(b.position||0))
 
-  const saveCourse = async (patch:any) => {
-    await supabase.from('courses').update(patch).eq('id', id)
-    load()
+  const addSection = async () => {
+    const pos = sections.length
+    const { data } = await supabase.from('course_sections').insert({ tenant_id:currentTenantId, course_id:id, title:'New section', position:pos }).select().single()
+    if(data) setSections([...sections, data])
   }
 
-  const updateLesson = async (patch:any) => {
-    if (!selectedLesson) return
+  const updateSection = async (sec:any, patch:any) => {
+    await supabase.from('course_sections').update(patch).eq('id', sec.id)
+    setSections(sections.map(s=> s.id===sec.id? {...s,...patch}:s))
+  }
+
+  const deleteSection = async (sec:any) => {
+    if(!confirm('Delete section? Lessons will become Unsectioned.')) return
+    await supabase.from('lessons').update({section_id:null}).eq('section_id', sec.id)
+    await supabase.from('course_sections').delete().eq('id', sec.id)
+    setLessons(lessons.map(l=> l.section_id===sec.id? {...l, section_id:null}:l))
+    setSections(sections.filter(s=>s.id!==sec.id))
+  }
+
+  const addLesson = async (sectionId:string|null) => {
+    const all = lessonsBySection(sectionId)
+    const pos = all.length
+    const { data } = await supabase.from('lessons').insert({ tenant_id:currentTenantId, course_id:id, section_id:sectionId, title:'New lesson', kind:'video', position:pos, status:'draft' }).select().single()
+    if(data){
+      setLessons([...lessons, data])
+      openLesson(data)
+    }
+  }
+
+  const openLesson = (l:any) => {
+    setSelectedLesson(l)
+    setLessonForm({
+      title:l.title,
+      kind:l.kind||'video',
+      status:l.status||'draft',
+      is_free_preview:l.is_free_preview||false,
+      duration_sec:l.duration_sec||0,
+      drip_type:l.drip_type||'immediate',
+      drip_days:l.drip_days||0,
+      drip_date:l.drip_date||null,
+      body:l.body||'',
+      file_url:l.file_url||''
+    })
+  }
+
+  const saveLesson = async () => {
+    if(!selectedLesson) return
+    const duration_sec = Number(lessonForm.duration_sec)||0
+    const patch = {
+      title: lessonForm.title,
+      kind: lessonForm.kind,
+      status: lessonForm.status,
+      is_free_preview: lessonForm.is_free_preview,
+      duration_sec,
+      drip_type: lessonForm.drip_type,
+      drip_days: lessonForm.drip_days||null,
+      drip_date: lessonForm.drip_date||null,
+      body: lessonForm.body,
+      file_url: lessonForm.file_url
+    }
     await supabase.from('lessons').update(patch).eq('id', selectedLesson.id)
-    setSelectedLesson({...selectedLesson, ...patch})
+    setLessons(lessons.map(l=> l.id===selectedLesson.id? {...l,...patch}:l))
+    setSelectedLesson({...selectedLesson,...patch})
+    setToast('Lesson saved')
+  }
+
+  const deleteLesson = async (l:any) => {
+    if(!confirm('Delete lesson?')) return
+    await supabase.from('lessons').delete().eq('id', l.id)
+    setLessons(lessons.filter(x=>x.id!==l.id))
+  }
+
+  const moveLesson = async (l:any, dir:number) => {
+    const secId = l.section_id
+    const list = lessonsBySection(secId)
+    const idx = list.findIndex(x=>x.id===l.id)
+    const newIdx = idx+dir
+    if(newIdx<0||newIdx>=list.length) return
+    const other = list[newIdx]
+    const posA = l.position||0
+    const posB = other.position||0
+    await supabase.from('lessons').update({position:posB}).eq('id', l.id)
+    await supabase.from('lessons').update({position:posA}).eq('id', other.id)
     load()
   }
 
-  if (!course) return <ConsoleShell><p>Loading...</p></ConsoleShell>
+  const moveSection = async (s:any, dir:number) => {
+    const idx = sections.findIndex(x=>x.id===s.id)
+    const newIdx = idx+dir
+    if(newIdx<0||newIdx>=sections.length) return
+    const other = sections[newIdx]
+    const posA = s.position||0
+    const posB = other.position||0
+    await supabase.from('course_sections').update({position:posB}).eq('id', s.id)
+    await supabase.from('course_sections').update({position:posA}).eq('id', other.id)
+    load()
+  }
+
+  const saveDetails = async () => {
+    await supabase.from('courses').update({ title:detailsForm.title, subtitle:detailsForm.subtitle, description:detailsForm.description, language:detailsForm.language }).eq('id', id)
+    setToast('Details saved')
+    load()
+  }
+
+  const saveSeo = async () => {
+    await supabase.from('courses').update({ seo:seoForm }).eq('id', id)
+    setToast('SEO saved')
+    load()
+  }
+
+  const savePricing = async () => {
+    const price_minor = isFree?0: Number((Number(priceRupees)||0)*100)
+    const compare_at_minor = Number((Number(compareRupees)||0)*100) || null
+    await supabase.from('courses').update({ price_minor, compare_at_minor, is_free:isFree }).eq('id', id)
+    setToast('Pricing saved')
+    load()
+  }
+
+  if(!course) return <ConsoleShell><p>Loading...</p></ConsoleShell>
+
+  const unsectioned = lessonsBySection(null)
+  const totalLessons = lessons.length
+  const completeness = totalLessons? Math.round(lessons.filter(l=>l.status==='published').length/totalLessons*100):0
 
   return (
     <ConsoleShell>
+      {toast && <div className="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow z-50">{toast}</div>}
       <div className="mb-4 flex items-center gap-3">
         <div className="text-sm text-[var(--muted)]">Course ID: {course.id.slice(0,8)}</div>
         <div className="text-sm text-[var(--muted)]">Created {new Date(course.created_at).toLocaleDateString()}</div>
@@ -67,19 +178,13 @@ export default function CourseDetailPage() {
       </div>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold">{course.title || 'Untitled course'}</h1>
-        <div className="flex gap-2">
-          <button onClick={()=>saveCourse({status: course.status==='published'?'draft':'published'})} className="px-3 py-1 rounded border">{course.status==='published'?'Unpublish':'Publish'}</button>
-        </div>
+        <button onClick={async()=>{ await supabase.from('courses').update({status:course.status==='published'?'draft':'published'}).eq('id',id); load()}} className="px-3 py-1 rounded border bg-[var(--brand)] text-white"> {course.status==='published'?'Unpublish':'Publish'}</button>
       </div>
-
       <div className="mb-4">
         <div className="text-sm mb-1">Course completeness</div>
-        <div className="h-2 bg-gray-200 rounded">
-          <div className="h-2 bg-[var(--brand)] rounded" style={{width:`${completeness}%`}}/>
-        </div>
-        <div className="text-xs text-[var(--muted)] mt-1">{sections.length} sections • {lessons.length} lessons • {fmtTime(totalTimeSec)}</div>
+        <div className="h-2 bg-gray-200 rounded"><div className="h-2 bg-[var(--brand)] rounded" style={{width:`${completeness}%`}}/></div>
+        <div className="text-xs text-[var(--muted)] mt-1">{sections.length} sections • {totalLessons} lessons</div>
       </div>
-
       <div className="border-b mb-4 flex gap-6">
         {(['details','curriculum','pricing','seo'] as const).map(t=>(
           <button key={t} onClick={()=>setTab(t)} className={`pb-2 border-b-2 ${tab===t?'border-[var(--brand)]':'border-transparent'}`}>{t[0].toUpperCase()+t.slice(1)}</button>
@@ -87,101 +192,134 @@ export default function CourseDetailPage() {
       </div>
 
       {tab==='details' && (
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 gap-6 max-w-4xl">
           <div className="space-y-3">
-            <div>
-              <label className="text-sm">Title</label>
-              <input value={course.title} onChange={e=>saveCourse({title:e.target.value})} className="border p-2 rounded w-full"/>
-            </div>
-            <div>
-              <label className="text-sm">Subtitle</label>
-              <input value={course.subtitle||''} onChange={e=>saveCourse({subtitle:e.target.value})} className="border p-2 rounded w-full"/>
-            </div>
-            <div>
-              <label className="text-sm">Description</label>
-              <textarea value={course.description||''} onChange={e=>saveCourse({description:e.target.value})} className="border p-2 rounded w-full h-24"/>
-            </div>
-            <div>
-              <label className="text-sm">Teaching language</label>
-              <input value={course.language||'en'} onChange={e=>saveCourse({language:e.target.value})} className="border p-2 rounded w-full"/>
-            </div>
-            <div>
-              <label className="text-sm">Instructor</label>
-              <select value={course.seller_id||''} onChange={e=>saveCourse({seller_id:e.target.value||null})} className="border p-2 rounded w-full">
-                <option value="">None</option>
-                {instructors.map(i=> <option key={i.id} value={i.id}>{i.full_name||i.email}</option>)}
-              </select>
-            </div>
-          </div>
-          <div>
-            <div className="border rounded p-4">
-              <div className="text-sm font-semibold mb-2">Thumbnail</div>
-              <input value={course.thumbnail_url||''} onChange={e=>saveCourse({thumbnail_url:e.target.value})} className="border p-2 rounded w-full"/>
-            </div>
+            {['title','subtitle','description','language'].map(k=>(
+              <div key={k}>
+                <label className="text-sm capitalize">{k}</label>
+                <input value={detailsForm[k]||''} onChange={e=>setDetailsForm({...detailsForm,[k]:e.target.value})} className="border p-2 rounded w-full"/>
+              </div>
+            ))}
+            <button onClick={saveDetails} className="px-4 py-2 bg-[var(--brand)] text-white rounded">Save</button>
           </div>
         </div>
       )}
 
       {tab==='curriculum' && (
         <div className="grid grid-cols-3 gap-6">
-          <div className="col-span-2">
+          <div className="col-span-2 space-y-3">
+            <button onClick={addSection} className="px-3 py-1 bg-[var(--brand)] text-white rounded text-sm">+ Add section</button>
             {sections.map(sec=>(
-              <div key={sec.id} className="border rounded mb-3">
-                <div className="p-3 font-semibold">{sec.title}</div>
+              <div key={sec.id} className="border rounded">
+                <div className="p-3 font-semibold flex items-center gap-2">
+                  <button onClick={()=>moveSection(sec,-1)} className="text-xs">↑</button>
+                  <button onClick={()=>moveSection(sec,1)} className="text-xs">↓</button>
+                  <input value={sec.title} onChange={e=>updateSection(sec,{title:e.target.value})} className="flex-1 border p-1 rounded"/>
+                  <button onClick={()=>deleteSection(sec)} className="text-xs text-red-600">Delete</button>
+                  <button onClick={()=>addLesson(sec.id)} className="text-xs ml-auto bg-[var(--brand)] text-white px-2 py-0.5 rounded">+ Add lesson</button>
+                </div>
                 <div className="border-t">
-                  {/* lessons list placeholder */}
+                  {lessonsBySection(sec.id).map(l=>(
+                    <div key={l.id} className="p-2 flex items-center gap-2 border-b last:border-0">
+                      <button onClick={()=>moveLesson(l,-1)} className="text-xs">↑</button>
+                      <button onClick={()=>moveLesson(l,1)} className="text-xs">↓</button>
+                      <span className="text-xs">{l.kind}</span>
+                      <div className="flex-1">{l.title}</div>
+                      <div className="text-xs text-[var(--muted)]">{Math.floor((l.duration_sec||0)/60)}:{String((l.duration_sec||0)%60).padStart(2,'0')}</div>
+                      {l.is_free_preview && <span className="text-[10px] px-1 rounded bg-blue-100">Free preview</span>}
+                      <span className={`text-[10px] px-1 rounded ${l.status==='published'?'bg-green-100':'bg-amber-100'}`}>{l.status}</span>
+                      <button onClick={()=>openLesson(l)} className="text-xs">Edit</button>
+                      <button onClick={()=>deleteLesson(l)} className="text-xs text-red-600">Del</button>
+                    </div>
+                  ))}
+                  {lessonsBySection(sec.id).length===0 && <div className="p-3 text-sm text-[var(--muted)]">No lessons</div>}
                 </div>
               </div>
             ))}
+            <div className="border rounded">
+              <div className="p-3 font-semibold">Unsectioned</div>
+              <div className="border-t">
+                {unsectioned.map(l=>(
+                  <div key={l.id} className="p-2 flex items-center gap-2">
+                    <div className="flex-1">{l.title}</div>
+                    <button onClick={()=>openLesson(l)} className="text-xs">Edit</button>
+                  </div>
+                ))}
+                {unsectioned.length===0 && <div className="p-3 text-sm text-[var(--muted)]">No unsectioned lessons</div>}
+              </div>
+            </div>
           </div>
           <div className="border rounded p-4">
             <div className="font-semibold mb-2">Edit lesson</div>
             {selectedLesson ? (
-              <div className="space-y-2">
-                <input value={selectedLesson.title} onChange={e=>updateLesson({title:e.target.value})} className="border p-2 rounded w-full"/>
-                <select value={selectedLesson.status} onChange={e=>updateLesson({status:e.target.value})} className="border p-2 rounded w-full">
-                  <option value="draft">draft</option>
-                  <option value="published">published</option>
-                  <option value="archived">archived</option>
+              <div className="space-y-2 text-sm">
+                <input placeholder="Title" value={lessonForm.title||''} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})} className="border p-1 rounded w-full"/>
+                <select value={lessonForm.kind||'video'} onChange={e=>setLessonForm({...lessonForm,kind:e.target.value})} className="border p-1 rounded w-full">
+                  {['video','pdf','text','link','audio'].map(k=> <option key={k} value={k}>{k}</option>)}
                 </select>
-                <button onClick={()=>setSelectedLesson(null)} className="text-xs underline">Close</button>
+                <select value={lessonForm.status||'draft'} onChange={e=>setLessonForm({...lessonForm,status:e.target.value})} className="border p-1 rounded w-full">
+                  {['draft','published','archived'].map(s=> <option key={s} value={s}>{s}</option>)}
+                </select>
+                <label className="flex items-center gap-2"><input type="checkbox" checked={!!lessonForm.is_free_preview} onChange={e=>setLessonForm({...lessonForm,is_free_preview:e.target.checked})}/> Free preview</label>
+                <div>Duration mm:ss</div>
+                <input placeholder="00:00" value={lessonForm.duration_sec? `${String(Math.floor(lessonForm.duration_sec/60)).padStart(2,'0')}:${String(lessonForm.duration_sec%60).padStart(2,'0')}`:''} onChange={e=>{const [m,s]=e.target.value.split(':'); setLessonForm({...lessonForm,duration_sec: Number(m||0)*60+Number(s||0)})}} className="border p-1 rounded w-full"/>
+                <div>Drip</div>
+                <select value={lessonForm.drip_type||'immediate'} onChange={e=>setLessonForm({...lessonForm,drip_type:e.target.value})} className="border p-1 rounded w-full">
+                  <option value="immediate">immediately</option>
+                  <option value="days">X days after enrolment</option>
+                  <option value="date">fixed date</option>
+                </select>
+                {lessonForm.drip_type==='days' && <input type="number" placeholder="days" value={lessonForm.drip_days||''} onChange={e=>setLessonForm({...lessonForm,drip_days:Number(e.target.value)})} className="border p-1 rounded w-full"/>}
+                {lessonForm.drip_type==='date' && <input type="date" value={lessonForm.drip_date||''} onChange={e=>setLessonForm({...lessonForm,drip_date:e.target.value})} className="border p-1 rounded w-full"/>}
+                <div className="text-xs text-[var(--muted)]">Unlocks 7 days after the student enrols</div>
+                {lessonForm.kind==='text' && <textarea placeholder="Body" value={lessonForm.body||''} onChange={e=>setLessonForm({...lessonForm,body:e.target.value})} className="border p-1 rounded w-full h-24"/>}
+                {lessonForm.kind==='link' && <input placeholder="file_url" value={lessonForm.file_url||''} onChange={e=>setLessonForm({...lessonForm,file_url:e.target.value})} className="border p-1 rounded w-full"/>}
+                {['video','pdf','audio'].includes(lessonForm.kind) && <div className="text-xs text-[var(--muted)]">Upload coming soon</div>}
+                <div className="flex gap-2">
+                  <button onClick={saveLesson} className="px-3 py-1 bg-[var(--brand)] text-white rounded text-xs">Save</button>
+                  <button onClick={()=>setSelectedLesson(null)} className="px-3 py-1 border rounded text-xs">Cancel</button>
+                </div>
               </div>
-            ) : <div className="text-[var(--muted)] text-sm">Select a lesson to edit</div>}
+            ): <div className="text-[var(--muted)] text-sm">Select a lesson to edit</div>}
           </div>
         </div>
       )}
 
       {tab==='pricing' && (
         <div className="space-y-3 max-w-md">
-          <div>
-            <label className="text-sm">Price (minor units)</label>
-            <input type="number" value={course.price_minor} onChange={e=>saveCourse({price_minor:Number(e.target.value)})} className="border p-2 rounded w-full"/>
-          </div>
-          <div>
-            <label className="text-sm">Compare at price</label>
-            <input type="number" value={course.compare_at_minor||''} onChange={e=>saveCourse({compare_at_minor:e.target.value?Number(e.target.value):null})} className="border p-2 rounded w-full"/>
-          </div>
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={course.is_free} onChange={e=>saveCourse({is_free:e.target.checked})}/> Free
-          </label>
+          <label className="flex items-center gap-2"><input type="checkbox" checked={isFree} onChange={e=>setIsFree(e.target.checked)}/> Free</label>
+          {!isFree && <>
+            <div>
+              <label className="text-sm">Price in rupees</label>
+              <input type="number" value={priceRupees} onChange={e=>setPriceRupees(e.target.value)} className="border p-2 rounded w-full"/>
+              {priceRupees && <div className="text-xs text-[var(--muted)]">Stored as {Number(priceRupees)*100} paise</div>}
+            </div>
+            <div>
+              <label className="text-sm">Compare at price</label>
+              <input type="number" value={compareRupees} onChange={e=>setCompareRupees(e.target.value)} className="border p-2 rounded w-full"/>
+              {compareRupees && <div className="text-xs text-[var(--muted)]">Stored as {Number(compareRupees)*100} paise</div>}
+            </div>
+          </>}
+          <button onClick={savePricing} className="px-4 py-2 bg-[var(--brand)] text-white rounded">Save</button>
         </div>
       )}
 
       {tab==='seo' && (
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid grid-cols-2 gap-6 max-w-4xl">
           <div className="space-y-3">
             {['title','description','keywords'].map(k=>(
               <div key={k}>
                 <label className="text-sm capitalize">{k}</label>
-                <input value={course.seo?.[k]||''} onChange={e=>saveCourse({seo:{...course.seo,[k]:e.target.value}})} className="border p-2 rounded w-full"/>
+                <input value={seoForm[k]||''} onChange={e=>setSeoForm({...seoForm,[k]:e.target.value})} className="border p-2 rounded w-full"/>
               </div>
             ))}
+            <button onClick={saveSeo} className="px-4 py-2 bg-[var(--brand)] text-white rounded">Save</button>
           </div>
           <div className="border rounded p-4 bg-gray-50">
             <div className="text-sm font-semibold mb-2">Google preview</div>
-            <div className="text-blue-700 underline">{course.seo?.title||course.title}</div>
+            <div className="text-blue-700 underline">{seoForm.title||course.title}</div>
             <div className="text-green-700 text-xs">example.com/course/{course.slug}</div>
-            <div className="text-sm mt-1">{course.seo?.description||course.description||''}</div>
+            <div className="text-sm mt-1">{seoForm.description||course.description||''}</div>
           </div>
         </div>
       )}
