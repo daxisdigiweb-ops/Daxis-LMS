@@ -3,6 +3,9 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
+import { useAuth } from '@/lib/auth/AuthProvider'
+import { supabase } from '@/lib/supabase/client'
+import { useEffect, useState } from 'react'
 
 const nav = [
   { href:'/console', label:'Dashboard' },
@@ -21,6 +24,17 @@ const nav = [
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { currentTenant, tenants, setCurrentTenantId } = useTenant()
+  const { user, profile } = useAuth()
+  const [role, setRole] = useState<string>('')
+
+  useEffect(() => {
+    const fetchRole = async () => {
+      if (!user || !currentTenant) { setRole(''); return }
+      const { data } = await supabase.from('memberships').select('role').eq('user_id', user.id).eq('tenant_id', currentTenant.id).single()
+      setRole(data?.role || '')
+    }
+    fetchRole()
+  }, [user, currentTenant])
 
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans">
@@ -52,10 +66,10 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
           </nav>
           <div className="mt-auto pt-4 border-t border-white/10">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[var(--brand)] grid place-items-center text-xs font-bold">AS</div>
+              <div className="w-8 h-8 rounded-full bg-[var(--brand)] grid place-items-center text-xs font-bold">{profile?.full_name?.[0] || user?.email?.[0] || 'U'}</div>
               <div className="text-xs">
-                <div className="font-medium">Ananya Sharma</div>
-                <div className="opacity-70">Institute admin</div>
+                <div className="font-medium">{profile?.full_name || user?.email || 'User'}</div>
+                <div className="opacity-70">{role || 'Member'}</div>
               </div>
             </div>
           </div>

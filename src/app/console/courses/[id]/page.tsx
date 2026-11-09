@@ -1,6 +1,7 @@
 'use client'
 
 import { ConsoleShell } from '@/components/ConsoleShell'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useParams } from 'next/navigation'
@@ -16,7 +17,7 @@ export default function CourseDetailPage() {
   const [tab, setTab] = useState<'details'|'curriculum'|'pricing'|'seo'>('curriculum')
   const [selectedLesson, setSelectedLesson] = useState<any>(null)
   const [lessonForm, setLessonForm] = useState<any>({})
-  const [toast, setToast] = useState<string|null>(null)
+  const [toast, setToast] = useState<{msg:string|null; kind:'success'|'error'}>({msg:null,kind:'success'})
   const [priceRupees, setPriceRupees] = useState<string>('')
   const [compareRupees, setCompareRupees] = useState<string>('')
   const [isFree, setIsFree] = useState(false)
@@ -40,48 +41,58 @@ export default function CourseDetailPage() {
 
   useEffect(()=>{ load() }, [id, currentTenantId])
 
-  useEffect(()=>{ if(toast){ const t=setTimeout(()=>setToast(null),2000); return ()=>clearTimeout(t)} },[toast])
+  useEffect(()=>{ if(toast.msg){ const t=setTimeout(()=>setToast({msg:null,kind:'success'}),2000); return ()=>clearTimeout(t)} },[toast.msg])
 
   const lessonsBySection = (sectionId:string|null)=> lessons.filter(l=> (l.section_id||null)===sectionId).sort((a,b)=>(a.position||0)-(b.position||0))
 
   const addSection = async () => {
     const pos = sections.length
-    const { data } = await supabase.from('course_sections').insert({ tenant_id:currentTenantId, course_id:id, title:'New section', position:pos }).select().single()
-    if(data) setSections([...sections, data])
+    const { data, error } = await supabase.from('course_sections').insert({ tenant_id:currentTenantId, course_id:id, title:'New section', position:pos }).select().single()
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
+    if(data) { setSections([...sections, data]); setToast({msg:'Section added',kind:'success'}) }
   }
 
   const updateSection = async (sec:any, patch:any) => {
-    await supabase.from('course_sections').update(patch).eq('id', sec.id)
+    const { error } = await supabase.from('course_sections').update(patch).eq('id', sec.id)
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
     setSections(sections.map(s=> s.id===sec.id? {...s,...patch}:s))
+    setToast({msg:'Section updated',kind:'success'})
   }
 
   const deleteSection = async (sec:any) => {
-    if(!confirm('Delete section? Lessons will become Unsectioned.')) return
-    await supabase.from('lessons').update({section_id:null}).eq('section_id', sec.id)
-    await supabase.from('course_sections').delete().eq('id', sec.id)
+    const { error: e1 } = await supabase.from('lessons').update({section_id:null}).eq('section_id', sec.id)
+    if (e1) { setToast({msg:e1.message,kind:'error'}); return }
+    const { error: e2 } = await supabase.from('course_sections').delete().eq('id', sec.id)
+    if (e2) { setToast({msg:e2.message,kind:'error'}); return }
     setLessons(lessons.map(l=> l.section_id===sec.id? {...l, section_id:null}:l))
     setSections(sections.filter(s=>s.id!==sec.id))
+    setToast({msg:'Section deleted',kind:'success'})
   }
 
   const addLesson = async (sectionId:string|null) => {
     const all = lessonsBySection(sectionId)
     const pos = all.length
-    const { data } = await supabase.from('lessons').insert({ tenant_id:currentTenantId, course_id:id, section_id:sectionId, title:'New lesson', kind:'video', position:pos, status:'draft' }).select().single()
+    const { data, error } = await supabase.from('lessons').insert({ tenant_id:currentTenantId, course_id:id, section_id:sectionId, title:'New lesson', kind:'video', position:pos, status:'draft' }).select().single()
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
     if(data){
       setLessons([...lessons, data])
       openLesson(data)
+      setToast({msg:'Lesson added',kind:'success'})
     }
   }
 
   const openLesson = (l:any) => {
     setSelectedLesson(l)
+    let drip_type = 'immediate'
+    if (l.drip_date) drip_type = 'date'
+    else if (l.drip_days && l.drip_days > 0) drip_type = 'days'
     setLessonForm({
       title:l.title,
       kind:l.kind||'video',
       status:l.status||'draft',
       is_free_preview:l.is_free_preview||false,
       duration_sec:l.duration_sec||0,
-      drip_type:l.drip_type||'immediate',
+      drip_type,
       drip_days:l.drip_days||0,
       drip_date:l.drip_date||null,
       body:l.body||'',
@@ -91,29 +102,44 @@ export default function CourseDetailPage() {
 
   const saveLesson = async () => {
     if(!selectedLesson) return
-    const duration_sec = Number(lessonForm.duration_sec)||0
+    let duration_sec = 0
+    const dur = String(lessonForm.duration_sec||'').trim()
+    if (dur.includes(':')) {
+      const [m,s] = dur.split(':').map(Number)
+      duration_sec = (isNaN(m)?0:m)*60 + (isNaN(s)?0:s)
+    } else {
+      duration_sec = Number(lessonForm.duration_sec)||0
+    }
+    let drip_days = null
+    let drip_date = null
+    if (lessonForm.drip_type==='days') {
+      drip_days = Number(lessonForm.drip_days)||null
+    } else if (lessonForm.drip_type==='date') {
+      drip_date = lessonForm.drip_date||null
+    }
     const patch = {
       title: lessonForm.title,
       kind: lessonForm.kind,
       status: lessonForm.status,
       is_free_preview: lessonForm.is_free_preview,
       duration_sec,
-      drip_type: lessonForm.drip_type,
-      drip_days: lessonForm.drip_days||null,
-      drip_date: lessonForm.drip_date||null,
+      drip_days,
+      drip_date,
       body: lessonForm.body,
       file_url: lessonForm.file_url
     }
-    await supabase.from('lessons').update(patch).eq('id', selectedLesson.id)
+    const { error } = await supabase.from('lessons').update(patch).eq('id', selectedLesson.id)
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
     setLessons(lessons.map(l=> l.id===selectedLesson.id? {...l,...patch}:l))
     setSelectedLesson({...selectedLesson,...patch})
-    setToast('Lesson saved')
+    setToast({msg:'Lesson saved',kind:'success'})
   }
 
   const deleteLesson = async (l:any) => {
-    if(!confirm('Delete lesson?')) return
-    await supabase.from('lessons').delete().eq('id', l.id)
+    const { error } = await supabase.from('lessons').delete().eq('id', l.id)
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
     setLessons(lessons.filter(x=>x.id!==l.id))
+    setToast({msg:'Lesson deleted',kind:'success'})
   }
 
   const moveLesson = async (l:any, dir:number) => {
@@ -125,8 +151,10 @@ export default function CourseDetailPage() {
     const other = list[newIdx]
     const posA = l.position||0
     const posB = other.position||0
-    await supabase.from('lessons').update({position:posB}).eq('id', l.id)
-    await supabase.from('lessons').update({position:posA}).eq('id', other.id)
+    const { error: e1 } = await supabase.from('lessons').update({position:posB}).eq('id', l.id)
+    if (e1) { setToast({msg:e1.message,kind:'error'}); return }
+    const { error: e2 } = await supabase.from('lessons').update({position:posA}).eq('id', other.id)
+    if (e2) { setToast({msg:e2.message,kind:'error'}); return }
     load()
   }
 
@@ -137,28 +165,33 @@ export default function CourseDetailPage() {
     const other = sections[newIdx]
     const posA = s.position||0
     const posB = other.position||0
-    await supabase.from('course_sections').update({position:posB}).eq('id', s.id)
-    await supabase.from('course_sections').update({position:posA}).eq('id', other.id)
+    const { error: e1 } = await supabase.from('course_sections').update({position:posB}).eq('id', s.id)
+    if (e1) { setToast({msg:e1.message,kind:'error'}); return }
+    const { error: e2 } = await supabase.from('course_sections').update({position:posA}).eq('id', other.id)
+    if (e2) { setToast({msg:e2.message,kind:'error'}); return }
     load()
   }
 
   const saveDetails = async () => {
-    await supabase.from('courses').update({ title:detailsForm.title, subtitle:detailsForm.subtitle, description:detailsForm.description, language:detailsForm.language }).eq('id', id)
-    setToast('Details saved')
+    const { error } = await supabase.from('courses').update({ title:detailsForm.title, subtitle:detailsForm.subtitle, description:detailsForm.description, language:detailsForm.language }).eq('id', id)
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
+    setToast({msg:'Details saved',kind:'success'})
     load()
   }
 
   const saveSeo = async () => {
-    await supabase.from('courses').update({ seo:seoForm }).eq('id', id)
-    setToast('SEO saved')
+    const { error } = await supabase.from('courses').update({ seo:seoForm }).eq('id', id)
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
+    setToast({msg:'SEO saved',kind:'success'})
     load()
   }
 
   const savePricing = async () => {
     const price_minor = isFree?0: Number((Number(priceRupees)||0)*100)
     const compare_at_minor = Number((Number(compareRupees)||0)*100) || null
-    await supabase.from('courses').update({ price_minor, compare_at_minor, is_free:isFree }).eq('id', id)
-    setToast('Pricing saved')
+    const { error } = await supabase.from('courses').update({ price_minor, compare_at_minor, is_free:isFree }).eq('id', id)
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
+    setToast({msg:'Pricing saved',kind:'success'})
     load()
   }
 
@@ -170,7 +203,7 @@ export default function CourseDetailPage() {
 
   return (
     <ConsoleShell>
-      {toast && <div className="fixed top-4 right-4 bg-green-600 text-white px-4 py-2 rounded shadow z-50">{toast}</div>}
+      {toast.msg && <div className={`fixed top-4 right-4 ${toast.kind==='error'?'bg-red-600':'bg-green-600'} text-white px-4 py-2 rounded shadow z-50`}>{toast.msg}</div>}
       <div className="mb-4 flex items-center gap-3">
         <div className="text-sm text-[var(--muted)]">Course ID: {course.id.slice(0,8)}</div>
         <div className="text-sm text-[var(--muted)]">Created {new Date(course.created_at).toLocaleDateString()}</div>
@@ -178,7 +211,7 @@ export default function CourseDetailPage() {
       </div>
       <div className="flex items-center justify-between mb-4">
         <h1 className="text-2xl font-bold">{course.title || 'Untitled course'}</h1>
-        <button onClick={async()=>{ await supabase.from('courses').update({status:course.status==='published'?'draft':'published'}).eq('id',id); load()}} className="px-3 py-1 rounded border bg-[var(--brand)] text-white"> {course.status==='published'?'Unpublish':'Publish'}</button>
+        <button onClick={async()=>{ const { error } = await supabase.from('courses').update({status:course.status==='published'?'draft':'published'}).eq('id',id); if(error){ setToast({msg:error.message,kind:'error'}); return } load(); setToast({msg:'Status updated',kind:'success'})}} className="px-3 py-1 rounded border bg-[var(--brand)] text-white"> {course.status==='published'?'Unpublish':'Publish'}</button>
       </div>
       <div className="mb-4">
         <div className="text-sm mb-1">Course completeness</div>
@@ -214,8 +247,10 @@ export default function CourseDetailPage() {
                 <div className="p-3 font-semibold flex items-center gap-2">
                   <button onClick={()=>moveSection(sec,-1)} className="text-xs">↑</button>
                   <button onClick={()=>moveSection(sec,1)} className="text-xs">↓</button>
-                  <input value={sec.title} onChange={e=>updateSection(sec,{title:e.target.value})} className="flex-1 border p-1 rounded"/>
-                  <button onClick={()=>deleteSection(sec)} className="text-xs text-red-600">Delete</button>
+                  <input value={sec.title} onChange={e=>setSections(sections.map(s=>s.id===sec.id?{...s,title:e.target.value}:s))} onBlur={(e)=>updateSection({id:sec.id},{title:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'){e.currentTarget.blur()}}} className="flex-1 border p-1 rounded"/>
+                  <ConfirmDialog title="Delete section?" description="Lessons will become Unsectioned." onConfirm={()=>deleteSection(sec)}>
+                    <button className="text-xs text-red-600">Delete</button>
+                  </ConfirmDialog>
                   <button onClick={()=>addLesson(sec.id)} className="text-xs ml-auto bg-[var(--brand)] text-white px-2 py-0.5 rounded">+ Add lesson</button>
                 </div>
                 <div className="border-t">
@@ -229,7 +264,9 @@ export default function CourseDetailPage() {
                       {l.is_free_preview && <span className="text-[10px] px-1 rounded bg-blue-100">Free preview</span>}
                       <span className={`text-[10px] px-1 rounded ${l.status==='published'?'bg-green-100':'bg-amber-100'}`}>{l.status}</span>
                       <button onClick={()=>openLesson(l)} className="text-xs">Edit</button>
-                      <button onClick={()=>deleteLesson(l)} className="text-xs text-red-600">Del</button>
+                      <ConfirmDialog title="Delete lesson?" onConfirm={()=>deleteLesson(l)}>
+                        <button className="text-xs text-red-600">Del</button>
+                      </ConfirmDialog>
                     </div>
                   ))}
                   {lessonsBySection(sec.id).length===0 && <div className="p-3 text-sm text-[var(--muted)]">No lessons</div>}
@@ -271,7 +308,9 @@ export default function CourseDetailPage() {
                 </select>
                 {lessonForm.drip_type==='days' && <input type="number" placeholder="days" value={lessonForm.drip_days||''} onChange={e=>setLessonForm({...lessonForm,drip_days:Number(e.target.value)})} className="border p-1 rounded w-full"/>}
                 {lessonForm.drip_type==='date' && <input type="date" value={lessonForm.drip_date||''} onChange={e=>setLessonForm({...lessonForm,drip_date:e.target.value})} className="border p-1 rounded w-full"/>}
-                <div className="text-xs text-[var(--muted)]">Unlocks 7 days after the student enrols</div>
+                <div className="text-xs text-[var(--muted)]">
+                  {lessonForm.drip_type==='immediate' ? 'Available immediately' : lessonForm.drip_type==='days' ? `Unlocks ${lessonForm.drip_days||0} days after the student enrols` : lessonForm.drip_date ? `Unlocks on ${new Date(lessonForm.drip_date).toLocaleDateString()}` : 'Unlocks on a date'}
+                </div>
                 {lessonForm.kind==='text' && <textarea placeholder="Body" value={lessonForm.body||''} onChange={e=>setLessonForm({...lessonForm,body:e.target.value})} className="border p-1 rounded w-full h-24"/>}
                 {lessonForm.kind==='link' && <input placeholder="file_url" value={lessonForm.file_url||''} onChange={e=>setLessonForm({...lessonForm,file_url:e.target.value})} className="border p-1 rounded w-full"/>}
                 {['video','pdf','audio'].includes(lessonForm.kind) && <div className="text-xs text-[var(--muted)]">Upload coming soon</div>}
