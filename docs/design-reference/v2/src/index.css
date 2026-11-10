@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import './dashboard.css';
+@import './premium.css';
+@import './workspace.css';
+
+/* Keep loading motion quick while the skeleton remains visible for 600ms. */
+.skeleton { animation-duration: .48s; }
+@media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.topbar { -webkit-backdrop-filter: blur(14px) !important; backdrop-filter: blur(14px) !important; }
+.revenue-card .growth svg { width: 13px; height: 13px; }
+.revenue-card .growth::after { content: 'vs last month'; margin-left: 2px; }
+.password-wrap { display: block; position: relative; }
+.password-wrap input { display: block; margin-top: 8px; padding-right: 42px; }
+.password-eye { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); border: 0; padding: 0; background: none; color: var(--muted); display: flex; }
