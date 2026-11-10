@@ -7,10 +7,40 @@ import { supabase } from '@/lib/supabase/client'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import Link from 'next/link'
-import { ArrowLeft, Save } from 'lucide-react'
+import { ArrowLeft, Save, GripVertical, X } from 'lucide-react'
 import { gsap } from 'gsap'
 
-export default function CourseDetailPage() {
+function SkeletonBuilder() {
+  return (
+    <ConsoleShell>
+      <div className="h-4 w-32 bg-[var(--surface-2)] rounded animate-pulse mb-4"/>
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <div className="h-3 w-24 bg-[var(--surface-2)] rounded animate-pulse mb-2"/>
+          <div className="h-8 w-64 bg-[var(--surface-2)] rounded-[12px] animate-pulse"/>
+        </div>
+        <div className="flex gap-3">
+          <div className="h-11 w-24 bg-[var(--surface-2)] rounded-[12px] animate-pulse"/>
+          <div className="h-11 w-32 bg-[var(--surface-2)] rounded-[12px] animate-pulse"/>
+        </div>
+      </div>
+      <div className="flex gap-6 mb-6">
+        {['Details','Curriculum','Pricing','SEO'].map(t=>(
+          <div key={t} className="h-4 w-20 bg-[var(--surface-2)] rounded animate-pulse"/>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="lg:col-span-2 space-y-4">
+          <div className="h-40 bg-[var(--surface-2)] rounded-[16px] animate-pulse"/>
+          <div className="h-40 bg-[var(--surface-2)] rounded-[16px] animate-pulse"/>
+        </div>
+        <div className="h-96 bg-[var(--surface-2)] rounded-[16px] animate-pulse"/>
+      </div>
+    </ConsoleShell>
+  )
+}
+
+function CourseDetailInner() {
   const params = useParams()
   const id = params.id as string
   const { currentTenantId } = useTenant()
@@ -29,8 +59,11 @@ export default function CourseDetailPage() {
   const [detailsForm, setDetailsForm] = useState<any>({})
   const [seoForm, setSeoForm] = useState<any>({})
   const [saving, setSaving] = useState(false)
+  const [dirty, setDirty] = useState(false)
   const underlineRef = useRef<HTMLDivElement>(null)
   const tabsRef = useRef<HTMLDivElement>(null)
+  const drawerRef = useRef<HTMLDivElement>(null)
+  const backdropRef = useRef<HTMLDivElement>(null)
 
   const load = async () => {
     if (!currentTenantId || !id) return
@@ -45,6 +78,7 @@ export default function CourseDetailPage() {
     setSections(secs||[])
     const { data: les } = await supabase.from('lessons').select('*').eq('course_id', id).order('position', {ascending:true})
     setLessons(les||[])
+    setDirty(false)
   }
 
   useEffect(()=>{ load() }, [id, currentTenantId])
@@ -54,7 +88,11 @@ export default function CourseDetailPage() {
     if (t && ['details','curriculum','pricing','seo'].includes(t)) setTab(t)
   }, [searchParams])
 
-  useEffect(()=>{ if(toast.msg){ const t=setTimeout(()=>setToast({msg:null,kind:'success'}),2000); return ()=>clearTimeout(t)} },[toast.msg])
+  useEffect(()=>{
+    const handle = (e:BeforeUnloadEvent)=>{ if(dirty) e.preventDefault() }
+    window.addEventListener('beforeunload', handle)
+    return ()=>window.removeEventListener('beforeunload', handle)
+  }, [dirty])
 
   useEffect(()=>{
     const active = tabsRef.current?.querySelector<HTMLButtonElement>(`[data-tab="${tab}"]`)
@@ -63,6 +101,22 @@ export default function CourseDetailPage() {
       gsap.to(underline, { x: active.offsetLeft, width: active.offsetWidth, duration:0.3, ease:'power3.out' })
     }
   }, [tab])
+
+  useEffect(()=>{
+    if(selectedLesson){
+      gsap.to(drawerRef.current, { x:0, duration:0.25, ease:'power3.out' })
+      gsap.to(backdropRef.current, { opacity:1, duration:0.2 })
+    } else {
+      gsap.to(drawerRef.current, { x:'100%', duration:0.25, ease:'power3.in' })
+      gsap.to(backdropRef.current, { opacity:0, duration:0.2 })
+    }
+  }, [selectedLesson])
+
+  useEffect(()=>{
+    const onKey = (e:KeyboardEvent)=>{ if(e.key==='Escape') setSelectedLesson(null) }
+    window.addEventListener('keydown', onKey)
+    return ()=>window.removeEventListener('keydown', onKey)
+  }, [])
 
   const lessonsBySection = (sectionId:string|null)=> lessons.filter(l=> (l.section_id||null)===sectionId).sort((a,b)=>(a.position||0)-(b.position||0))
 
@@ -95,11 +149,7 @@ export default function CourseDetailPage() {
     const pos = all.length
     const { data, error } = await supabase.from('lessons').insert({ tenant_id:currentTenantId, course_id:id, section_id:sectionId, title:'New lesson', kind:'video', position:pos, status:'draft' }).select().single()
     if (error) { setToast({msg:error.message,kind:'error'}); return }
-    if(data){
-      setLessons([...lessons, data])
-      openLesson(data)
-      setToast({msg:'Lesson added',kind:'success'})
-    }
+    if(data){ setLessons([...lessons, data]); openLesson(data); setToast({msg:'Lesson added',kind:'success'}) }
   }
 
   const openLesson = (l:any) => {
@@ -129,32 +179,13 @@ export default function CourseDetailPage() {
     if(!selectedLesson) return
     const durStr = String(lessonForm.duration_input||'').trim()
     const durMatch = /^(\d{1,2}):([0-5]\d)$/.exec(durStr)
-    if (!durMatch) {
-      setLessonForm({...lessonForm, durationError:'Duration must be mm:ss'})
-      return
-    }
-    let duration_sec = 0
-    const m = Number(durMatch[1])
-    const s = Number(durMatch[2])
-    duration_sec = m*60 + s
+    if (!durMatch) { setLessonForm({...lessonForm, durationError:'Duration must be mm:ss'}); return }
+    let duration_sec = Number(durMatch[1])*60 + Number(durMatch[2])
     let drip_days = null
     let drip_date = null
-    if (lessonForm.drip_type==='days') {
-      drip_days = Number(lessonForm.drip_days)||null
-    } else if (lessonForm.drip_type==='date') {
-      drip_date = lessonForm.drip_date||null
-    }
-    const patch = {
-      title: lessonForm.title,
-      kind: lessonForm.kind,
-      status: lessonForm.status,
-      is_free_preview: lessonForm.is_free_preview,
-      duration_sec,
-      drip_days,
-      drip_date,
-      body: lessonForm.body,
-      file_url: lessonForm.file_url
-    }
+    if (lessonForm.drip_type==='days') drip_days = Number(lessonForm.drip_days)||null
+    else if (lessonForm.drip_type==='date') drip_date = lessonForm.drip_date||null
+    const patch = { title:lessonForm.title, kind:lessonForm.kind, status:lessonForm.status, is_free_preview:lessonForm.is_free_preview, duration_sec, drip_days, drip_date, body:lessonForm.body, file_url:lessonForm.file_url }
     const { error } = await supabase.from('lessons').update(patch).eq('id', selectedLesson.id)
     if (error) { setToast({msg:error.message,kind:'error'}); return }
     setLessons(lessons.map(l=> l.id===selectedLesson.id? {...l,...patch}:l))
@@ -166,6 +197,7 @@ export default function CourseDetailPage() {
     const { error } = await supabase.from('lessons').delete().eq('id', l.id)
     if (error) { setToast({msg:error.message,kind:'error'}); return }
     setLessons(lessons.filter(x=>x.id!==l.id))
+    setSelectedLesson(null)
     setToast({msg:'Lesson deleted',kind:'success'})
   }
 
@@ -178,10 +210,8 @@ export default function CourseDetailPage() {
     const other = list[newIdx]
     const posA = l.position||0
     const posB = other.position||0
-    const { error: e1 } = await supabase.from('lessons').update({position:posB}).eq('id', l.id)
-    if (e1) { setToast({msg:e1.message,kind:'error'}); return }
-    const { error: e2 } = await supabase.from('lessons').update({position:posA}).eq('id', other.id)
-    if (e2) { setToast({msg:e2.message,kind:'error'}); return }
+    await supabase.from('lessons').update({position:posB}).eq('id', l.id)
+    await supabase.from('lessons').update({position:posA}).eq('id', other.id)
     load()
   }
 
@@ -192,10 +222,8 @@ export default function CourseDetailPage() {
     const other = sections[newIdx]
     const posA = s.position||0
     const posB = other.position||0
-    const { error: e1 } = await supabase.from('course_sections').update({position:posB}).eq('id', s.id)
-    if (e1) { setToast({msg:e1.message,kind:'error'}); return }
-    const { error: e2 } = await supabase.from('course_sections').update({position:posA}).eq('id', other.id)
-    if (e2) { setToast({msg:e2.message,kind:'error'}); return }
+    await supabase.from('course_sections').update({position:posB}).eq('id', s.id)
+    await supabase.from('course_sections').update({position:posA}).eq('id', other.id)
     load()
   }
 
@@ -203,12 +231,10 @@ export default function CourseDetailPage() {
     const { error } = await supabase.from('courses').update({ title:detailsForm.title, subtitle:detailsForm.subtitle, description:detailsForm.description, language:detailsForm.language }).eq('id', id)
     if (error) throw error
   }
-
   const saveSeo = async () => {
     const { error } = await supabase.from('courses').update({ seo:seoForm }).eq('id', id)
     if (error) throw error
   }
-
   const savePricing = async () => {
     const price_minor = isFree?0: Math.round(Number(priceRupees||0)*100)
     const compare_at_minor = compareRupees ? Math.round(Number(compareRupees)*100) : null
@@ -220,22 +246,19 @@ export default function CourseDetailPage() {
     setSaving(true)
     try {
       const results = await Promise.allSettled([saveDetails(), savePricing(), saveSeo()])
-      const hasError = results.some(r=> r.status==='rejected')
-      if (hasError) { setToast({msg:'Save failed',kind:'error'}); return }
+      if (results.some(r=>r.status==='rejected')) { setToast({msg:'Save failed',kind:'error'}); return }
       setToast({msg:'Saved',kind:'success'})
       await load()
     } finally { setSaving(false) }
   }
 
-  if(!course) return <ConsoleShell><p>Loading...</p></ConsoleShell>
+  if(!course) return <SkeletonBuilder/>
 
   const unsectioned = lessonsBySection(null)
-  const totalLessons = lessons.length
-  const completeness = totalLessons? Math.round(lessons.filter(l=>l.status==='published').length/totalLessons*100):0
 
   return (
     <ConsoleShell>
-      {toast.msg && <div className={`fixed top-4 right-4 ${toast.kind==='error'?'bg-[var(--danger)]':'bg-[var(--success)]'} text-white px-4 py-2 rounded-[12px] shadow z-50`}>{toast.msg}</div>}
+      {toast.msg && <div className={`fixed top-4 right-4 ${toast.kind==='error'?'bg-[var(--danger)]':'bg-[var(--success)]'} text-white px-4 py-2 rounded-[12px] shadow z-[60]`}>{toast.msg}</div>}
       <Link href="/console/courses" className="inline-flex items-center gap-1 text-[var(--muted)] text-sm mb-4"><ArrowLeft className="w-4 h-4"/> Back to courses</Link>
       <div className="flex items-start justify-between gap-4 mb-6">
         <div>
@@ -259,11 +282,11 @@ export default function CourseDetailPage() {
             )
           })()}
           <button onClick={handleSaveChanges} disabled={saving} className="h-11 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium flex items-center gap-2 disabled:opacity-60">
-            <Save className="w-4 h-4"/>
-            {saving ? 'Saving...' : 'Save changes'}
+            <Save className="w-4 h-4"/>{saving ? 'Saving...' : 'Save changes'}
           </button>
         </div>
       </div>
+
       <div className="relative mb-6" ref={tabsRef}>
         <div className="flex gap-6">
           {(['details','curriculum','pricing','seo'] as const).map(t=>(
@@ -276,10 +299,10 @@ export default function CourseDetailPage() {
       {tab==='details' && (
         <div className="card p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {['title','subtitle','description','language'].map(k=>(
+            {(['title','subtitle','description','language'] as const).map(k=>(
               <div key={k} className="space-y-1">
                 <label className="text-xs text-[var(--muted)] capitalize">{k}</label>
-                <input value={detailsForm[k]||''} onChange={e=>setDetailsForm({...detailsForm,[k]:e.target.value})} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
+                <input value={detailsForm[k]||''} onChange={e=>{setDetailsForm({...detailsForm,[k]:e.target.value}); setDirty(true)}} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)]"/>
               </div>
             ))}
           </div>
@@ -287,30 +310,29 @@ export default function CourseDetailPage() {
       )}
 
       {tab==='curriculum' && (
-        <div className="grid grid-cols-3 gap-6">
-          <div className="col-span-2 space-y-3">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 space-y-3">
             <button onClick={addSection} className="px-3 py-1 bg-[var(--brand)] text-white rounded text-sm">+ Add section</button>
             {sections.map(sec=>(
-              <div key={sec.id} className="border rounded">
-                <div className="p-3 font-semibold flex items-center gap-2">
+              <div key={sec.id} className="card overflow-hidden">
+                <div className="p-4 flex items-center gap-2">
                   <button onClick={()=>moveSection(sec,-1)} className="text-xs">↑</button>
                   <button onClick={()=>moveSection(sec,1)} className="text-xs">↓</button>
-                  <input value={sec.title} onChange={e=>setSections(sections.map(s=>s.id===sec.id?{...s,title:e.target.value}:s))} onBlur={(e)=>updateSection({id:sec.id},{title:e.target.value})} onKeyDown={e=>{if(e.key==='Enter'){e.currentTarget.blur()}}} className="flex-1 border p-1 rounded"/>
+                  <input value={sec.title} onChange={e=>setSections(sections.map(s=>s.id===sec.id?{...s,title:e.target.value}:s))} onBlur={e=>updateSection(sec,{title:e.target.value})} className="flex-1 border border-[var(--border)] rounded-[8px] px-2 py-1 bg-[var(--surface)]"/>
                   <ConfirmDialog title="Delete section?" description="Lessons will become Unsectioned." onConfirm={()=>deleteSection(sec)}>
                     <button className="text-xs text-red-600">Delete</button>
                   </ConfirmDialog>
                   <button onClick={()=>addLesson(sec.id)} className="text-xs ml-auto bg-[var(--brand)] text-white px-2 py-0.5 rounded">+ Add lesson</button>
                 </div>
-                <div className="border-t">
+                <div className="border-t border-[var(--border)]">
                   {lessonsBySection(sec.id).map(l=>(
-                    <div key={l.id} className="p-2 flex items-center gap-2 border-b last:border-0">
-                      <button onClick={()=>moveLesson(l,-1)} className="text-xs">↑</button>
-                      <button onClick={()=>moveLesson(l,1)} className="text-xs">↓</button>
-                      <span className="text-xs">{l.kind}</span>
-                      <div className="flex-1">{l.title}</div>
+                    <div key={l.id} className="p-3 flex items-center gap-2 hover:bg-[var(--surface-2)]">
+                      <GripVertical className="w-4 h-4 text-[var(--muted)]"/>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-2)]">{l.kind}</span>
+                      <div className="flex-1 text-sm">{l.title}</div>
                       <div className="text-xs text-[var(--muted)]">{Math.floor((l.duration_sec||0)/60)}:{String((l.duration_sec||0)%60).padStart(2,'0')}</div>
-                      {l.is_free_preview && <span className="text-[10px] px-1 rounded bg-blue-100">Free preview</span>}
-                      <span className={`text-[10px] px-1 rounded ${l.status==='published'?'bg-green-100':'bg-amber-100'}`}>{l.status}</span>
+                      {l.is_free_preview && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--info-soft)] text-[var(--info)]">Free preview</span>}
+                      <span className={`text-[10px] px-1.5 py-0.5 rounded ${l.status==='published'?'bg-[var(--success-soft)] text-[var(--success)]':'bg-[var(--warning-soft)] text-[var(--warning)]'}`}>{l.status}</span>
                       <button onClick={()=>openLesson(l)} className="text-xs">Edit</button>
                       <ConfirmDialog title="Delete lesson?" onConfirm={()=>deleteLesson(l)}>
                         <button className="text-xs text-red-600">Del</button>
@@ -321,12 +343,14 @@ export default function CourseDetailPage() {
                 </div>
               </div>
             ))}
-            <div className="border rounded">
-              <div className="p-3 font-semibold">Unsectioned</div>
-              <div className="border-t">
+            <div className="card border-dashed border-[var(--border)]">
+              <div className="p-4 font-semibold">Unsectioned</div>
+              <div className="border-t border-dashed border-[var(--border)]">
                 {unsectioned.map(l=>(
-                  <div key={l.id} className="p-2 flex items-center gap-2">
-                    <div className="flex-1">{l.title}</div>
+                  <div key={l.id} className="p-3 flex items-center gap-2 hover:bg-[var(--surface-2)]">
+                    <GripVertical className="w-4 h-4 text-[var(--muted)]"/>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-2)]">{l.kind}</span>
+                    <div className="flex-1 text-sm">{l.title}</div>
                     <button onClick={()=>openLesson(l)} className="text-xs">Edit</button>
                   </div>
                 ))}
@@ -334,41 +358,43 @@ export default function CourseDetailPage() {
               </div>
             </div>
           </div>
-          <div className="border rounded p-4">
-            <div className="font-semibold mb-2">Edit lesson</div>
-            {selectedLesson ? (
-              <div className="space-y-2 text-sm">
-                <input placeholder="Title" value={lessonForm.title||''} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})} className="border p-1 rounded w-full"/>
-                <select value={lessonForm.kind||'video'} onChange={e=>setLessonForm({...lessonForm,kind:e.target.value})} className="border p-1 rounded w-full">
-                  {['video','pdf','text','link','audio'].map(k=> <option key={k} value={k}>{k}</option>)}
-                </select>
-                <select value={lessonForm.status||'draft'} onChange={e=>setLessonForm({...lessonForm,status:e.target.value})} className="border p-1 rounded w-full">
-                  {['draft','published','archived'].map(s=> <option key={s} value={s}>{s}</option>)}
-                </select>
-                <label className="flex items-center gap-2"><input type="checkbox" checked={!!lessonForm.is_free_preview} onChange={e=>setLessonForm({...lessonForm,is_free_preview:e.target.checked})}/> Free preview</label>
-                <div>Duration mm:ss</div>
-                <input placeholder="00:00" value={lessonForm.duration_input||''} onChange={e=>setLessonForm({...lessonForm, duration_input:e.target.value, durationError:''})} className={`border p-1 rounded w-full ${lessonForm.durationError?'border-red-500':''}`}/>
-                {lessonForm.durationError && <div className="text-xs text-red-600">{lessonForm.durationError}</div>}
-                <div>Drip</div>
-                <select value={lessonForm.drip_type||'immediate'} onChange={e=>setLessonForm({...lessonForm,drip_type:e.target.value})} className="border p-1 rounded w-full">
-                  <option value="immediate">immediately</option>
-                  <option value="days">X days after enrolment</option>
-                  <option value="date">fixed date</option>
-                </select>
-                {lessonForm.drip_type==='days' && <input type="number" placeholder="days" value={lessonForm.drip_days||''} onChange={e=>setLessonForm({...lessonForm,drip_days:Number(e.target.value)})} className="border p-1 rounded w-full"/>}
-                {lessonForm.drip_type==='date' && <input type="date" value={lessonForm.drip_date||''} onChange={e=>setLessonForm({...lessonForm,drip_date:e.target.value})} className="border p-1 rounded w-full"/>}
-                <div className="text-xs text-[var(--muted)]">
-                  {lessonForm.drip_type==='immediate' ? 'Available immediately' : lessonForm.drip_type==='days' ? `Unlocks ${lessonForm.drip_days||0} days after the student enrols` : lessonForm.drip_date ? `Unlocks on ${new Date(lessonForm.drip_date).toLocaleDateString()}` : 'Unlocks on a date'}
+
+          <div className="lg:col-span-1">
+            <div className="card p-4 sticky top-4">
+              <div className="font-semibold mb-2">Lesson editor</div>
+              {selectedLesson ? (
+                <div className="space-y-3 text-sm">
+                  <input placeholder="Title" value={lessonForm.title||''} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>
+                  <select value={lessonForm.kind||'video'} onChange={e=>setLessonForm({...lessonForm,kind:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
+                    {['video','pdf','text','link','audio'].map(k=> <option key={k} value={k}>{k}</option>)}
+                  </select>
+                  <select value={lessonForm.status||'draft'} onChange={e=>setLessonForm({...lessonForm,status:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
+                    {['draft','published','archived'].map(s=> <option key={s} value={s}>{s}</option>)}
+                  </select>
+                  <label className="flex items-center gap-2"><input type="checkbox" checked={!!lessonForm.is_free_preview} onChange={e=>setLessonForm({...lessonForm,is_free_preview:e.target.checked})}/> Free preview</label>
+                  <div>Duration mm:ss</div>
+                  <input placeholder="00:00" value={lessonForm.duration_input||''} onChange={e=>setLessonForm({...lessonForm,duration_input:e.target.value,durationError:''})} className={`border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)] ${lessonForm.durationError?'border-red-500':''}`}/>
+                  {lessonForm.durationError && <div className="text-xs text-red-600">{lessonForm.durationError}</div>}
+                  <div>Drip</div>
+                  <select value={lessonForm.drip_type||'immediate'} onChange={e=>setLessonForm({...lessonForm,drip_type:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
+                    <option value="immediate">immediately</option>
+                    <option value="days">X days after enrolment</option>
+                    <option value="date">fixed date</option>
+                  </select>
+                  {lessonForm.drip_type==='days' && <input type="number" placeholder="days" value={lessonForm.drip_days||''} onChange={e=>setLessonForm({...lessonForm,drip_days:Number(e.target.value)})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
+                  {lessonForm.drip_type==='date' && <input type="date" value={lessonForm.drip_date||''} onChange={e=>setLessonForm({...lessonForm,drip_date:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
+                  <div className="text-xs text-[var(--muted)] p-2 rounded-[12px] bg-[var(--brand)]/10">
+                    {lessonForm.drip_type==='immediate' ? 'Available immediately' : lessonForm.drip_type==='days' ? `Unlocks ${lessonForm.drip_days||0} days after enrolment` : lessonForm.drip_date ? `Unlocks on ${new Date(lessonForm.drip_date).toLocaleDateString()}` : 'Unlocks on a date'}
+                  </div>
+                  {lessonForm.kind==='text' && <textarea placeholder="Body" value={lessonForm.body||''} onChange={e=>setLessonForm({...lessonForm,body:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full h-24 bg-[var(--surface)]"/>}
+                  {lessonForm.kind==='link' && <input placeholder="file_url" value={lessonForm.file_url||''} onChange={e=>setLessonForm({...lessonForm,file_url:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
+                  <div className="flex gap-2 pt-2">
+                    <button onClick={saveLesson} className="flex-1 px-3 py-2 bg-[var(--brand)] text-white rounded-[12px] text-xs">Save lesson</button>
+                    <button onClick={()=>setSelectedLesson(null)} className="px-3 py-2 border border-[var(--border)] rounded-[12px] text-xs">Cancel</button>
+                  </div>
                 </div>
-                {lessonForm.kind==='text' && <textarea placeholder="Body" value={lessonForm.body||''} onChange={e=>setLessonForm({...lessonForm,body:e.target.value})} className="border p-1 rounded w-full h-24"/>}
-                {lessonForm.kind==='link' && <input placeholder="file_url" value={lessonForm.file_url||''} onChange={e=>setLessonForm({...lessonForm,file_url:e.target.value})} className="border p-1 rounded w-full"/>}
-                {['video','pdf','audio'].includes(lessonForm.kind) && <div className="text-xs text-[var(--muted)]">Upload coming soon</div>}
-                <div className="flex gap-2">
-                  <button onClick={saveLesson} className="px-3 py-1 bg-[var(--brand)] text-white rounded text-xs">Save</button>
-                  <button onClick={()=>setSelectedLesson(null)} className="px-3 py-1 border rounded text-xs">Cancel</button>
-                </div>
-              </div>
-            ): <div className="text-[var(--muted)] text-sm">Select a lesson to edit</div>}
+              ): <div className="text-[var(--muted)] text-sm">Select a lesson to edit</div>}
+            </div>
           </div>
         </div>
       )}
@@ -376,20 +402,20 @@ export default function CourseDetailPage() {
       {tab==='pricing' && (
         <div className="card p-6 space-y-4 max-w-3xl">
           <div className="flex items-center gap-3 p-4 rounded-[12px] bg-[var(--surface-2)]">
-            <input id="free" type="checkbox" checked={isFree} onChange={e=>setIsFree(e.target.checked)} className="w-4 h-4"/>
+            <input id="free" type="checkbox" checked={isFree} onChange={e=>{setIsFree(e.target.checked); setDirty(true)}} className="w-4 h-4"/>
             <label htmlFor="free" className="text-sm">Free course</label>
           </div>
           {!isFree && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-1">
                 <label className="text-xs text-[var(--muted)]">Price (Rs)</label>
-                <input type="number" value={priceRupees} onChange={e=>setPriceRupees(e.target.value)} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
-                {priceRupees && <div className="text-[11px] text-[var(--muted)]">Stored as {Number(priceRupees||0)*100} paise</div>}
+                <input type="number" value={priceRupees} onChange={e=>{setPriceRupees(e.target.value); setDirty(true)}} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)]"/>
+                {priceRupees && <div className="text-[11px] text-[var(--muted)]">Stored as {Math.round(Number(priceRupees||0)*100)} paise</div>}
               </div>
               <div className="space-y-1">
                 <label className="text-xs text-[var(--muted)]">Compare-at (Rs)</label>
-                <input type="number" value={compareRupees} onChange={e=>setCompareRupees(e.target.value)} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
-                {compareRupees && <div className="text-[11px] text-[var(--muted)]">Stored as {Number(compareRupees||0)*100} paise</div>}
+                <input type="number" value={compareRupees} onChange={e=>{setCompareRupees(e.target.value); setDirty(true)}} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)]"/>
+                {compareRupees && <div className="text-[11px] text-[var(--muted)]">Stored as {Math.round(Number(compareRupees||0)*100)} paise</div>}
               </div>
             </div>
           )}
@@ -399,18 +425,43 @@ export default function CourseDetailPage() {
       {tab==='seo' && (
         <div className="card p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {['title','description','keywords'].map(k=>(
+            {(['title','description','keywords'] as const).map(k=>(
               <div key={k} className="space-y-1">
                 <div className="flex justify-between">
                   <label className="text-xs text-[var(--muted)] capitalize">{k}</label>
                   <span className="text-[11px] text-[var(--muted)]">{k==='title'?'60/60':k==='description'?'160/160':'—'}</span>
                 </div>
-                <input value={seoForm[k]||''} onChange={e=>setSeoForm({...seoForm,[k]:e.target.value})} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
+                <input value={seoForm[k]||''} onChange={e=>{setSeoForm({...seoForm,[k]:e.target.value}); setDirty(true)}} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)]"/>
               </div>
             ))}
           </div>
         </div>
       )}
+
+      <div ref={backdropRef} className="fixed inset-0 bg-black/40 backdrop-blur-sm z-40 opacity-0 pointer-events-none transition-opacity" onClick={()=>setSelectedLesson(null)}/>
+      <div ref={drawerRef} className="fixed top-0 right-0 h-full w-full sm:w-[480px] bg-[var(--bg)] border-l border-[var(--border)] z-50 translate-x-full shadow-2xl flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-[var(--border)]">
+          <div className="font-semibold">Edit lesson</div>
+          <button onClick={()=>setSelectedLesson(null)} className="p-2 rounded-[12px] hover:bg-[var(--surface-2)]"><X className="w-4 h-4"/></button>
+        </div>
+        <div className="flex-1 overflow-auto p-4">
+          <div className="space-y-3 text-sm">
+            <input placeholder="Title" value={lessonForm.title||''} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>
+          </div>
+        </div>
+        <div className="p-4 border-t border-[var(--border)] flex justify-end gap-2">
+          <button onClick={()=>setSelectedLesson(null)} className="px-4 py-2 border rounded-[12px]">Cancel</button>
+          <button onClick={saveLesson} className="px-4 py-2 bg-[var(--brand)] text-white rounded-[12px]">Save lesson</button>
+        </div>
+      </div>
     </ConsoleShell>
+  )
+}
+
+export default function CourseDetailPage() {
+  return (
+    <Suspense fallback={<SkeletonBuilder/>}>
+      <CourseDetailInner/>
+    </Suspense>
   )
 }
