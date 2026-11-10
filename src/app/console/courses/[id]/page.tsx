@@ -2,15 +2,20 @@
 
 import { ConsoleShell } from '@/components/ConsoleShell'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
-import { useParams } from 'next/navigation'
+import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
+import Link from 'next/link'
+import { ArrowLeft, Save } from 'lucide-react'
+import { gsap } from 'gsap'
 
 export default function CourseDetailPage() {
   const params = useParams()
   const id = params.id as string
   const { currentTenantId } = useTenant()
+  const router = useRouter()
+  const searchParams = useSearchParams()
   const [course, setCourse] = useState<any>(null)
   const [sections, setSections] = useState<any[]>([])
   const [lessons, setLessons] = useState<any[]>([])
@@ -23,6 +28,9 @@ export default function CourseDetailPage() {
   const [isFree, setIsFree] = useState(false)
   const [detailsForm, setDetailsForm] = useState<any>({})
   const [seoForm, setSeoForm] = useState<any>({})
+  const [saving, setSaving] = useState(false)
+  const underlineRef = useRef<HTMLDivElement>(null)
+  const tabsRef = useRef<HTMLDivElement>(null)
 
   const load = async () => {
     if (!currentTenantId || !id) return
@@ -41,7 +49,20 @@ export default function CourseDetailPage() {
 
   useEffect(()=>{ load() }, [id, currentTenantId])
 
+  useEffect(()=>{
+    const t = searchParams.get('tab') as any
+    if (t && ['details','curriculum','pricing','seo'].includes(t)) setTab(t)
+  }, [searchParams])
+
   useEffect(()=>{ if(toast.msg){ const t=setTimeout(()=>setToast({msg:null,kind:'success'}),2000); return ()=>clearTimeout(t)} },[toast.msg])
+
+  useEffect(()=>{
+    const active = tabsRef.current?.querySelector<HTMLButtonElement>(`[data-tab="${tab}"]`)
+    const underline = underlineRef.current
+    if (active && underline) {
+      gsap.to(underline, { x: active.offsetLeft, width: active.offsetWidth, duration:0.3, ease:'power3.out' })
+    }
+  }, [tab])
 
   const lessonsBySection = (sectionId:string|null)=> lessons.filter(l=> (l.section_id||null)===sectionId).sort((a,b)=>(a.position||0)-(b.position||0))
 
@@ -201,6 +222,16 @@ export default function CourseDetailPage() {
     load()
   }
 
+  const handleSaveChanges = async () => {
+    setSaving(true)
+    try {
+      if (tab==='details') await saveDetails()
+      else if (tab==='pricing') await savePricing()
+      else if (tab==='seo') await saveSeo()
+      else setToast({msg:'Saved',kind:'success'})
+    } finally { setSaving(false) }
+  }
+
   if(!course) return <ConsoleShell><p>Loading...</p></ConsoleShell>
 
   const unsectioned = lessonsBySection(null)
@@ -209,37 +240,39 @@ export default function CourseDetailPage() {
 
   return (
     <ConsoleShell>
-      {toast.msg && <div className={`fixed top-4 right-4 ${toast.kind==='error'?'bg-red-600':'bg-green-600'} text-white px-4 py-2 rounded shadow z-50`}>{toast.msg}</div>}
-      <div className="mb-4 flex items-center gap-3">
-        <div className="text-sm text-[var(--muted)]">Course ID: {course.id.slice(0,8)}</div>
-        <div className="text-sm text-[var(--muted)]">Created {new Date(course.created_at).toLocaleDateString()}</div>
-        <span className={`ml-auto px-2 py-1 rounded text-xs ${course.status==='published'?'bg-green-100 text-green-800':'bg-gray-100'}`}>{course.status}</span>
+      {toast.msg && <div className={`fixed top-4 right-4 ${toast.kind==='error'?'bg-[var(--danger)]':'bg-[var(--success)]'} text-white px-4 py-2 rounded-[12px] shadow z-50`}>{toast.msg}</div>}
+      <Link href="/console/courses" className="inline-flex items-center gap-1 text-[var(--muted)] text-sm mb-4"><ArrowLeft className="w-4 h-4"/> Back to courses</Link>
+      <div className="flex items-start justify-between gap-4 mb-6">
+        <div>
+          <div className="text-[11px] uppercase tracking-wide text-[var(--muted)] mb-1">YOUR WORKSPACE</div>
+          <h1 className="text-2xl font-bold">{course.title || 'Untitled course'}</h1>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className={`text-xs px-2 py-1 rounded-full ${course.status==='published'?'bg-[var(--success-soft)] text-[var(--success)]':'bg-[var(--surface-2)] text-[var(--muted)]'}`}>{course.status}</span>
+          <button onClick={handleSaveChanges} disabled={saving} className="h-11 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium flex items-center gap-2 disabled:opacity-60">
+            <Save className="w-4 h-4"/>
+            {saving ? 'Saving...' : 'Save changes'}
+          </button>
+        </div>
       </div>
-      <div className="flex items-center justify-between mb-4">
-        <h1 className="text-2xl font-bold">{course.title || 'Untitled course'}</h1>
-        <button onClick={async()=>{ const { error } = await supabase.from('courses').update({status:course.status==='published'?'draft':'published'}).eq('id',id); if(error){ setToast({msg:error.message,kind:'error'}); return } load(); setToast({msg:'Status updated',kind:'success'})}} className="px-3 py-1 rounded border bg-[var(--brand)] text-white"> {course.status==='published'?'Unpublish':'Publish'}</button>
-      </div>
-      <div className="mb-4">
-        <div className="text-sm mb-1">Course completeness</div>
-        <div className="h-2 bg-gray-200 rounded"><div className="h-2 bg-[var(--brand)] rounded" style={{width:`${completeness}%`}}/></div>
-        <div className="text-xs text-[var(--muted)] mt-1">{sections.length} sections • {totalLessons} lessons</div>
-      </div>
-      <div className="border-b mb-4 flex gap-6">
-        {(['details','curriculum','pricing','seo'] as const).map(t=>(
-          <button key={t} onClick={()=>setTab(t)} className={`pb-2 border-b-2 ${tab===t?'border-[var(--brand)]':'border-transparent'}`}>{t[0].toUpperCase()+t.slice(1)}</button>
-        ))}
+      <div className="relative mb-6" ref={tabsRef}>
+        <div className="flex gap-6">
+          {(['details','curriculum','pricing','seo'] as const).map(t=>(
+            <button key={t} data-tab={t} onClick={()=>{ setTab(t); router.push(`?tab=${t}`) }} className={`pb-3 text-sm ${tab===t?'text-[var(--foreground)]':'text-[var(--muted)]'}`}>{t[0].toUpperCase()+t.slice(1)}</button>
+          ))}
+        </div>
+        <div ref={underlineRef} className="absolute bottom-0 left-0 h-[2px] bg-[var(--brand)]" style={{width:0}}/>
       </div>
 
       {tab==='details' && (
-        <div className="grid grid-cols-2 gap-6 max-w-4xl">
-          <div className="space-y-3">
+        <div className="card p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {['title','subtitle','description','language'].map(k=>(
-              <div key={k}>
-                <label className="text-sm capitalize">{k}</label>
-                <input value={detailsForm[k]||''} onChange={e=>setDetailsForm({...detailsForm,[k]:e.target.value})} className="border p-2 rounded w-full"/>
+              <div key={k} className="space-y-1">
+                <label className="text-xs text-[var(--muted)] capitalize">{k}</label>
+                <input value={detailsForm[k]||''} onChange={e=>setDetailsForm({...detailsForm,[k]:e.target.value})} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
               </div>
             ))}
-            <button onClick={saveDetails} className="px-4 py-2 bg-[var(--brand)] text-white rounded">Save</button>
           </div>
         </div>
       )}
@@ -332,40 +365,40 @@ export default function CourseDetailPage() {
       )}
 
       {tab==='pricing' && (
-        <div className="space-y-3 max-w-md">
-          <label className="flex items-center gap-2"><input type="checkbox" checked={isFree} onChange={e=>setIsFree(e.target.checked)}/> Free</label>
-          {!isFree && <>
-            <div>
-              <label className="text-sm">Price in rupees</label>
-              <input type="number" value={priceRupees} onChange={e=>setPriceRupees(e.target.value)} className="border p-2 rounded w-full"/>
-              {priceRupees && <div className="text-xs text-[var(--muted)]">Stored as {Number(priceRupees)*100} paise</div>}
+        <div className="card p-6 space-y-4 max-w-3xl">
+          <div className="flex items-center gap-3 p-4 rounded-[12px] bg-[var(--surface-2)]">
+            <input id="free" type="checkbox" checked={isFree} onChange={e=>setIsFree(e.target.checked)} className="w-4 h-4"/>
+            <label htmlFor="free" className="text-sm">Free course</label>
+          </div>
+          {!isFree && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1">
+                <label className="text-xs text-[var(--muted)]">Price (Rs)</label>
+                <input type="number" value={priceRupees} onChange={e=>setPriceRupees(e.target.value)} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
+                {priceRupees && <div className="text-[11px] text-[var(--muted)]">Stored as {Number(priceRupees||0)*100} paise</div>}
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-[var(--muted)]">Compare-at (Rs)</label>
+                <input type="number" value={compareRupees} onChange={e=>setCompareRupees(e.target.value)} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
+                {compareRupees && <div className="text-[11px] text-[var(--muted)]">Stored as {Number(compareRupees||0)*100} paise</div>}
+              </div>
             </div>
-            <div>
-              <label className="text-sm">Compare at price</label>
-              <input type="number" value={compareRupees} onChange={e=>setCompareRupees(e.target.value)} className="border p-2 rounded w-full"/>
-              {compareRupees && <div className="text-xs text-[var(--muted)]">Stored as {Number(compareRupees)*100} paise</div>}
-            </div>
-          </>}
-          <button onClick={savePricing} className="px-4 py-2 bg-[var(--brand)] text-white rounded">Save</button>
+          )}
         </div>
       )}
 
       {tab==='seo' && (
-        <div className="grid grid-cols-2 gap-6 max-w-4xl">
-          <div className="space-y-3">
+        <div className="card p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {['title','description','keywords'].map(k=>(
-              <div key={k}>
-                <label className="text-sm capitalize">{k}</label>
-                <input value={seoForm[k]||''} onChange={e=>setSeoForm({...seoForm,[k]:e.target.value})} className="border p-2 rounded w-full"/>
+              <div key={k} className="space-y-1">
+                <div className="flex justify-between">
+                  <label className="text-xs text-[var(--muted)] capitalize">{k}</label>
+                  <span className="text-[11px] text-[var(--muted)]">{k==='title'?'60/60':k==='description'?'160/160':'—'}</span>
+                </div>
+                <input value={seoForm[k]||''} onChange={e=>setSeoForm({...seoForm,[k]:e.target.value})} className="w-full h-11 border border-[var(--border)] rounded-[12px] px-3"/>
               </div>
             ))}
-            <button onClick={saveSeo} className="px-4 py-2 bg-[var(--brand)] text-white rounded">Save</button>
-          </div>
-          <div className="border rounded p-4 bg-gray-50">
-            <div className="text-sm font-semibold mb-2">Google preview</div>
-            <div className="text-blue-700 underline">{seoForm.title||course.title}</div>
-            <div className="text-green-700 text-xs">example.com/course/{course.slug}</div>
-            <div className="text-sm mt-1">{seoForm.description||course.description||''}</div>
           </div>
         </div>
       )}
