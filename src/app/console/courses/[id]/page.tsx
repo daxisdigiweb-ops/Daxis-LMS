@@ -2,7 +2,7 @@
 
 import { ConsoleShell } from '@/components/ConsoleShell'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, Suspense } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
@@ -201,34 +201,29 @@ export default function CourseDetailPage() {
 
   const saveDetails = async () => {
     const { error } = await supabase.from('courses').update({ title:detailsForm.title, subtitle:detailsForm.subtitle, description:detailsForm.description, language:detailsForm.language }).eq('id', id)
-    if (error) { setToast({msg:error.message,kind:'error'}); return }
-    setToast({msg:'Details saved',kind:'success'})
-    load()
+    if (error) throw error
   }
 
   const saveSeo = async () => {
     const { error } = await supabase.from('courses').update({ seo:seoForm }).eq('id', id)
-    if (error) { setToast({msg:error.message,kind:'error'}); return }
-    setToast({msg:'SEO saved',kind:'success'})
-    load()
+    if (error) throw error
   }
 
   const savePricing = async () => {
-    const price_minor = isFree?0: Number((Number(priceRupees)||0)*100)
-    const compare_at_minor = Number((Number(compareRupees)||0)*100) || null
+    const price_minor = isFree?0: Math.round(Number(priceRupees||0)*100)
+    const compare_at_minor = compareRupees ? Math.round(Number(compareRupees)*100) : null
     const { error } = await supabase.from('courses').update({ price_minor, compare_at_minor, is_free:isFree }).eq('id', id)
-    if (error) { setToast({msg:error.message,kind:'error'}); return }
-    setToast({msg:'Pricing saved',kind:'success'})
-    load()
+    if (error) throw error
   }
 
   const handleSaveChanges = async () => {
     setSaving(true)
     try {
-      if (tab==='details') await saveDetails()
-      else if (tab==='pricing') await savePricing()
-      else if (tab==='seo') await saveSeo()
-      else setToast({msg:'Saved',kind:'success'})
+      const results = await Promise.allSettled([saveDetails(), savePricing(), saveSeo()])
+      const hasError = results.some(r=> r.status==='rejected')
+      if (hasError) { setToast({msg:'Save failed',kind:'error'}); return }
+      setToast({msg:'Saved',kind:'success'})
+      await load()
     } finally { setSaving(false) }
   }
 
@@ -249,6 +244,20 @@ export default function CourseDetailPage() {
         </div>
         <div className="flex items-center gap-3">
           <span className={`text-xs px-2 py-1 rounded-full ${course.status==='published'?'bg-[var(--success-soft)] text-[var(--success)]':'bg-[var(--surface-2)] text-[var(--muted)]'}`}>{course.status}</span>
+          {(() => {
+            const canPublish = lessons.some(l=>l.status==='published')
+            const disabled = course.status!=='published' && !canPublish
+            return (
+              <button onClick={async()=>{
+                if (disabled) { setToast({msg:'Publish at least one lesson first',kind:'error'}); return }
+                const { error } = await supabase.from('courses').update({status:course.status==='published'?'draft':'published'}).eq('id',id)
+                if (error) { setToast({msg:error.message,kind:'error'}); return }
+                load(); setToast({msg:'Status updated',kind:'success'})
+              }} disabled={disabled} className="h-11 px-4 rounded-[12px] border border-[var(--border)] text-sm font-medium disabled:opacity-50">
+                {course.status==='published'?'Unpublish':'Publish'}
+              </button>
+            )
+          })()}
           <button onClick={handleSaveChanges} disabled={saving} className="h-11 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium flex items-center gap-2 disabled:opacity-60">
             <Save className="w-4 h-4"/>
             {saving ? 'Saving...' : 'Save changes'}
