@@ -5,7 +5,8 @@ import { usePathname } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { supabase } from '@/lib/supabase/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { slidePill } from '@/lib/motion'
 
 const nav = [
   { href:'/console', label:'Dashboard' },
@@ -23,9 +24,17 @@ const nav = [
 
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  const { currentTenant, tenants, setCurrentTenantId } = useTenant()
-  const { user, profile } = useAuth()
+  const { currentTenant } = useTenant()
+  const { user, profile, loading } = useAuth()
   const [role, setRole] = useState<string>('')
+  const navRef = useRef<HTMLDivElement>(null)
+  const pillRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!loading && !user) {
+      window.location.href = '/auth/sign-in'
+    }
+  }, [loading, user])
 
   useEffect(() => {
     const fetchRole = async () => {
@@ -36,29 +45,36 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
     fetchRole()
   }, [user, currentTenant])
 
+  useEffect(() => {
+    const active = navRef.current?.querySelector<HTMLAnchorElement>(`a[href="${pathname}"]`)
+    slidePill(pillRef.current, active)
+  }, [pathname])
+
+  if (loading) return <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">Loading...</div>
+
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans">
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--foreground)]">
       <div className="flex">
-        <aside className="hidden md:flex w-[280px] flex-col bg-[#1A1F2E] text-white min-h-screen p-4">
+        <aside className="hidden md:flex w-[280px] flex-col bg-[var(--accent)] text-white min-h-screen p-4">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-7 h-7 rounded-lg bg-[var(--brand)] grid place-items-center text-xs font-bold">D</div>
             <div className="text-sm font-semibold">D-Axis LMS</div>
           </div>
-          <div className="bg-[#242946] rounded-xl p-3 mb-4">
+          <div className="bg-[color-mix(in_srgb,var(--surface)_12%,var(--accent))] rounded-xl p-3 mb-4">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-[var(--brand)] grid place-items-center text-xs font-bold">R</div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm truncate">{currentTenant?.name || 'Institute'}</div>
                 <div className="text-[11px] opacity-70 truncate">{currentTenant?.slug || 'institute.daxis.in'}</div>
               </div>
-              <span className="text-[10px]">▼</span>
             </div>
           </div>
-          <nav className="space-y-1 flex-1">
+          <nav className="space-y-1 flex-1 relative" ref={navRef}>
+            <div ref={pillRef} className="absolute left-0 top-0 h-9 w-[calc(100%-16px)] rounded-lg bg-[color-mix(in_srgb,var(--brand)_28%,var(--accent))] -z-10 transition-none" />
             {nav.map(item => {
               const active = pathname === item.href
               return (
-                <Link key={item.href} href={item.href} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${active ? 'bg-[#2A3042] text-white' : 'text-white/80 hover:bg-white/5'}`}>
+                <Link key={item.href} href={item.href} className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${active ? 'text-white' : 'text-white/80 hover:bg-white/5'}`}>
                   <span>{item.label}</span>
                 </Link>
               )
@@ -76,12 +92,12 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="flex-1">
-          <header className="sticky top-0 z-10 bg-[var(--background)] border-b">
+          <header className="sticky top-0 z-10 bg-[var(--surface-glass)] border-b border-[var(--border)] backdrop-blur-[14px] -webkit-backdrop-blur-[14px]">
             <div className="flex items-center gap-4 px-4 py-3">
               <div className="md:hidden">☰</div>
               <div className="hidden md:block text-sm font-semibold">{nav.find(n=>n.href===pathname)?.label || 'Dashboard'}</div>
               <div className="flex-1"></div>
-              <button className="px-3 py-1.5 text-xs rounded-lg border">View site</button>
+              <button className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border)]">View site</button>
               <button className="p-2">🔔</button>
             </div>
           </header>

@@ -1,21 +1,31 @@
 :root {
+  --bg: #F7F8FB;
+  --surface: #FFFFFF;
+  --surface-glass: rgba(255,255,255,0.72);
+  --surface-2: #F1F3F7;
+  --border: #E6E9EF;
+  --foreground: #141821;
+  --muted: #667085;
   --brand: #D93C3C;
-  --accent: #7C3AED;
-  --background: #F7F8FA;
-  --surface: #F7F8FA;
-  --surface-2: #EEF1F5;
-  --border: #E7E9EF;
-  --foreground: #16202E;
-  --muted: #5B6675;
-  --success: #1E7F4F;
-  --success-bg: #E7F5ED;
-  --warning: #9A6B00;
-  --warning-bg: #FFF4D6;
-  --danger: #B3261E;
-  --danger-bg: #FDECEA;
-  --whatsapp: #25D366;
-  --review-purple: #7C3AED;
-  --sidebar: #1A1F2E;
-  --card: #FFFFFF;
-  --radius: 10px;
+  --brand-soft: color-mix(in srgb, var(--brand) 9%, var(--surface));
+  --accent: #1A1F2E;
+  --success: #12B76A;
+  --success-soft: #E8F8F0;
+  --warning: #F79009;
+  --warning-soft: #FEF4E6;
+  --info: #2E90FA;
+  --info-soft: #EAF3FF;
+  --danger: #F04438;
+  --radius: 16px;
+  --shadow-sm: 0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
+  --shadow-lg: 0 12px 32px -8px rgba(16,24,40,0.12);
+
+  /* Legacy aliases */
+  --background: var(--bg);
+  --surface-2-alias: var(--surface-2);
+  --foreground-alias: var(--foreground);
+  --muted-alias: var(--muted);
+  --border-alias: var(--border);
+  --sidebar: var(--accent);
+  --card: var(--surface);
 }
