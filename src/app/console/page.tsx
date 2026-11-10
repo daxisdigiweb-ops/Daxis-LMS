@@ -103,7 +103,7 @@ export default function ConsolePage() {
           {upcoming.length===0 ? (
             <div className="text-center py-8">
               <div className="text-[var(--muted)] text-sm">Nothing scheduled in the next 7 days</div>
-              <Link href="/console/live-classes" className="inline-block mt-3 text-sm text-[var(--brand)]">Schedule a live class</Link>
+              <Link href="/console/live" className="inline-block mt-3 text-sm text-[var(--brand)]">Schedule a live class</Link>
             </div>
           ) : (
             <div className="space-y-3">

@@ -118,6 +118,9 @@
   }
   body {
     @apply bg-background text-foreground;
+    background: var(--bg);
+    color: var(--foreground);
+    font-family: var(--font-inter), system-ui, sans-serif;
   }
 }
 
@@ -127,7 +130,7 @@ nextjs-portal {
 }
 
 .skeleton {
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background: linear-gradient(90deg, var(--surface-2) 25%, var(--border) 50%, var(--surface-2) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.2s infinite;
 }
@@ -136,6 +139,18 @@ nextjs-portal {
   100% { background-position: 200% 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; background: #e0e0e0; }
+  .skeleton { animation: none; background: var(--surface-2); }
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, transform .2s;
+}
+.stat-card:hover {
+  box-shadow: var(--shadow-lg);
+  transform: translateY(-2px);
 }
 

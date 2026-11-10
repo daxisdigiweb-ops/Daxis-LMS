@@ -10,6 +10,7 @@ export default function SignInPage() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [resetMsg, setResetMsg] = useState('')
   const [showPass, setShowPass] = useState(false)
   const router = useRouter()
 
@@ -17,6 +18,7 @@ export default function SignInPage() {
     e.preventDefault()
     setLoading(true)
     setError('')
+    setResetMsg('')
     const { data, error } = await supabase.auth.signInWithPassword({ email, password })
     setLoading(false)
     if (error) setError(error.message)
@@ -29,6 +31,18 @@ export default function SignInPage() {
       if (superRow) router.push('/admin')
       else router.push('/console')
     }
+  }
+
+  const handleForgot = async () => {
+    setError('')
+    setResetMsg('')
+    if (!email) {
+      setError('Please enter your email first.')
+      return
+    }
+    const { error } = await supabase.auth.resetPasswordForEmail(email)
+    if (error) setError(error.message)
+    else setResetMsg('If this email exists, we\'ve sent a reset link.')
   }
 
   return (
@@ -44,22 +58,25 @@ export default function SignInPage() {
           <h2 className="text-2xl font-semibold mb-1">Welcome back</h2>
           <p className="text-sm text-[var(--muted)] mb-6">Sign in to your workspace</p>
           {error && <div className="mb-4 text-sm text-[var(--danger)] bg-[var(--danger-bg)] border border-[var(--danger)]/20 rounded p-2">{error}</div>}
+          {resetMsg && <div className="mb-4 text-sm text-[var(--success)] bg-[var(--success-bg)] border border-[var(--success)]/20 rounded p-2">{resetMsg}</div>}
           <form onSubmit={handleSignIn} className="space-y-4">
             <div>
               <label className="text-xs text-[var(--muted)]">Email</label>
-              <input className="w-full border rounded-lg p-2.5 mt-1" type="email" value={email} onChange={e=>setEmail(e.target.value)} required />
+              <input className="w-full border border-[var(--border)] rounded-[12px] h-11 px-3 mt-1 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/30" type="email" value={email} onChange={e=>setEmail(e.target.value)} required />
             </div>
             <div>
               <label className="text-xs text-[var(--muted)]">Password</label>
               <div className="relative">
-                <input className="w-full border rounded-lg p-2.5 mt-1 pr-10" type={showPass ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} required />
+                <input className="w-full border border-[var(--border)] rounded-[12px] h-11 px-3 mt-1 pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/30" type={showPass ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} required />
                 <button type="button" onClick={()=>setShowPass(s=>!s)} className="absolute right-2 top-1/2 -translate-y-1/2">{showPass ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}</button>
               </div>
-              <a className="text-xs text-[var(--brand)] mt-1 inline-block">Forgot password?</a>
+              <button type="button" onClick={handleForgot} className="text-xs text-[var(--brand)] mt-1 inline-block">Forgot password?</button>
             </div>
-            <button disabled={loading} className="w-full bg-[var(--brand)] text-white rounded-lg p-2.5 font-medium disabled:opacity-60">{loading ? 'Signing in...' : 'Sign in'}</button>
+            <button disabled={loading} className="w-full bg-[var(--brand)] text-white rounded-lg h-11 font-medium disabled:opacity-60 flex items-center justify-center gap-2">
+              {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
+              {loading ? 'Signing in...' : 'Sign in'}
+            </button>
           </form>
-          <div className="text-xs text-center text-[var(--muted)] mt-4">New here? <a href="#" className="text-[var(--brand)]">Create an account</a></div>
         </div>
       </div>
     </div>

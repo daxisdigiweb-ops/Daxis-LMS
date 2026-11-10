@@ -7,6 +7,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { supabase } from '@/lib/supabase/client'
 import { useEffect, useRef, useState } from 'react'
 import { slidePill } from '@/lib/motion'
+import { gsap } from 'gsap'
 import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff } from 'lucide-react'
 
 const nav = [
@@ -14,10 +15,10 @@ const nav = [
   { href:'/console/courses', label:'Courses', icon: BookOpen },
   { href:'/console/learners', label:'Students', icon: Users },
   { href:'/console/batches', label:'Batches', icon: Calendar },
-  { href:'/console/live-classes', label:'Live classes', icon: Video },
+  { href:'/console/live', label:'Live classes', icon: Video },
   { href:'/console/consultations', label:'Consultations', icon: MessageCircle },
   { href:'/console/question-bank', label:'Tests', icon: FileText },
-  { href:'/console/billing', label:'Fees & payments', icon: CreditCard },
+  { href:'/console/fees', label:'Fees & payments', icon: CreditCard },
   { href:'/console/support', label:'Support', icon: LifeBuoy },
   { href:'/console/reports', label:'Reports', icon: BarChart3 },
   { href:'/console/settings', label:'Settings', icon: Settings },
@@ -59,6 +60,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   }, [user, currentTenant])
 
   useEffect(() => {
+    if (loading) return
     const activeHref = findActiveHref(pathname)
     const active = navRef.current?.querySelector<HTMLAnchorElement>(`a[href="${activeHref}"]`)
     if (firstLoad.current) {
@@ -72,7 +74,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
     } else {
       slidePill(pillRef.current, active)
     }
-  }, [pathname])
+  }, [pathname, loading])
 
   useEffect(() => {
     const onResize = () => {
@@ -81,8 +83,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
       if (pillRef.current && active && !firstLoad.current) {
         const { top, height } = active.getBoundingClientRect()
         const parentTop = navRef.current?.getBoundingClientRect().top || 0
-        pillRef.current.style.transform = `translateY(${top - parentTop}px)`
-        pillRef.current.style.height = `${height}px`
+        gsap.set(pillRef.current, { y: top - parentTop, height })
       }
     }
     window.addEventListener('resize', onResize)
@@ -134,7 +135,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <nav className="space-y-1 flex-1 relative z-0" ref={navRef}>
-            <div ref={pillRef} className="absolute left-0 top-0 h-9 w-[calc(100%-16px)] rounded-lg bg-[color-mix(in_srgb,var(--brand)_28%,var(--accent))] -z-10 pointer-events-none transition-transform duration-300" />
+            <div ref={pillRef} className="absolute left-0 top-0 h-9 w-[calc(100%-16px)] rounded-lg bg-[color-mix(in_srgb,var(--brand)_28%,var(--accent))] -z-10 pointer-events-none" />
             {nav.map(item => {
               const Icon = item.icon
               const active = activeHref === item.href
@@ -158,12 +159,12 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
         </aside>
 
         <div className="flex-1">
-          <header className="sticky top-0 z-10 bg-[var(--surface-glass)] border-b border-[var(--border)] backdrop-blur-[14px] -webkit-backdrop-blur-[14px]">
+          <header className="sticky top-0 z-10 bg-[var(--surface-glass)] border-b border-[var(--border)] backdrop-blur-[14px]">
             <div className="flex items-center gap-4 px-4 py-3">
               <button className="md:hidden" onClick={()=>setMobileOpen(v=>!v)} aria-label="Menu"><Menu className="w-5 h-5" /></button>
               <div className="hidden md:block text-sm font-semibold">{activeLabel}</div>
               <div className="flex-1" />
-              <button className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border)]">View site</button>
+              <Link href="/store" className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border)]">View site</Link>
               <button className="p-2"><Bell className="w-4 h-4" /></button>
             </div>
           </header>

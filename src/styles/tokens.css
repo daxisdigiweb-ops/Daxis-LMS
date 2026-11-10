@@ -16,6 +16,12 @@
   --info: #2E90FA;
   --info-soft: #EAF3FF;
   --danger: #F04438;
+  --danger-bg: #FEF3F2;
+  --success-bg: var(--success-soft);
+  --warning-bg: var(--warning-soft);
+  --amber-soft: var(--warning-soft);
+  --green-soft: var(--success-soft);
+  --blue-soft: var(--info-soft);
   --radius: 16px;
   --shadow-sm: 0 1px 2px rgba(16,24,40,0.04), 0 1px 3px rgba(16,24,40,0.06);
   --shadow-lg: 0 12px 32px -8px rgba(16,24,40,0.12);
