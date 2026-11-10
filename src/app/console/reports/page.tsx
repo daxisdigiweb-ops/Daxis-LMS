@@ -22,9 +22,9 @@ export default function ReportsPage() {
     <ConsoleShell>
       <h1 className="text-2xl font-bold mb-6">Reports & Notifications</h1>
       <div className="grid grid-cols-3 gap-4">
-        <StatCard label="Active Learners" value={stats.learners.toString()} />
-        <StatCard label="Courses" value={stats.courses.toString()} />
-        <StatCard label="Revenue" value="₹0" />
+        <StatCard label="Active Learners" value={stats.learners} />
+        <StatCard label="Courses" value={stats.courses} />
+        <StatCard label="Revenue" value={0} />
       </div>
       <p className="mt-4 text-[var(--muted)]">Analytics, reports and notification channels per Section 6.11.</p>
     </ConsoleShell>

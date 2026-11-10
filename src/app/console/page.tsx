@@ -4,7 +4,11 @@ import { ConsoleShell } from '@/components/ConsoleShell'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { supabase } from '@/lib/supabase/client'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
+import { StatCard } from '@/components/shared/StatCard'
+import { animateCountUp, fadeUp } from '@/lib/motion'
+import { Users, BookOpen, GraduationCap, LifeBuoy } from 'lucide-react'
+import Link from 'next/link'
 
 export default function ConsolePage() {
   const { profile } = useAuth()
@@ -15,7 +19,7 @@ export default function ConsolePage() {
 
   useEffect(()=>{
     const load = async () => {
-      if (!currentTenant?.id) return
+      if (!currentTenant?.id) { setLoading(false); return }
       const tenantId = currentTenant.id
       const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(),1).toISOString()
       const [mRes, cRes, eRes, tRes] = await Promise.all([
@@ -30,92 +34,90 @@ export default function ConsolePage() {
         enrollmentsMonth: eRes.count || 0,
         tickets: tRes.count || 0
       })
-
       const now = new Date()
       const in7 = new Date(); in7.setDate(now.getDate()+7)
-      const { data: live } = await supabase.from('live_sessions').select('title,starts_at').eq('tenant_id', tenantId).gte('starts_at', now.toISOString()).lte('starts_at', in7.toISOString()).order('starts_at', { ascending:true }).limit(10)
-      const { data: book } = await supabase.from('bookings').select('starts_at, session_types!inner(title)').eq('tenant_id', tenantId).eq('status','confirmed').gte('starts_at', now.toISOString()).lte('starts_at', in7.toISOString()).order('starts_at', { ascending:true }).limit(10)
-      const liveItems = (live||[] as any[]).map((l:any)=>({ title:l.title, starts_at:l.starts_at, type:'Live class' }))
-      const bookItems = (book||[] as any[]).map((b:any)=>({ title:b.session_types?.title || 'Consultation', starts_at:b.starts_at, type:'Consultation' }))
-      const merged = [...liveItems, ...bookItems].sort((a,b)=> new Date(a.starts_at).getTime() - new Date(b.starts_at).getTime())
+      const { data: live } = await supabase.from('live_sessions').select('title,starts_at').eq('tenant_id', tenantId).gte('starts_at', now.toISOString()).lte('starts_at', in7.toISOString()).order('starts_at',{ascending:true}).limit(10)
+      const { data: book } = await supabase.from('bookings').select('starts_at, session_types!inner(title)').eq('tenant_id', tenantId).eq('status','confirmed').gte('starts_at', now.toISOString()).lte('starts_at', in7.toISOString()).order('starts_at',{ascending:true}).limit(10)
+      const liveItems = (live||[] as any[]).map(l=>({ title:l.title, starts_at:l.starts_at, type:'Live class' }))
+      const bookItems = (book||[] as any[]).map(b=>({ title:b.session_types?.title || 'Consultation', starts_at:b.starts_at, type:'Consultation' }))
+      const merged = [...liveItems,...bookItems].sort((a,b)=> new Date(a.starts_at).getTime()-new Date(b.starts_at).getTime())
       setUpcoming(merged)
       setLoading(false)
     }
     load()
   }, [currentTenant?.id])
 
-  const name = profile?.full_name || 'User'
-  const greet = 'Good morning'
+  const firstName = profile?.full_name?.split(' ')[0] || profile?.full_name || 'User'
+  const hour = new Date().getHours()
+  const greet = hour <12 ? 'Good morning' : hour <18 ? 'Good afternoon' : 'Good evening'
   const today = new Date().toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' })
   const institute = currentTenant?.name || 'Institute'
 
-  if (loading) return <ConsoleShell><div className="p-8">Loading...</div></ConsoleShell>
+  useEffect(()=>{
+    if (!loading) fadeUp('.stat-card,.card',0.05)
+  },[loading])
+
+  if (!currentTenant) {
+    return <ConsoleShell><div className="p-8"><div className="card p-8 text-center"><div className="text-xl font-semibold mb-2">You are not part of any institute yet</div><p className="text-[var(--muted)]">Contact an administrator to get access.</p></div></div></ConsoleShell>
+  }
+
+  if (loading) return (
+    <ConsoleShell>
+      <div className="p-8 space-y-6">
+        <div className="skeleton h-28 rounded-[var(--radius)]"/>
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+          {Array.from({length:4}).map((_,i)=><div key={i} className="skeleton h-28 rounded-[var(--radius)]"/>)}
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 skeleton h-48 rounded-[var(--radius)]"/>
+          <div className="skeleton h-48 rounded-[var(--radius)]"/>
+        </div>
+      </div>
+    </ConsoleShell>
+  )
 
   return (
     <ConsoleShell>
-      <div className="flex items-center justify-between mb-6">
-        <div><h1 className="text-xl font-semibold">Dashboard</h1></div>
-        <div className="flex gap-2">
-          <button className="px-3 py-1.5 text-xs rounded-lg border">View reports</button>
-          <button className="px-3 py-1.5 text-xs rounded-lg bg-[var(--brand)] text-white">+ Schedule class</button>
-        </div>
-      </div>
-
-      <div className="mb-6">
-        <h2 className="text-lg font-semibold mb-1">{greet}, {name}</h2>
-        <p className="text-sm text-[var(--muted)]">Here's what's happening at {institute} today · {today}</p>
+      <div className="relative overflow-hidden rounded-[var(--radius)] p-6 mb-6" style={{background:'linear-gradient(135deg, color-mix(in srgb, var(--brand) 10%, white), white)'}}>
+        <div className="text-[11px] uppercase tracking-wide text-[var(--brand)] mb-1">YOUR WORKSPACE</div>
+        <h1 className="text-2xl font-bold">{greet}, {firstName}</h1>
+        <p className="text-[var(--muted)] text-sm mt-1">{institute} · {today}</p>
+        <Link href="/console/courses" className="inline-block mt-4 px-4 py-2 rounded-lg bg-[var(--brand)] text-white text-sm">Create course</Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        {[
-          { label:'Active students', value: stats.students.toLocaleString(), sub:'', icon:'👥' },
-          { label:'Courses', value: stats.courses.toLocaleString(), sub:'', icon:'📚' },
-          { label:'Revenue this month', value:'—', sub:'Available after payments are set up', icon:'₹' },
-          { label:'Fees overdue', value:'—', sub:'Available after payments are set up', icon:'⏰' },
-        ].map(c=>(
-          <div key={c.label} className="bg-white rounded-xl border p-4">
-            <div className="flex items-center gap-2 text-xs text-[var(--muted)] mb-3">
-              <span className="w-6 h-6 grid place-items-center rounded-lg bg-[var(--surface-2)]">{c.icon}</span>
-              {c.label}
-            </div>
-            <div className="text-2xl font-bold">{c.value}</div>
-            <div className="text-xs text-[var(--muted)] mt-1">{c.sub}</div>
-          </div>
-        ))}
+        <StatCard label="Active students" value={stats.students} icon={<Users className="w-4 h-4"/>} tone="red" />
+        <StatCard label="Courses" value={stats.courses} icon={<BookOpen className="w-4 h-4"/>} tone="orange" />
+        <StatCard label="Enrolments this month" value={stats.enrollmentsMonth} icon={<GraduationCap className="w-4 h-4"/>} tone="green" />
+        <StatCard label="Open support tickets" value={stats.tickets} icon={<LifeBuoy className="w-4 h-4"/>} tone="blue" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-white rounded-xl border p-4">
-          <div className="flex items-center justify-between mb-2">
-            <div>
-              <div className="font-semibold">Revenue</div>
-              <div className="text-xs text-[var(--muted)]">Collections · last 6 months</div>
-            </div>
-            <button className="text-xs border rounded-lg px-2 py-1">Last 6 months ▼</button>
-          </div>
-          <div className="h-64 grid place-items-center text-[var(--muted)] text-sm">Revenue line chart</div>
+        <div className="lg:col-span-2 card p-4">
+          <div className="font-semibold mb-2">Revenue</div>
+          <div className="text-sm text-[var(--muted)]">Available after payments are set up</div>
+          <div className="text-2xl font-bold mt-2">—</div>
         </div>
-        <div className="bg-white rounded-xl border p-4">
-          <div className="flex items-center justify-between mb-3">
-            <div>
-              <div className="font-semibold">Coming up</div>
-              <div className="text-xs text-[var(--muted)]">Live classes & consultations</div>
+        <div className="card p-4">
+          <div className="font-semibold mb-3">Coming up</div>
+          {upcoming.length===0 ? (
+            <div className="text-center py-8">
+              <div className="text-[var(--muted)] text-sm">Nothing scheduled in the next 7 days</div>
+              <Link href="/console/live-classes" className="inline-block mt-3 text-sm text-[var(--brand)]">Schedule a live class</Link>
             </div>
-            <button className="text-xs border rounded-lg px-2 py-1">All classes</button>
-          </div>
-          <div className="space-y-3">
-            {upcoming.length===0 ? (
-              <div className="text-sm text-[var(--muted)]">Nothing scheduled</div>
-            ) : upcoming.map(item=>(
-              <div key={item.title+item.starts_at} className="flex gap-3">
-                <div className="text-xs bg-red-50 text-red-700 rounded p-2 w-16">{new Date(item.starts_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
-                <div className="flex-1">
-                  <div className="text-sm font-medium">{item.title}</div>
+          ) : (
+            <div className="space-y-3">
+              {upcoming.map(item=>(
+                <div key={item.title+item.starts_at} className="flex gap-3">
+                  <div className="text-xs">{new Date(item.starts_at).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</div>
+                  <div className="flex-1">
+                    <div className="text-sm font-medium">{item.title}</div>
+                    <div className="text-[11px] text-[var(--muted)]">{item.type}</div>
+                  </div>
                 </div>
-                <span className="text-[10px] px-2 py-1 rounded-full border">{item.type}</span>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </ConsoleShell>

@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import Link from 'next/link'
+import { fadeUp } from '@/lib/motion'
 
 export default function CoursesPage() {
   const { currentTenantId } = useTenant()
@@ -28,6 +29,10 @@ export default function CoursesPage() {
   }
 
   useEffect(() => { refresh() }, [currentTenantId])
+
+  useEffect(()=>{
+    if (!loading) fadeUp('.card, table tr',0.03)
+  },[loading, courses.length])
 
   const slugify = (s:string) => s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
   const createCourse = async () => {
@@ -78,9 +83,11 @@ export default function CoursesPage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border overflow-hidden">
+      <div className="card overflow-hidden">
         {loading ? (
-          <div className="p-4">Loading...</div>
+          <div className="p-4 space-y-3">
+            {Array.from({length:5}).map((_,i)=><div key={i} className="skeleton h-12 rounded"/>)}
+          </div>
         ) : courses.length===0 ? (
           <div className="p-8 text-center">
             <div className="text-[var(--muted)] mb-3">No courses yet. Create your first course.</div>

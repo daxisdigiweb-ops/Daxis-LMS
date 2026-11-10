@@ -7,28 +7,41 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { supabase } from '@/lib/supabase/client'
 import { useEffect, useRef, useState } from 'react'
 import { slidePill } from '@/lib/motion'
+import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff } from 'lucide-react'
 
 const nav = [
-  { href:'/console', label:'Dashboard' },
-  { href:'/console/courses', label:'Courses' },
-  { href:'/console/learners', label:'Students' },
-  { href:'/console/batches', label:'Batches' },
-  { href:'/console/live-classes', label:'Live classes' },
-  { href:'/console/consultations', label:'Consultations' },
-  { href:'/console/question-bank', label:'Tests' },
-  { href:'/console/billing', label:'Fees & payments' },
-  { href:'/console/support', label:'Support' },
-  { href:'/console/reports', label:'Reports' },
-  { href:'/console/settings', label:'Settings' },
+  { href:'/console', label:'Dashboard', icon: LayoutDashboard },
+  { href:'/console/courses', label:'Courses', icon: BookOpen },
+  { href:'/console/learners', label:'Students', icon: Users },
+  { href:'/console/batches', label:'Batches', icon: Calendar },
+  { href:'/console/live-classes', label:'Live classes', icon: Video },
+  { href:'/console/consultations', label:'Consultations', icon: MessageCircle },
+  { href:'/console/question-bank', label:'Tests', icon: FileText },
+  { href:'/console/billing', label:'Fees & payments', icon: CreditCard },
+  { href:'/console/support', label:'Support', icon: LifeBuoy },
+  { href:'/console/reports', label:'Reports', icon: BarChart3 },
+  { href:'/console/settings', label:'Settings', icon: Settings },
 ]
+
+function findActiveHref(pathname: string) {
+  let best = ''
+  for (const item of nav) {
+    if (pathname === item.href || pathname.startsWith(item.href + '/')) {
+      if (item.href.length > best.length) best = item.href
+    }
+  }
+  return best || '/console'
+}
 
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const { currentTenant } = useTenant()
   const { user, profile, loading } = useAuth()
   const [role, setRole] = useState<string>('')
+  const [mobileOpen, setMobileOpen] = useState(false)
   const navRef = useRef<HTMLDivElement>(null)
   const pillRef = useRef<HTMLDivElement>(null)
+  const firstLoad = useRef(true)
 
   useEffect(() => {
     if (!loading && !user) {
@@ -46,35 +59,88 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   }, [user, currentTenant])
 
   useEffect(() => {
-    const active = navRef.current?.querySelector<HTMLAnchorElement>(`a[href="${pathname}"]`)
-    slidePill(pillRef.current, active)
+    const activeHref = findActiveHref(pathname)
+    const active = navRef.current?.querySelector<HTMLAnchorElement>(`a[href="${activeHref}"]`)
+    if (firstLoad.current) {
+      firstLoad.current = false
+      if (pillRef.current && active) {
+        const { top, height } = active.getBoundingClientRect()
+        const parentTop = navRef.current?.getBoundingClientRect().top || 0
+        pillRef.current.style.transform = `translateY(${top - parentTop}px)`
+        pillRef.current.style.height = `${height}px`
+      }
+    } else {
+      slidePill(pillRef.current, active)
+    }
   }, [pathname])
 
-  if (loading) return <div className="min-h-screen bg-[var(--bg)] flex items-center justify-center">Loading...</div>
+  useEffect(() => {
+    const onResize = () => {
+      const activeHref = findActiveHref(pathname)
+      const active = navRef.current?.querySelector<HTMLAnchorElement>(`a[href="${activeHref}"]`)
+      if (pillRef.current && active && !firstLoad.current) {
+        const { top, height } = active.getBoundingClientRect()
+        const parentTop = navRef.current?.getBoundingClientRect().top || 0
+        pillRef.current.style.transform = `translateY(${top - parentTop}px)`
+        pillRef.current.style.height = `${height}px`
+      }
+    }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [pathname])
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setMobileOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[var(--bg)]">
+        <div className="flex">
+          <aside className="hidden md:block w-[280px] p-4">
+            <div className="skeleton h-8 w-32 rounded mb-4" />
+            <div className="skeleton h-16 w-full rounded-xl mb-4" />
+            {Array.from({length:11}).map((_,i)=><div key={i} className="skeleton h-9 w-full rounded mb-2" />)}
+          </aside>
+          <div className="flex-1 p-6">
+            <div className="skeleton h-12 w-full rounded mb-4" />
+            <div className="skeleton h-64 w-full rounded" />
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const activeHref = findActiveHref(pathname)
+  const activeLabel = nav.find(n=>n.href===activeHref)?.label || 'Dashboard'
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--foreground)]">
       <div className="flex">
-        <aside className="hidden md:flex w-[280px] flex-col bg-[var(--accent)] text-white min-h-screen p-4">
+        <aside className="hidden md:flex w-[280px] flex-col bg-[var(--accent)] text-white min-h-screen p-4 isolate">
           <div className="flex items-center gap-2 mb-4">
             <div className="w-7 h-7 rounded-lg bg-[var(--brand)] grid place-items-center text-xs font-bold">D</div>
             <div className="text-sm font-semibold">D-Axis LMS</div>
           </div>
           <div className="bg-[color-mix(in_srgb,var(--surface)_12%,var(--accent))] rounded-xl p-3 mb-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-[var(--brand)] grid place-items-center text-xs font-bold">R</div>
+              <div className="w-8 h-8 rounded-lg bg-[var(--brand)] grid place-items-center text-xs font-bold">{currentTenant?.name?.[0] || 'R'}</div>
               <div className="flex-1 min-w-0">
                 <div className="text-sm truncate">{currentTenant?.name || 'Institute'}</div>
                 <div className="text-[11px] opacity-70 truncate">{currentTenant?.slug || 'institute.daxis.in'}</div>
               </div>
             </div>
           </div>
-          <nav className="space-y-1 flex-1 relative" ref={navRef}>
-            <div ref={pillRef} className="absolute left-0 top-0 h-9 w-[calc(100%-16px)] rounded-lg bg-[color-mix(in_srgb,var(--brand)_28%,var(--accent))] -z-10 transition-none" />
+          <nav className="space-y-1 flex-1 relative z-0" ref={navRef}>
+            <div ref={pillRef} className="absolute left-0 top-0 h-9 w-[calc(100%-16px)] rounded-lg bg-[color-mix(in_srgb,var(--brand)_28%,var(--accent))] -z-10 pointer-events-none transition-transform duration-300" />
             {nav.map(item => {
-              const active = pathname === item.href
+              const Icon = item.icon
+              const active = activeHref === item.href
               return (
-                <Link key={item.href} href={item.href} className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${active ? 'text-white' : 'text-white/80 hover:bg-white/5'}`}>
+                <Link key={item.href} href={item.href} className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'text-white' : 'text-white/80 hover:bg-white/5'}`}>
+                  <Icon className="w-4 h-4" />
                   <span>{item.label}</span>
                 </Link>
               )
@@ -94,16 +160,40 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
         <div className="flex-1">
           <header className="sticky top-0 z-10 bg-[var(--surface-glass)] border-b border-[var(--border)] backdrop-blur-[14px] -webkit-backdrop-blur-[14px]">
             <div className="flex items-center gap-4 px-4 py-3">
-              <div className="md:hidden">☰</div>
-              <div className="hidden md:block text-sm font-semibold">{nav.find(n=>n.href===pathname)?.label || 'Dashboard'}</div>
-              <div className="flex-1"></div>
+              <button className="md:hidden" onClick={()=>setMobileOpen(v=>!v)} aria-label="Menu"><Menu className="w-5 h-5" /></button>
+              <div className="hidden md:block text-sm font-semibold">{activeLabel}</div>
+              <div className="flex-1" />
               <button className="px-3 py-1.5 text-xs rounded-lg border border-[var(--border)]">View site</button>
-              <button className="p-2">🔔</button>
+              <button className="p-2"><Bell className="w-4 h-4" /></button>
             </div>
           </header>
           <main className="p-4 md:p-6">{children}</main>
         </div>
       </div>
+
+      {/* Mobile drawer */}
+      {mobileOpen && (
+        <>
+          <div className="fixed inset-0 bg-black/40 z-40 md:hidden" onClick={()=>setMobileOpen(false)} />
+          <aside className="fixed left-0 top-0 h-full w-[280px] bg-[var(--accent)] text-white p-4 z-50 md:hidden overflow-y-auto">
+            <div className="flex items-center gap-2 mb-4">
+              <div className="w-7 h-7 rounded-lg bg-[var(--brand)] grid place-items-center text-xs font-bold">D</div>
+              <div className="text-sm font-semibold">D-Axis LMS</div>
+            </div>
+            <nav className="space-y-1">
+              {nav.map(item => {
+                const Icon = item.icon
+                const active = activeHref === item.href
+                return (
+                  <Link key={item.href} href={item.href} onClick={()=>setMobileOpen(false)} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${active ? 'bg-white/10' : 'text-white/80'}`}>
+                    <Icon className="w-4 h-4" /><span>{item.label}</span>
+                  </Link>
+                )
+              })}
+            </nav>
+          </aside>
+        </>
+      )}
     </div>
   )
 }
