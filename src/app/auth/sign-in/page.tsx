@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
+import { getRedirectPath } from '@/lib/auth/redirectForUser'
 
 export default function SignInPage() {
   const [email, setEmail] = useState('')
@@ -13,6 +14,8 @@ export default function SignInPage() {
   const [resetMsg, setResetMsg] = useState('')
   const [showPass, setShowPass] = useState(false)
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const asParam = searchParams.get('as') || ''
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -26,10 +29,9 @@ export default function SignInPage() {
       const userId = data.user?.id
       if (userId) {
         await supabase.from('profiles').upsert({ id: userId, email })
+        const path = await getRedirectPath(userId, asParam || null)
+        router.push(path)
       }
-      const { data: superRow } = await supabase.from('super_admins').select('user_id').eq('user_id', userId).maybeSingle()
-      if (superRow) router.push('/admin')
-      else router.push('/console')
     }
   }
 
@@ -55,8 +57,18 @@ export default function SignInPage() {
       </div>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm card p-8">
-          <h2 className="text-2xl font-semibold mb-1">Welcome back</h2>
-          <p className="text-sm text-[var(--muted)] mb-6">Sign in to your workspace</p>
+          <h2 className="text-2xl font-semibold mb-1">
+            {asParam==='admin' ? 'Sign in as Institute admin' : asParam==='teacher' ? 'Sign in as Teacher' : asParam==='student' ? 'Sign in as Student' : 'Welcome back'}
+          </h2>
+          <p className="text-sm text-[var(--muted)] mb-6">
+            {asParam==='admin' ? 'Manage courses, students, fees and settings.' : asParam==='teacher' ? 'Take live classes, create tests and track your batches.' : asParam==='student' ? 'Watch lessons, join live classes and take tests.' : 'Sign in to your workspace'}
+          </p>
+          {asParam && (
+            <div className="text-xs text-[var(--muted)] mb-4">
+              Not a {asParam}?{' '}
+              <a className="text-[var(--brand)] underline" href={`/auth/sign-in?as=${asParam==='student'?'admin':asParam==='admin'?'teacher':'student'}`}>Switch</a>
+            </div>
+          )}
           {error && <div className="mb-4 text-sm text-[var(--danger)] bg-[var(--danger-bg)] border border-[var(--danger)]/20 rounded p-2">{error}</div>}
           {resetMsg && <div className="mb-4 text-sm text-[var(--success)] bg-[var(--success-bg)] border border-[var(--success)]/20 rounded p-2">{resetMsg}</div>}
           <form onSubmit={handleSignIn} className="space-y-4">

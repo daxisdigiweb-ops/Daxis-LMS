@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase/client'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import Link from 'next/link'
-import { ArrowLeft, Save, GripVertical, X, Pencil, Trash2, Video, FileText, Type, Link as LinkIcon, Headphones, EllipsisVertical } from 'lucide-react'
+import { ArrowLeft, Save, GripVertical, X, Pencil, Trash2, Video, FileText, Type, Link as LinkIcon, Headphones, MoreHorizontal } from 'lucide-react'
 import { gsap } from 'gsap'
 
 function SkeletonBuilder() {
@@ -72,6 +72,7 @@ function CourseDetailInner() {
   const [lessonFileUploading, setLessonFileUploading] = useState(false)
   const [lessonFileProgress, setLessonFileProgress] = useState(0)
   const [lessonFileInfo, setLessonFileInfo] = useState<any>(null)
+  const [sectionMenu, setSectionMenu] = useState<string|null>(null)
 
   const safeFilename = (name:string) => {
     const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
@@ -475,10 +476,18 @@ function CourseDetailInner() {
                 <div className="p-4 flex items-center gap-2">
                   <button onClick={()=>moveSection(sec,-1)} className="text-xs">↑</button>
                   <button onClick={()=>moveSection(sec,1)} className="text-xs">↓</button>
-                  <input value={sec.title} onChange={e=>setSections(sections.map(s=>s.id===sec.id?{...s,title:e.target.value}:s))} onBlur={e=>updateSection(sec,{title:e.target.value})} className="flex-1 border border-[var(--border)] rounded-[8px] px-2 py-1 bg-[var(--surface)]"/>
-                  <ConfirmDialog title="Delete section?" description="Lessons will become Unsectioned." onConfirm={()=>deleteSection(sec)}>
-                    <button className="w-9 h-9 flex items-center justify-center rounded-[12px] hover:bg-[var(--surface-2)]" aria-label="Section actions"><EllipsisVertical className="w-4 h-4"/></button>
-                  </ConfirmDialog>
+                  <input id={`sec-input-${sec.id}`} value={sec.title} onChange={e=>setSections(sections.map(s=>s.id===sec.id?{...s,title:e.target.value}:s))} onBlur={e=>updateSection(sec,{title:e.target.value})} className="flex-1 border border-[var(--border)] rounded-[8px] px-2 py-1 bg-[var(--surface)]"/>
+                  <div className="relative">
+                    <button onClick={()=>setSectionMenu(sectionMenu===sec.id?null:sec.id)} className="w-9 h-9 flex items-center justify-center rounded-[12px] hover:bg-[var(--surface-2)]" aria-label="Section actions"><MoreHorizontal className="w-4 h-4"/></button>
+                    {sectionMenu===sec.id && (
+                      <div className="absolute right-0 mt-1 w-36 bg-[var(--bg)] border border-[var(--border)] rounded-[12px] shadow-lg z-10 p-1">
+                        <button onClick={()=>{ const el=document.getElementById(`sec-input-${sec.id}`); el?.focus(); setSectionMenu(null) }} className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--surface-2)] rounded-[8px]">Rename</button>
+                        <ConfirmDialog title="Delete section?" description="Lessons will become Unsectioned." onConfirm={()=>{deleteSection(sec); setSectionMenu(null)}}>
+                          <button className="w-full text-left px-3 py-2 text-sm hover:bg-[var(--surface-2)] rounded-[8px] text-red-600">Delete</button>
+                        </ConfirmDialog>
+                      </div>
+                    )}
+                  </div>
                   <button onClick={()=>addLesson(sec.id)} className="text-xs ml-auto bg-white border border-[var(--border)] text-[var(--foreground)] px-2 py-1 rounded">+ Add lesson</button>
                 </div>
                 <div className="border-t border-[var(--border)]">

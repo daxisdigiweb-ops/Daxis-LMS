@@ -1,0 +1,1 @@
+export default function TermsPage(){ return <div className="p-8">Terms – Coming soon</div> }
