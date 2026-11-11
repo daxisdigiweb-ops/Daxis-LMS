@@ -71,8 +71,8 @@ function CourseDetailInner() {
     setCourse(c)
     setDetailsForm({ title:c?.title||'', subtitle:c?.subtitle||'', description:c?.description||'', language:c?.language||'' })
     setSeoForm(c?.seo||{})
-    setPriceRupees(c?.price_minor ? String(Math.round(c.price_minor/100)) : '')
-    setCompareRupees(c?.compare_at_minor ? String(Math.round(c.compare_at_minor/100)) : '')
+    setPriceRupees(c?.price_minor ? String(c.price_minor/100) : '')
+    setCompareRupees(c?.compare_at_minor ? String(c.compare_at_minor/100) : '')
     setIsFree(!!c?.is_free)
     const { data: secs } = await supabase.from('course_sections').select('*').eq('course_id', id).order('position', {ascending:true})
     setSections(secs||[])
@@ -210,8 +210,10 @@ function CourseDetailInner() {
     const other = list[newIdx]
     const posA = l.position||0
     const posB = other.position||0
-    await supabase.from('lessons').update({position:posB}).eq('id', l.id)
-    await supabase.from('lessons').update({position:posA}).eq('id', other.id)
+    const { error: e1 } = await supabase.from('lessons').update({position:posB}).eq('id', l.id)
+    if (e1) { setToast({msg:e1.message,kind:'error'}); return }
+    const { error: e2 } = await supabase.from('lessons').update({position:posA}).eq('id', other.id)
+    if (e2) { setToast({msg:e2.message,kind:'error'}); return }
     load()
   }
 
@@ -222,8 +224,10 @@ function CourseDetailInner() {
     const other = sections[newIdx]
     const posA = s.position||0
     const posB = other.position||0
-    await supabase.from('course_sections').update({position:posB}).eq('id', s.id)
-    await supabase.from('course_sections').update({position:posA}).eq('id', other.id)
+    const { error: e1 } = await supabase.from('course_sections').update({position:posB}).eq('id', s.id)
+    if (e1) { setToast({msg:e1.message,kind:'error'}); return }
+    const { error: e2 } = await supabase.from('course_sections').update({position:posA}).eq('id', other.id)
+    if (e2) { setToast({msg:e2.message,kind:'error'}); return }
     load()
   }
 
