@@ -32,14 +32,7 @@ export default function OnboardingPage(){
           <div>
             <h2 className="font-semibold mb-2">Create your first course</h2>
             <p className="mb-4">Go to Courses & Content to create a course, add sections and lessons.</p>
-            <button onClick={async ()=>{
-              if (!currentTenantId) return
-              const { data: c } = await supabase.from('courses').insert({ tenant_id: currentTenantId, title:'Sample Course - Introduction to LMS', status:'draft' }).select().single()
-              if (c) {
-                await supabase.from('course_sections').insert({ tenant_id: currentTenantId, course_id: c.id, title:'Welcome Section', position:0 })
-              }
-              alert('Sample course created')
-            }} className="px-3 py-1 rounded border">Seed Sample Course</button>
+            <a href="/console/courses" className="px-3 py-1 rounded border inline-block">Go to Courses</a>
           </div>
         )}
         {step === 3 && (

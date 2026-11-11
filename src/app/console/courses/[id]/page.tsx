@@ -245,6 +245,8 @@ function CourseDetailInner() {
     const path = `${currentTenantId}/${id}/${selectedLesson.id}/${safe}`
     const { error } = await supabase.storage.from('course-media').upload(path, file, { upsert:true })
     if (error) { setFileError(error.message); setLessonFileUploading(false); return }
+    const { error: updErr } = await supabase.from('lessons').update({ file_url: path }).eq('id', selectedLesson.id)
+    if (updErr) { setFileError(updErr.message); setLessonFileUploading(false); return }
     setLessonForm({...lessonForm, file_url:path})
     setLessonFileInfo({ name:file.name, size:file.size, path })
     setLessonFileUploading(false)
@@ -252,8 +254,9 @@ function CourseDetailInner() {
   }
 
   const removeLessonFile = async () => {
-    if (!lessonFileInfo) return
+    if (!lessonFileInfo || !selectedLesson) return
     await supabase.storage.from('course-media').remove([lessonFileInfo.path])
+    await supabase.from('lessons').update({ file_url: null }).eq('id', selectedLesson.id)
     setLessonForm({...lessonForm, file_url:''})
     setLessonFileInfo(null)
     setToast({msg:'File removed',kind:'success'})
@@ -287,6 +290,12 @@ function CourseDetailInner() {
     setBulkProcessing(true)
     let created = 0
     let failed = 0
+    const nextPosMap = new Map<string, number>()
+    for (const secId of [...new Set(bulkFiles.map(f=>f.sectionId||'__null__'))]) {
+      const itemsInSec = lessons.filter(l => (l.section_id||null) === (secId==='__null__'?null:secId))
+      const maxPos = itemsInSec.reduce((m,l)=> Math.max(m, l.position||0),0)
+      nextPosMap.set(secId, maxPos + 1)
+    }
     for (const item of bulkFiles) {
       try {
         setBulkFiles(prev => prev.map(i => i.id===item.id ? {...i, status:'Uploading'} : i))
@@ -294,15 +303,16 @@ function CourseDetailInner() {
         if (item.file.size > maxSize) throw new Error('File >50 MB')
         const ext = item.file.name.split('.').pop()?.toLowerCase() || ''
         const cleanTitle = item.file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g,' ').trim()
-        const lessonsInSection = lessons.filter(l => l.section_id === item.sectionId)
-        const maxPos = lessonsInSection.reduce((m,l)=> Math.max(m, l.position||0),0)
+        const secKey = item.sectionId || '__null__'
+        const pos = nextPosMap.get(secKey) || 1
+        nextPosMap.set(secKey, pos + 1)
         const { data: lesson, error } = await supabase.from('lessons').insert({
           tenant_id: currentTenantId,
           course_id: id,
           section_id: item.sectionId,
           title: cleanTitle || 'Untitled',
           kind: item.kind,
-          position: maxPos + 1,
+          position: pos,
           status: 'draft'
         }).select().single()
         if (error) throw error
@@ -313,7 +323,12 @@ function CourseDetailInner() {
           await supabase.from('lessons').delete().eq('id', lesson.id)
           throw upErr
         }
-        await supabase.from('lessons').update({ file_url: path }).eq('id', lesson.id)
+        const { error: updErr } = await supabase.from('lessons').update({ file_url: path }).eq('id', lesson.id)
+        if (updErr) {
+          await supabase.storage.from('course-media').remove([path])
+          await supabase.from('lessons').delete().eq('id', lesson.id)
+          throw updErr
+        }
         setBulkFiles(prev => prev.map(i => i.id===item.id ? {...i, status:'Done', progress:100} : i))
         created++
       } catch (e:any) {

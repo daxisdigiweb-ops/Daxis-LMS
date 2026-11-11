@@ -54,12 +54,15 @@ export default function BundlesPage() {
   const load = async () => {
     if (!currentTenantId) return
     setLoading(true)
-    const { data: bundlesData } = await supabase.from('bundles').select('*').eq('tenant_id', currentTenantId).order('created_at',{ascending:false})
-    const { data: coursesData } = await supabase.from('courses').select('id,title,price_minor,currency').eq('tenant_id', currentTenantId)
+    const { data: bundlesData, error: bErr } = await supabase.from('bundles').select('*').eq('tenant_id', currentTenantId).order('title',{ascending:true})
+    if (bErr) { toast.error(bErr.message); setBundles([]); setItemsMap({}); setCourses([]); setLoading(false); return }
+    const { data: coursesData, error: cErr } = await supabase.from('courses').select('id,title,price_minor,currency').eq('tenant_id', currentTenantId)
+    if (cErr) { toast.error(cErr.message); }
     setCourses(coursesData||[])
     if (bundlesData && bundlesData.length) {
       const ids = bundlesData.map(b=>b.id)
-      const { data: itemsData } = await supabase.from('bundle_items').select('bundle_id,course_id').in('bundle_id', ids)
+      const { data: itemsData, error: iErr } = await supabase.from('bundle_items').select('bundle_id,course_id').in('bundle_id', ids)
+      if (iErr) { toast.error(iErr.message); }
       const map: Record<string, {course_id:string, price_minor:number}[]> = {}
       const coursePrice = new Map((coursesData||[]).map(c=>[c.id, c.price_minor||0]))
       ;(itemsData||[]).forEach((it:any)=>{
@@ -148,16 +151,19 @@ export default function BundlesPage() {
       bundleId = data.id
     }
     // sync items
-    const { data: existingItems } = await supabase.from('bundle_items').select('course_id').eq('bundle_id', bundleId)
+    const { data: existingItems, error: eErr } = await supabase.from('bundle_items').select('course_id').eq('bundle_id', bundleId)
+    if (eErr) { toast.error(eErr.message); setSaving(false); return }
     const existingIds = new Set((existingItems||[]).map(i=>i.course_id))
     const desiredSet = new Set(selectedCourseIds)
     const toInsert = [...desiredSet].filter(id=>!existingIds.has(id)).map(course_id=>({bundle_id:bundleId, course_id}))
     const toDelete = [...existingIds].filter(id=>!desiredSet.has(id))
     if (toInsert.length) {
-      await supabase.from('bundle_items').insert(toInsert)
+      const { error: insErr } = await supabase.from('bundle_items').insert(toInsert)
+      if (insErr) { toast.error(insErr.message); setSaving(false); return }
     }
     if (toDelete.length) {
-      await supabase.from('bundle_items').delete().eq('bundle_id', bundleId).in('course_id', toDelete)
+      const { error: delErr } = await supabase.from('bundle_items').delete().eq('bundle_id', bundleId).in('course_id', toDelete)
+      if (delErr) { toast.error(delErr.message); setSaving(false); return }
     }
     toast.success(editing ? 'Bundle updated' : 'Bundle created')
     setDrawerOpen(false)
@@ -166,8 +172,10 @@ export default function BundlesPage() {
   }
 
   const deleteBundle = async (id:string) => {
-    await supabase.from('bundle_items').delete().eq('bundle_id', id)
-    await supabase.from('bundles').delete().eq('id', id)
+    const { error: dErr } = await supabase.from('bundle_items').delete().eq('bundle_id', id)
+    if (dErr) { toast.error(dErr.message); return }
+    const { error: bErr } = await supabase.from('bundles').delete().eq('id', id)
+    if (bErr) { toast.error(bErr.message); return }
     toast.success('Bundle deleted')
     await load()
   }
