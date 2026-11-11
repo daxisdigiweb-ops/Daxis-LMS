@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase/client'
 import { useParams, useRouter, useSearchParams } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import Link from 'next/link'
-import { ArrowLeft, Save, GripVertical, X } from 'lucide-react'
+import { ArrowLeft, Save, GripVertical, X, Pencil, Trash2, Video, FileText, Type, Link as LinkIcon, Headphones, EllipsisVertical } from 'lucide-react'
 import { gsap } from 'gsap'
 
 function SkeletonBuilder() {
@@ -444,10 +444,10 @@ function CourseDetailInner() {
       <div className="relative mb-6" ref={tabsRef}>
         <div className="flex gap-6">
           {(['details','curriculum','pricing','seo'] as const).map(t=>(
-            <button key={t} data-tab={t} onClick={()=>{ setTab(t); router.push(`?tab=${t}`) }} className={`pb-3 text-sm ${tab===t?'text-[var(--foreground)]':'text-[var(--muted)]'}`}>{t[0].toUpperCase()+t.slice(1)}</button>
+            <button key={t} data-tab={t} onClick={()=>{ setTab(t); router.push(`?tab=${t}`) }} className={`pb-3 text-sm ${tab===t?'text-[var(--foreground)]':'text-[var(--muted)]'}`}>{t==='seo' ? 'SEO' : t[0].toUpperCase()+t.slice(1)}</button>
           ))}
         </div>
-        <div ref={underlineRef} className="absolute bottom-0 left-0 h-[2px] bg-[var(--brand)]" style={{width:0}}/>
+        <div ref={underlineRef} className="absolute bottom-0 left-0 h-[2px] bg-[var(--brand)] z-10" style={{width:0}}/>
       </div>
 
       {tab==='details' && (
@@ -464,8 +464,8 @@ function CourseDetailInner() {
       )}
 
       {tab==='curriculum' && (
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-3">
+        <div className="grid grid-cols-1 gap-6">
+          <div className="space-y-3">
             <div className="flex gap-2">
             <button onClick={addSection} className="px-3 py-1 bg-[var(--brand)] text-white rounded text-sm">+ Add section</button>
             <button onClick={()=>setShowBulkModal(true)} className="px-3 py-1 border border-[var(--border)] rounded text-sm">Bulk upload</button>
@@ -477,22 +477,34 @@ function CourseDetailInner() {
                   <button onClick={()=>moveSection(sec,1)} className="text-xs">↓</button>
                   <input value={sec.title} onChange={e=>setSections(sections.map(s=>s.id===sec.id?{...s,title:e.target.value}:s))} onBlur={e=>updateSection(sec,{title:e.target.value})} className="flex-1 border border-[var(--border)] rounded-[8px] px-2 py-1 bg-[var(--surface)]"/>
                   <ConfirmDialog title="Delete section?" description="Lessons will become Unsectioned." onConfirm={()=>deleteSection(sec)}>
-                    <button className="text-xs text-red-600">Delete</button>
+                    <button className="w-9 h-9 flex items-center justify-center rounded-[12px] hover:bg-[var(--surface-2)]" aria-label="Section actions"><EllipsisVertical className="w-4 h-4"/></button>
                   </ConfirmDialog>
-                  <button onClick={()=>addLesson(sec.id)} className="text-xs ml-auto bg-[var(--brand)] text-white px-2 py-0.5 rounded">+ Add lesson</button>
+                  <button onClick={()=>addLesson(sec.id)} className="text-xs ml-auto bg-white border border-[var(--border)] text-[var(--foreground)] px-2 py-1 rounded">+ Add lesson</button>
                 </div>
                 <div className="border-t border-[var(--border)]">
                   {lessonsBySection(sec.id).map(l=>(
                     <div key={l.id} className="p-3 flex items-center gap-2 hover:bg-[var(--surface-2)]">
                       <GripVertical className="w-4 h-4 text-[var(--muted)]"/>
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-2)]">{l.kind}</span>
+                      <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full ${
+                        l.kind==='video' ? 'bg-[var(--info-soft)] text-[var(--info)]' :
+                        l.kind==='pdf' ? 'bg-[var(--brand-soft)] text-[var(--brand)]' :
+                        l.kind==='text' ? 'bg-[var(--success-soft)] text-[var(--success)]' :
+                        l.kind==='link' ? 'bg-[var(--warning-soft)] text-[var(--warning)]' :
+                        'bg-[var(--surface-2)] text-[var(--muted)]'
+                      }`}>
+                        {l.kind==='video' ? <Video className="w-3.5 h-3.5"/> :
+                         l.kind==='pdf' ? <FileText className="w-3.5 h-3.5"/> :
+                         l.kind==='text' ? <Type className="w-3.5 h-3.5"/> :
+                         l.kind==='link' ? <LinkIcon className="w-3.5 h-3.5"/> :
+                         <Headphones className="w-3.5 h-3.5"/>}
+                      </span>
                       <div className="flex-1 text-sm">{l.title}</div>
                       <div className="text-xs text-[var(--muted)]">{Math.floor((l.duration_sec||0)/60)}:{String((l.duration_sec||0)%60).padStart(2,'0')}</div>
                       {l.is_free_preview && <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--info-soft)] text-[var(--info)]">Free preview</span>}
                       <span className={`text-[10px] px-1.5 py-0.5 rounded ${l.status==='published'?'bg-[var(--success-soft)] text-[var(--success)]':'bg-[var(--warning-soft)] text-[var(--warning)]'}`}>{l.status}</span>
-                      <button onClick={()=>openLesson(l)} className="text-xs">Edit</button>
+                      <button onClick={()=>openLesson(l)} className="w-9 h-9 flex items-center justify-center rounded-[12px] hover:bg-[var(--surface-2)]" aria-label="Edit lesson"><Pencil className="w-4 h-4"/></button>
                       <ConfirmDialog title="Delete lesson?" onConfirm={()=>deleteLesson(l)}>
-                        <button className="text-xs text-red-600">Del</button>
+                        <button className="w-9 h-9 flex items-center justify-center rounded-[12px] hover:bg-[var(--surface-2)] text-red-600" aria-label="Delete lesson"><Trash2 className="w-4 h-4"/></button>
                       </ConfirmDialog>
                     </div>
                   ))}
@@ -506,9 +518,21 @@ function CourseDetailInner() {
                 {unsectioned.map(l=>(
                   <div key={l.id} className="p-3 flex items-center gap-2 hover:bg-[var(--surface-2)]">
                     <GripVertical className="w-4 h-4 text-[var(--muted)]"/>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--surface-2)]">{l.kind}</span>
+                    <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full ${
+                      l.kind==='video' ? 'bg-[var(--info-soft)] text-[var(--info)]' :
+                      l.kind==='pdf' ? 'bg-[var(--brand-soft)] text-[var(--brand)]' :
+                      l.kind==='text' ? 'bg-[var(--success-soft)] text-[var(--success)]' :
+                      l.kind==='link' ? 'bg-[var(--warning-soft)] text-[var(--warning)]' :
+                      'bg-[var(--surface-2)] text-[var(--muted)]'
+                    }`}>
+                      {l.kind==='video' ? <Video className="w-3.5 h-3.5"/> :
+                       l.kind==='pdf' ? <FileText className="w-3.5 h-3.5"/> :
+                       l.kind==='text' ? <Type className="w-3.5 h-3.5"/> :
+                       l.kind==='link' ? <LinkIcon className="w-3.5 h-3.5"/> :
+                       <Headphones className="w-3.5 h-3.5"/>}
+                    </span>
                     <div className="flex-1 text-sm">{l.title}</div>
-                    <button onClick={()=>openLesson(l)} className="text-xs">Edit</button>
+                    <button onClick={()=>openLesson(l)} className="w-9 h-9 flex items-center justify-center rounded-[12px] hover:bg-[var(--surface-2)]" aria-label="Edit lesson"><Pencil className="w-4 h-4"/></button>
                   </div>
                 ))}
                 {unsectioned.length===0 && <div className="p-3 text-sm text-[var(--muted)]">No unsectioned lessons</div>}
@@ -516,43 +540,7 @@ function CourseDetailInner() {
             </div>
           </div>
 
-          <div className="lg:col-span-1">
-            <div className="card p-4 sticky top-4">
-              <div className="font-semibold mb-2">Lesson editor</div>
-              {selectedLesson ? (
-                <div className="space-y-3 text-sm">
-                  <input placeholder="Title" value={lessonForm.title||''} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>
-                  <select value={lessonForm.kind||'video'} onChange={e=>setLessonForm({...lessonForm,kind:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
-                    {['video','pdf','text','link','audio'].map(k=> <option key={k} value={k}>{k}</option>)}
-                  </select>
-                  <select value={lessonForm.status||'draft'} onChange={e=>setLessonForm({...lessonForm,status:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
-                    {['draft','published','archived'].map(s=> <option key={s} value={s}>{s}</option>)}
-                  </select>
-                  <label className="flex items-center gap-2"><input type="checkbox" checked={!!lessonForm.is_free_preview} onChange={e=>setLessonForm({...lessonForm,is_free_preview:e.target.checked})}/> Free preview</label>
-                  <div>Duration mm:ss</div>
-                  <input placeholder="00:00" value={lessonForm.duration_input||''} onChange={e=>setLessonForm({...lessonForm,duration_input:e.target.value,durationError:''})} className={`border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)] ${lessonForm.durationError?'border-red-500':''}`}/>
-                  {lessonForm.durationError && <div className="text-xs text-red-600">{lessonForm.durationError}</div>}
-                  <div>Drip</div>
-                  <select value={lessonForm.drip_type||'immediate'} onChange={e=>setLessonForm({...lessonForm,drip_type:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
-                    <option value="immediate">immediately</option>
-                    <option value="days">X days after enrolment</option>
-                    <option value="date">fixed date</option>
-                  </select>
-                  {lessonForm.drip_type==='days' && <input type="number" placeholder="days" value={lessonForm.drip_days||''} onChange={e=>setLessonForm({...lessonForm,drip_days:Number(e.target.value)})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
-                  {lessonForm.drip_type==='date' && <input type="date" value={lessonForm.drip_date||''} onChange={e=>setLessonForm({...lessonForm,drip_date:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
-                  <div className="text-xs text-[var(--muted)] p-2 rounded-[12px] bg-[var(--brand)]/10">
-                    {lessonForm.drip_type==='immediate' ? 'Available immediately' : lessonForm.drip_type==='days' ? `Unlocks ${lessonForm.drip_days||0} days after enrolment` : lessonForm.drip_date ? `Unlocks on ${new Date(lessonForm.drip_date).toLocaleDateString()}` : 'Unlocks on a date'}
-                  </div>
-                  {lessonForm.kind==='text' && <textarea placeholder="Body" value={lessonForm.body||''} onChange={e=>setLessonForm({...lessonForm,body:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full h-24 bg-[var(--surface)]"/>}
-                  {lessonForm.kind==='link' && <input placeholder="file_url" value={lessonForm.file_url||''} onChange={e=>setLessonForm({...lessonForm,file_url:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
-                  <div className="flex gap-2 pt-2">
-                    <button onClick={saveLesson} className="flex-1 px-3 py-2 bg-[var(--brand)] text-white rounded-[12px] text-xs">Save lesson</button>
-                    <button onClick={()=>setSelectedLesson(null)} className="px-3 py-2 border border-[var(--border)] rounded-[12px] text-xs">Cancel</button>
-                  </div>
-                </div>
-              ): <div className="text-[var(--muted)] text-sm">Select a lesson to edit</div>}
-            </div>
-          </div>
+
         </div>
       )}
 
