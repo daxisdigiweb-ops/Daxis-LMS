@@ -64,6 +64,30 @@ function CourseDetailInner() {
   const tabsRef = useRef<HTMLDivElement>(null)
   const drawerRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [showBulkModal, setShowBulkModal] = useState(false)
+  const [bulkFiles, setBulkFiles] = useState<any[]>([])
+  const [bulkProcessing, setBulkProcessing] = useState(false)
+  const [fileError, setFileError] = useState('')
+  const [lessonFileUploading, setLessonFileUploading] = useState(false)
+  const [lessonFileProgress, setLessonFileProgress] = useState(0)
+  const [lessonFileInfo, setLessonFileInfo] = useState<any>(null)
+
+  const safeFilename = (name:string) => {
+    const ext = name.includes('.') ? name.split('.').pop()!.toLowerCase() : ''
+    const base = name.includes('.') ? name.slice(0, name.lastIndexOf('.')) : name
+    const clean = base.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9.-]/g,'')
+    return ext ? `${clean}.${ext}` : clean
+  }
+
+  const validateVideoUrl = (url:string) => {
+    if (!url) return { valid:false }
+    const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/)
+    if (ytMatch) return { valid:true, platform:'youtube', id:ytMatch[1] }
+    const vimeoMatch = url.match(/vimeo\.com\/(\d+)/)
+    if (vimeoMatch) return { valid:true, platform:'vimeo', id:vimeoMatch[1] }
+    return { valid:false }
+  }
 
   const load = async () => {
     if (!currentTenantId || !id) return
@@ -173,6 +197,16 @@ function CourseDetailInner() {
       body:l.body||'',
       file_url:l.file_url||''
     })
+    setFileError('')
+    setLessonFileUploading(false)
+    setLessonFileProgress(0)
+    if (l.file_url) {
+      const parts = l.file_url.split('/')
+      const name = parts[parts.length-1]
+      setLessonFileInfo({ name, path:l.file_url, size:null })
+    } else {
+      setLessonFileInfo(null)
+    }
   }
 
   const saveLesson = async () => {
@@ -180,6 +214,10 @@ function CourseDetailInner() {
     const durStr = String(lessonForm.duration_input||'').trim()
     const durMatch = /^(\d{1,2}):([0-5]\d)$/.exec(durStr)
     if (!durMatch) { setLessonForm({...lessonForm, durationError:'Duration must be mm:ss'}); return }
+    if (lessonForm.kind==='video' && lessonForm.file_url) {
+      const v = validateVideoUrl(lessonForm.file_url)
+      if (!v.valid) { setToast({msg:'Invalid YouTube/Vimeo URL',kind:'error'}); return }
+    }
     let duration_sec = Number(durMatch[1])*60 + Number(durMatch[2])
     let drip_days = null
     let drip_date = null
@@ -191,6 +229,103 @@ function CourseDetailInner() {
     setLessons(lessons.map(l=> l.id===selectedLesson.id? {...l,...patch}:l))
     setSelectedLesson({...selectedLesson,...patch})
     setToast({msg:'Lesson saved',kind:'success'})
+  }
+
+  const handleLessonFileUpload = async (file:File) => {
+    if (!selectedLesson || !currentTenantId) return
+    setFileError('')
+    const maxSize = 50*1024*1024
+    if (file.size > maxSize) { setFileError('File size must be ≤50 MB'); return }
+    const ext = file.name.split('.').pop()?.toLowerCase() || ''
+    const allowed = lessonForm.kind==='pdf' ? ['pdf'] : lessonForm.kind==='audio' ? ['mp3','wav','m4a','aac','ogg'] : []
+    if (!allowed.includes(ext)) { setFileError('Invalid file type for kind'); return }
+    setLessonFileUploading(true)
+    setLessonFileProgress(0)
+    const safe = safeFilename(file.name)
+    const path = `${currentTenantId}/${id}/${selectedLesson.id}/${safe}`
+    const { error } = await supabase.storage.from('course-media').upload(path, file, { upsert:true })
+    if (error) { setFileError(error.message); setLessonFileUploading(false); return }
+    setLessonForm({...lessonForm, file_url:path})
+    setLessonFileInfo({ name:file.name, size:file.size, path })
+    setLessonFileUploading(false)
+    setLessonFileProgress(100)
+  }
+
+  const removeLessonFile = async () => {
+    if (!lessonFileInfo) return
+    await supabase.storage.from('course-media').remove([lessonFileInfo.path])
+    setLessonForm({...lessonForm, file_url:''})
+    setLessonFileInfo(null)
+    setToast({msg:'File removed',kind:'success'})
+  }
+
+  const openLessonFile = async () => {
+    if (!lessonFileInfo?.path) return
+    const { data, error } = await supabase.storage.from('course-media').createSignedUrl(lessonFileInfo.path, 3600)
+    if (error) { setToast({msg:error.message,kind:'error'}); return }
+    window.open(data.signedUrl, '_blank')
+  }
+
+  const handleBulkDrop = (files: FileList | null) => {
+    if (!files) return
+    const arr = Array.from(files)
+    const newItems = arr.map(f => {
+      const ext = f.name.split('.').pop()?.toLowerCase() || ''
+      let kind = 'unknown'
+      if (['pdf'].includes(ext)) kind = 'pdf'
+      else if (['mp3','wav','m4a','aac','ogg'].includes(ext)) kind = 'audio'
+      return { id: Math.random().toString(36).slice(2), file:f, kind, sectionId: sections[0]?.id || null, status:'Waiting', progress:0, error:'' }
+    }).filter(i => i.kind !== 'unknown')
+    setBulkFiles(prev => [...prev, ...newItems])
+  }
+
+  const removeBulkFile = (id:string) => setBulkFiles(prev => prev.filter(i => i.id !== id))
+  const updateBulkSection = (id:string, sectionId:string | null) => setBulkFiles(prev => prev.map(i => i.id===id ? {...i, sectionId} : i))
+
+  const createBulkLessons = async () => {
+    if (!currentTenantId || !id) return
+    setBulkProcessing(true)
+    let created = 0
+    let failed = 0
+    for (const item of bulkFiles) {
+      try {
+        setBulkFiles(prev => prev.map(i => i.id===item.id ? {...i, status:'Uploading'} : i))
+        const maxSize = 50*1024*1024
+        if (item.file.size > maxSize) throw new Error('File >50 MB')
+        const ext = item.file.name.split('.').pop()?.toLowerCase() || ''
+        const cleanTitle = item.file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g,' ').trim()
+        const lessonsInSection = lessons.filter(l => l.section_id === item.sectionId)
+        const maxPos = lessonsInSection.reduce((m,l)=> Math.max(m, l.position||0),0)
+        const { data: lesson, error } = await supabase.from('lessons').insert({
+          tenant_id: currentTenantId,
+          course_id: id,
+          section_id: item.sectionId,
+          title: cleanTitle || 'Untitled',
+          kind: item.kind,
+          position: maxPos + 1,
+          status: 'draft'
+        }).select().single()
+        if (error) throw error
+        const safe = safeFilename(item.file.name)
+        const path = `${currentTenantId}/${id}/${lesson.id}/${safe}`
+        const { error: upErr } = await supabase.storage.from('course-media').upload(path, item.file, { upsert:true })
+        if (upErr) {
+          await supabase.from('lessons').delete().eq('id', lesson.id)
+          throw upErr
+        }
+        await supabase.from('lessons').update({ file_url: path }).eq('id', lesson.id)
+        setBulkFiles(prev => prev.map(i => i.id===item.id ? {...i, status:'Done', progress:100} : i))
+        created++
+      } catch (e:any) {
+        setBulkFiles(prev => prev.map(i => i.id===item.id ? {...i, status:'Error', error:e.message||'Failed'} : i))
+        failed++
+      }
+    }
+    setBulkProcessing(false)
+    setToast({msg:`${created} lessons created, ${failed} failed`, kind: failed? 'error':'success'})
+    setShowBulkModal(false)
+    setBulkFiles([])
+    load()
   }
 
   const deleteLesson = async (l:any) => {
@@ -316,7 +451,10 @@ function CourseDetailInner() {
       {tab==='curriculum' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-3">
+            <div className="flex gap-2">
             <button onClick={addSection} className="px-3 py-1 bg-[var(--brand)] text-white rounded text-sm">+ Add section</button>
+            <button onClick={()=>setShowBulkModal(true)} className="px-3 py-1 border border-[var(--border)] rounded text-sm">Bulk upload</button>
+            </div>
             {sections.map(sec=>(
               <div key={sec.id} className="card overflow-hidden">
                 <div className="p-4 flex items-center gap-2">
@@ -451,6 +589,58 @@ function CourseDetailInner() {
         <div className="flex-1 overflow-auto p-4">
           <div className="space-y-3 text-sm">
             <input placeholder="Title" value={lessonForm.title||''} onChange={e=>setLessonForm({...lessonForm,title:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>
+            <select value={lessonForm.kind||'video'} onChange={e=>setLessonForm({...lessonForm,kind:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
+              {['video','pdf','text','link','audio'].map(k=> <option key={k} value={k}>{k}</option>)}
+            </select>
+            <select value={lessonForm.status||'draft'} onChange={e=>setLessonForm({...lessonForm,status:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
+              {['draft','published','archived'].map(s=> <option key={s} value={s}>{s}</option>)}
+            </select>
+            <label className="flex items-center gap-2"><input type="checkbox" checked={!!lessonForm.is_free_preview} onChange={e=>setLessonForm({...lessonForm,is_free_preview:e.target.checked})}/> Free preview</label>
+            <div>Duration mm:ss</div>
+            <input placeholder="00:00" value={lessonForm.duration_input||''} onChange={e=>setLessonForm({...lessonForm,duration_input:e.target.value,durationError:''})} className={`border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)] ${lessonForm.durationError?'border-red-500':''}`}/>
+            {lessonForm.durationError && <div className="text-xs text-red-600">{lessonForm.durationError}</div>}
+            <div>Drip</div>
+            <select value={lessonForm.drip_type||'immediate'} onChange={e=>setLessonForm({...lessonForm,drip_type:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]">
+              <option value="immediate">immediately</option>
+              <option value="days">X days after enrolment</option>
+              <option value="date">fixed date</option>
+            </select>
+            {lessonForm.drip_type==='days' && <input type="number" placeholder="days" value={lessonForm.drip_days||''} onChange={e=>setLessonForm({...lessonForm,drip_days:Number(e.target.value)})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
+            {lessonForm.drip_type==='date' && <input type="date" value={lessonForm.drip_date||''} onChange={e=>setLessonForm({...lessonForm,drip_date:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
+            <div className="text-xs text-[var(--muted)] p-2 rounded-[12px] bg-[var(--brand)]/10">
+              {lessonForm.drip_type==='immediate' ? 'Available immediately' : lessonForm.drip_type==='days' ? `Unlocks ${lessonForm.drip_days||0} days after enrolment` : lessonForm.drip_date ? `Unlocks on ${new Date(lessonForm.drip_date).toLocaleDateString()}` : 'Unlocks on a date'}
+            </div>
+            {lessonForm.kind==='text' && <textarea placeholder="Body" value={lessonForm.body||''} onChange={e=>setLessonForm({...lessonForm,body:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full h-24 bg-[var(--surface)]"/>}
+            {lessonForm.kind==='link' && <input placeholder="file_url" value={lessonForm.file_url||''} onChange={e=>setLessonForm({...lessonForm,file_url:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>}
+            {lessonForm.kind==='video' && (
+              <div className="space-y-2">
+                <label className="text-xs text-[var(--muted)]">YouTube or Vimeo link</label>
+                <input placeholder="https://youtu.be/..." value={lessonForm.file_url||''} onChange={e=>setLessonForm({...lessonForm,file_url:e.target.value})} className="border border-[var(--border)] rounded-[12px] px-3 py-2 w-full bg-[var(--surface)]"/>
+                {lessonForm.file_url && (()=>{ const v=validateVideoUrl(lessonForm.file_url); if(!v.valid){ return <div className="text-xs bg-red-50 text-red-700 p-2 rounded">Invalid YouTube/Vimeo URL</div>} if(v.platform==='youtube'){ return <iframe src={`https://www.youtube.com/embed/${v.id}`} className="w-full aspect-video rounded-[12px] border" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen/> } if(v.platform==='vimeo'){ return <iframe src={`https://player.vimeo.com/video/${v.id}`} className="w-full aspect-video rounded-[12px] border" allow="autoplay; fullscreen" allowFullScreen/> } return null })()}
+                {/* TODO Stage 19: replace with signed DRM playback (Bunny/Mux) using video_asset_id */}
+              </div>
+            )}
+            {(lessonForm.kind==='pdf' || lessonForm.kind==='audio') && (
+              <div className="space-y-2">
+                <div onDragOver={e=>{e.preventDefault(); e.stopPropagation()}} onDrop={e=>{e.preventDefault(); e.stopPropagation(); const f=e.dataTransfer.files?.[0]; if(f) handleLessonFileUpload(f)}} onClick={()=>fileInputRef.current?.click()} className="border border-dashed border-[var(--border)] rounded-[12px] p-4 text-center cursor-pointer bg-[var(--surface)]">
+                  <div className="text-xs text-[var(--muted)]">Drag & drop or click to upload {lessonForm.kind}</div>
+                  <input ref={fileInputRef} type="file" accept={lessonForm.kind==='pdf'?'application/pdf':'.mp3,.wav,.m4a,.aac,.ogg'} className="hidden" onChange={e=>{ const f=e.target.files?.[0]; if(f) handleLessonFileUpload(f) }}/>
+                </div>
+                {fileError && <div className="text-xs bg-red-50 text-red-700 p-2 rounded">{fileError}</div>}
+                {lessonFileUploading && <div className="w-full h-1 bg-[var(--surface-2)] rounded"><div className="h-1 bg-[var(--brand)] rounded" style={{width:`${lessonFileProgress}%`}}/></div>}
+                {lessonFileInfo && (
+                  <div className="p-3 border border-[var(--border)] rounded-[12px] bg-[var(--surface)] space-y-1">
+                    <div className="text-xs font-medium">{lessonFileInfo.name}</div>
+                    <div className="text-[10px] text-[var(--muted)]">{lessonFileInfo.size ? `${Math.round(lessonFileInfo.size/1024)} KB` : ''}</div>
+                    <div className="flex gap-2">
+                      <button onClick={openLessonFile} className="text-xs px-2 py-1 border rounded">Open</button>
+                      <button onClick={()=>{ const input=document.createElement('input'); input.type='file'; input.accept=lessonForm.kind==='pdf'?'application/pdf':'.mp3,.wav,.m4a,.aac,.ogg'; input.onchange=e=>{ const f=(e.target as HTMLInputElement).files?.[0]; if(f) handleLessonFileUpload(f) }; input.click() }} className="text-xs px-2 py-1 border rounded">Replace</button>
+                      <button onClick={removeLessonFile} className="text-xs px-2 py-1 border rounded text-red-600">Remove</button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div className="p-4 border-t border-[var(--border)] flex justify-end gap-2">
@@ -458,6 +648,43 @@ function CourseDetailInner() {
           <button onClick={saveLesson} className="px-4 py-2 bg-[var(--brand)] text-white rounded-[12px]">Save lesson</button>
         </div>
       </div>
+      {showBulkModal && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center">
+          <div className="absolute inset-0 bg-black/50" onClick={()=>setShowBulkModal(false)} />
+          <div className="relative bg-[var(--bg)] rounded-[16px] w-full max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
+            <div className="p-4 border-b border-[var(--border)] flex justify-between items-center">
+              <div className="font-semibold">Bulk upload lessons</div>
+              <button onClick={()=>setShowBulkModal(false)} className="p-2 rounded hover:bg-[var(--surface-2)]"><X className="w-4 h-4"/></button>
+            </div>
+            <div className="p-4 space-y-3 overflow-auto">
+              <div onDragOver={e=>{e.preventDefault()}} onDrop={e=>{e.preventDefault(); handleBulkDrop(e.dataTransfer.files)}} onClick={()=>{ const input=document.createElement('input'); input.type='file'; input.multiple=true; input.accept='.pdf,.mp3,.wav,.m4a,.aac,.ogg'; input.onchange=e=>handleBulkDrop((e.target as HTMLInputElement).files); input.click() }} className="border border-dashed border-[var(--border)] rounded-[12px] p-6 text-center cursor-pointer bg-[var(--surface)]">
+                <div className="text-sm text-[var(--muted)]">Drag & drop files here or click to select (PDF/Audio, max 50 MB each)</div>
+              </div>
+              <div className="space-y-2">
+                {bulkFiles.map(item=>(
+                  <div key={item.id} className="flex items-center gap-3 p-2 border border-[var(--border)] rounded-[12px] bg-[var(--surface)]">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-sm truncate">{item.file.name}</div>
+                      <div className="text-[10px] text-[var(--muted)]">{item.kind} • {Math.round(item.file.size/1024)} KB • {item.status}</div>
+                      {item.error && <div className="text-xs text-red-600">{item.error}</div>}
+                      {item.status==='Uploading' && <div className="w-full h-1 bg-[var(--surface-2)] rounded mt-1"><div className="h-1 bg-[var(--brand)] rounded" style={{width:`${item.progress}%`}}/></div>}
+                    </div>
+                    <select value={item.sectionId||''} onChange={e=>updateBulkSection(item.id, e.target.value||null)} className="border border-[var(--border)] rounded px-2 py-1 text-xs bg-[var(--surface)]">
+                      <option value="">Unsectioned</option>
+                      {sections.map(s=> <option key={s.id} value={s.id}>{s.title}</option>)}
+                    </select>
+                    <button onClick={()=>removeBulkFile(item.id)} className="text-xs text-red-600">✕</button>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="p-4 border-t border-[var(--border)] flex justify-end gap-2">
+              <button onClick={()=>setShowBulkModal(false)} className="px-4 py-2 border rounded-[12px]">Cancel</button>
+              <button onClick={createBulkLessons} disabled={bulkProcessing || bulkFiles.length===0} className="px-4 py-2 bg-[var(--brand)] text-white rounded-[12px] disabled:opacity-50">{bulkProcessing ? 'Creating...' : `Create ${bulkFiles.length} lessons`}</button>
+            </div>
+          </div>
+        </div>
+      )}
     </ConsoleShell>
   )
 }

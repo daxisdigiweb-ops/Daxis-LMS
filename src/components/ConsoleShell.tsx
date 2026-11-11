@@ -8,11 +8,12 @@ import { supabase } from '@/lib/supabase/client'
 import { useEffect, useRef, useState } from 'react'
 import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
-import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff } from 'lucide-react'
+import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package } from 'lucide-react'
 
 const nav = [
   { href:'/console', label:'Dashboard', icon: LayoutDashboard },
   { href:'/console/courses', label:'Courses', icon: BookOpen },
+  { href:'/console/bundles', label:'Bundles', icon: Package },
   { href:'/console/learners', label:'Students', icon: Users },
   { href:'/console/batches', label:'Batches', icon: Calendar },
   { href:'/console/live', label:'Live classes', icon: Video },
