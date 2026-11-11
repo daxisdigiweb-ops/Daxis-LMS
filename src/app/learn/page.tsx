@@ -39,6 +39,22 @@ function LearnInner() {
   }, [authLoading, user, router])
 
   useEffect(()=>{
+    let mounted = true
+    const checkMembership = async () => {
+      if (!user || !currentTenantId || authLoading) return
+      const { data } = await supabase.from('memberships')
+        .select('is_active')
+        .eq('user_id', user.id)
+        .eq('tenant_id', currentTenantId)
+        .maybeSingle()
+      if (mounted && !data?.is_active) {
+        router.replace('/no-membership')
+      }
+    }
+    checkMembership()
+  }, [user, currentTenantId, authLoading, router])
+
+  useEffect(()=>{
     const fetchData = async () => {
       if (!user || !currentTenantId) return
       const { data: profile } = await supabase.from('profiles').select('first_name').eq('id', user.id).single()

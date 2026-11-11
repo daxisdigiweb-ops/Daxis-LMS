@@ -1,13 +1,15 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { useAuth } from '@/lib/auth/AuthProvider'
+import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
 import { supabase } from '@/lib/supabase/client'
 import { useEffect, useRef, useState } from 'react'
 import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
+import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package } from 'lucide-react'
 
 const nav = [
@@ -37,8 +39,10 @@ function findActiveHref(pathname: string) {
 
 export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
+  const router = useRouter()
   const { currentTenant } = useTenant()
   const { user, profile, loading } = useAuth()
+  const isSuperAdmin = useSuperAdmin()
   const [role, setRole] = useState<string>('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const navRef = useRef<HTMLDivElement>(null)
@@ -54,11 +58,26 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const fetchRole = async () => {
       if (!user || !currentTenant) { setRole(''); return }
-      const { data } = await supabase.from('memberships').select('role').eq('user_id', user.id).eq('tenant_id', currentTenant.id).single()
+      const { data } = await supabase.from('memberships').select('role').eq('user_id', user.id).eq('tenant_id', currentTenant.id).maybeSingle()
       setRole(data?.role || '')
     }
     fetchRole()
   }, [user, currentTenant])
+
+  useEffect(() => {
+    let mounted = true
+    const checkAccess = async () => {
+      if (loading) return
+      if (!user) return
+      if (!currentTenant) return
+      if (!isSuperAdmin && role && !['owner','admin','staff'].includes(role)) {
+        const target = await getRedirectPath(user.id)
+        if (mounted) router.replace(target)
+      }
+    }
+    checkAccess()
+    return () => { mounted = false }
+  }, [loading, user, currentTenant, role, isSuperAdmin, router])
 
   useEffect(() => {
     if (loading) return
