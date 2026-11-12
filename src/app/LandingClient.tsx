@@ -227,6 +227,159 @@ export default function LandingClient() {
             </div>
           </div>
         </section>
+
+        <section className="marquee-sec" aria-label="Course categories">
+          <div className="container"><p className="marquee-cap">One platform for every kind of classroom</p></div>
+          <div className="marquee">
+            <div className="marquee-track">
+              <ul className="marquee-group">
+                <li className="chip">UPSC</li><li className="chip">NEET</li><li className="chip">JEE</li><li className="chip">SSC</li><li className="chip">Banking</li><li className="chip">CA</li><li className="chip">CLAT</li><li className="chip">IELTS</li><li className="chip">PTE</li><li className="chip">French</li><li className="chip">German</li><li className="chip">Spoken English</li><li className="chip">Coding</li><li className="chip">Music</li>
+              </ul>
+              <ul className="marquee-group" aria-hidden="true">
+                <li className="chip">UPSC</li><li className="chip">NEET</li><li className="chip">JEE</li><li className="chip">SSC</li><li className="chip">Banking</li><li className="chip">CA</li><li className="chip">CLAT</li><li className="chip">IELTS</li><li className="chip">PTE</li><li className="chip">French</li><li className="chip">German</li><li className="chip">Spoken English</li><li className="chip">Coding</li><li className="chip">Music</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section className="section" id="features">
+          <div className="container">
+            <div className="section-head reveal">
+              <span className="eyebrow">Features</span>
+              <h2>Everything your institute needs</h2>
+              <p>Replace five separate tools with one platform that carries your name, from the first lesson to the last fee receipt.</p>
+            </div>
+            <div className="bento">
+              <article className="bento-card spot c-courses reveal">
+                <div className="bc-head">
+                  <div className="bc-title"><span className="bc-icon"><svg className="ic" aria-hidden="true"><use href="#i-book"></use></svg></span><h3>Courses &amp; content</h3></div>
+                  <p>Build a curriculum with videos, PDFs, quizzes and live sessions. Release lessons on a drip schedule so every batch stays on pace.</p>
+                </div>
+                <div className="bc-ui" aria-hidden="true">
+                  <div className="cur-list">
+                    <div className="cur-mod"><b>Module 1 · Units &amp; Measurement</b><span className="badge ok">Completed</span></div>
+                    <div className="cur-mod"><b>Module 2 · Kinematics</b><span>5 lessons</span></div>
+                    <div className="cur-row"><span className="cur-ic v"><svg className="ic"><use href="#i-play"></use></svg></span><span className="cur-t">Motion in a straight line</span><span className="cur-m">18 min</span><span className="cur-check"><svg className="ic"><use href="#i-check"></use></svg></span></div>
+                    <div className="cur-row"><span className="cur-ic p"><svg className="ic"><use href="#i-file"></use></svg></span><span className="cur-t">Formula sheet (PDF)</span><span className="cur-m">4 pages</span><span className="cur-check"><svg className="ic"><use href="#i-check"></use></svg></span></div>
+                    <div className="cur-row"><span className="cur-ic q"><svg className="ic"><use href="#i-quiz"></use></svg></span><span className="cur-t">Practice quiz 2.1</span><span className="cur-m">15 questions</span></div>
+                    <div className="cur-row"><span className="cur-ic l"><svg className="ic"><use href="#i-video"></use></svg></span><span className="cur-t">Live doubt session</span><span className="cur-m">Sat 6 PM</span></div>
+                    <div className="cur-row locked"><span className="cur-ic k"><svg className="ic"><use href="#i-lock"></use></svg></span><span className="cur-t">Projectile motion</span><span className="badge warn">Unlocks in 7 days</span></div>
+                  </div>
+                  <div className="cur-side">
+                    <div className="course-card">
+                      <div className="course-thumb"><span><svg className="ic"><use href="#i-play"></use></svg></span></div>
+                      <div><b>NEET Physics 2026</b><small>42 lessons · Hindi + English</small></div>
+                      <div className="bar"><u style={{ width: '38%' }}></u></div>
+                    </div>
+                    <div className="drip">
+                      <b>Drip schedule</b>
+                      <div><span>Week 1</span><span>Unlocked</span></div>
+                      <div><span>Week 2</span><span>Unlocked</span></div>
+                      <div className="wait"><span>Week 3</span><span>In 7 days</span></div>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <article className="bento-card spot reveal" style={{ '--d': '.08s' } as CSSProperties}>
+                <div className="bc-head">
+                  <div className="bc-title"><span className="bc-icon"><svg className="ic" aria-hidden="true"><use href="#i-video"></use></svg></span><h3>Live classes</h3></div>
+                  <p>Schedule once, remind everyone. Students join in one tap.</p>
+                </div>
+                <div className="bc-ui" aria-hidden="true">
+                  <div className="cal-days">
+                    <span><i>M</i><b>13</b></span>
+                    <span className="has"><i>T</i><b>14</b></span>
+                    <span className="today"><i>W</i><b>15</b></span>
+                    <span className="has"><i>T</i><b>16</b></span>
+                    <span><i>F</i><b>17</b></span>
+                    <span className="has"><i>S</i><b>18</b></span>
+                    <span><i>S</i><b>19</b></span>
+                  </div>
+                  <div className="cal-event"><span className="badge live"><i className="pulse"></i>LIVE</span><div><b>Organic Chemistry</b><small>Batch A · 86 watching</small></div><span className="mini-btn">Join</span></div>
+                  <div className="cal-event"><span className="cal-time">7:00 PM</span><div><b>Physics doubt class</b><small>Batch B · 124 enrolled</small></div></div>
+                </div>
+              </article>
+
+              <article className="bento-card spot reveal" style={{ '--d': '.16s' } as CSSProperties}>
+                <div className="bc-head">
+                  <div className="bc-title"><span className="bc-icon info"><svg className="ic" aria-hidden="true"><use href="#i-quiz"></use></svg></span><h3>Tests &amp; question bank</h3></div>
+                  <p>Timed mock tests with instant results and ranks.</p>
+                </div>
+                <div className="bc-ui quiz">
+                  <div className="quiz-top"><span>Question 12 of 30</span><span className="timer" aria-hidden="true"><svg className="ic"><use href="#i-clock"></use></svg><span id="quizTimer">14:32</span></span></div>
+                  <p>A body starts from rest and accelerates at 2 m/s². How far does it travel in 5 s?</p>
+                  <div className="quiz-opts" role="group" aria-label="Sample answer options">
+                    <button className="opt" type="button" aria-pressed="false"><i>A</i>10 m</button>
+                    <button className="opt" type="button" aria-pressed="true"><i>B</i>25 m</button>
+                    <button className="opt" type="button" aria-pressed="false"><i>C</i>50 m</button>
+                    <button className="opt" type="button" aria-pressed="false"><i>D</i>20 m</button>
+                  </div>
+                </div>
+              </article>
+
+              <article className="bento-card spot reveal">
+                <div className="bc-head">
+                  <div className="bc-title"><span className="bc-icon warn"><svg className="ic" aria-hidden="true"><use href="#i-chat"></use></svg></span><h3>1:1 consultations</h3></div>
+                  <p>Let students book paid mentoring slots from your calendar.</p>
+                </div>
+                <div className="bc-ui">
+                  <div className="slot-days" role="group" aria-label="Sample days">
+                    <button className="slot" type="button" aria-pressed="false"><small>Mon</small>14</button>
+                    <button className="slot" type="button" aria-pressed="true"><small>Tue</small>15</button>
+                    <button className="slot" type="button" aria-pressed="false"><small>Wed</small>16</button>
+                    <button className="slot" type="button" aria-pressed="false"><small>Thu</small>17</button>
+                  </div>
+                  <div className="slot-times" role="group" aria-label="Sample time slots">
+                    <button className="slot" type="button" aria-pressed="false">10:00 AM</button>
+                    <button className="slot" type="button" aria-pressed="false">11:30 AM</button>
+                    <button className="slot" type="button" disabled aria-label="2:00 PM, booked">2:00 PM</button>
+                    <button className="slot" type="button" aria-pressed="true">4:30 PM</button>
+                    <button className="slot" type="button" aria-pressed="false">6:00 PM</button>
+                    <button className="slot" type="button" aria-pressed="false">7:30 PM</button>
+                  </div>
+                  <div className="slot-foot"><span>30 min · ₹499</span><span className="mini-btn">Book <span id="slotLabel" style={{ marginLeft: 4 }}>4:30 PM</span></span></div>
+                </div>
+              </article>
+
+              <article className="bento-card spot reveal" style={{ '--d': '.08s' } as CSSProperties}>
+                <div className="bc-head">
+                  <div className="bc-title"><span className="bc-icon ok"><svg className="ic" aria-hidden="true"><use href="#i-rupee"></use></svg></span><h3>Fees &amp; payments</h3></div>
+                  <p>Collect in ₹ by UPI or card, and prepare GST invoices for the fees you record.</p>
+                </div>
+                <div className="bc-ui inv" aria-hidden="true">
+                  <div className="inv-top"><div><b>Invoice #DX-1042</b><small>Riya Sharma · JEE Batch A</small></div><span className="badge ok">Paid</span></div>
+                  <dl>
+                    <div><dt>Course fee</dt><dd>₹10,000</dd></div>
+                    <div><dt>CGST 9%</dt><dd>₹900</dd></div>
+                    <div><dt>SGST 9%</dt><dd>₹900</dd></div>
+                  </dl>
+                  <div className="inv-total"><span>Total</span><span>₹11,800</span></div>
+                  <div className="inv-foot"><svg className="ic"><use href="#i-check"></use></svg>Paid via UPI · Invoice emailed</div>
+                </div>
+              </article>
+
+              <article className="bento-card spot reveal" style={{ '--d': '.16s' } as CSSProperties}>
+                <div className="bc-head">
+                  <div className="bc-title"><span className="bc-icon navy"><svg className="ic" aria-hidden="true"><use href="#i-chart"></use></svg></span><h3>Analytics</h3></div>
+                  <p>See who is learning, who is stuck and what is selling.</p>
+                </div>
+                <div className="bc-ui" aria-hidden="true">
+                  <div className="an-top"><div><small>Average test score</small><b>78%</b></div><span className="badge ok">▲ 6.4%</span></div>
+                  <div className="bars">
+                    <span style={{ '--h': '36%', '--i': '0' } as CSSProperties}><i></i><em>M</em></span>
+                    <span style={{ '--h': '48%', '--i': '1' } as CSSProperties}><i></i><em>T</em></span>
+                    <span style={{ '--h': '42%', '--i': '2' } as CSSProperties}><i></i><em>W</em></span>
+                    <span style={{ '--h': '58%', '--i': '3' } as CSSProperties}><i></i><em>T</em></span>
+                    <span style={{ '--h': '52%', '--i': '4' } as CSSProperties}><i></i><em>F</em></span>
+                    <span style={{ '--h': '66%', '--i': '5' } as CSSProperties}><i></i><em>S</em></span>
+                    <span className="hi" style={{ '--h': '76%', '--i': '6' } as CSSProperties}><i></i><em>S</em></span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   )
