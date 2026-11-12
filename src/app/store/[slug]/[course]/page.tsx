@@ -231,7 +231,7 @@ export default function CourseDetailPage() {
               )}
 
               <Link
-                href={`/cart?add=${course?.id || ''}`}
+                href={`/store/${slug}/cart?add=${course?.id || ''}`}
                 aria-disabled={loading}
                 className={`mt-4 inline-flex items-center justify-center w-full h-12 rounded-[12px] bg-[var(--brand)] text-white font-semibold hover:opacity-90 transition ${loading ? 'opacity-50 pointer-events-none' : ''}`}
               >
