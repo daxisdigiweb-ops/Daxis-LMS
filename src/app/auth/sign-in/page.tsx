@@ -16,6 +16,7 @@ function SignInInner() {
   const router = useRouter()
   const searchParams = useSearchParams()
   const asParam = searchParams.get('as') || ''
+  const nextParam = searchParams.get('next') || ''
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,8 +30,13 @@ function SignInInner() {
       const userId = data.user?.id
       if (userId) {
         await supabase.from('profiles').upsert({ id: userId, email })
-        const path = await getRedirectPath(userId, asParam || null)
-        router.push(path)
+        // Safe internal redirect only (must start with a single "/")
+        if (nextParam && /^\/(?!\/)/.test(nextParam)) {
+          router.push(nextParam)
+        } else {
+          const path = await getRedirectPath(userId, asParam || null)
+          router.push(path)
+        }
       }
     }
   }

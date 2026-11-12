@@ -199,7 +199,7 @@ function CartInner() {
               </button>
             ) : (
               <Link
-                href={`/auth/sign-in?as=student`}
+                href={`/auth/sign-in?as=student&next=${encodeURIComponent(`/store/${slug}/cart`)}`}
                 className={`mt-5 inline-flex items-center justify-center gap-2 w-full h-12 rounded-[12px] bg-[var(--brand)] text-white font-semibold hover:opacity-90 transition ${courses.length === 0 ? 'opacity-50 pointer-events-none' : ''}`}
               >
                 <Lock className="w-4 h-4" /> Sign in to checkout
