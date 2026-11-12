@@ -951,15 +951,18 @@ export default function LandingClient() {
                 <h4>Company</h4>
                 <ul>
                   <li><a href="#demo" onClick={e => jump(e, '#demo')}>Book a demo</a></li>
-                  <li><Link href="/privacy">Privacy</Link></li>
-                  <li><Link href="/terms">Terms</Link></li>
+                  <li><Link href="/contact">Contact us</Link></li>
+                  <li><Link href="/privacy">Privacy Policy</Link></li>
+                  <li><Link href="/terms">Terms &amp; Conditions</Link></li>
+                  <li><Link href="/refund">Refund &amp; Cancellation</Link></li>
+                  <li><Link href="/shipping">Shipping &amp; Delivery</Link></li>
                 </ul>
               </div>
             </div>
           </div>
           <div className="footer-bottom">
             <span>© 2026 D-Axis Digiweb Solutions LLP. All rights reserved.</span>
-            <span className="footer-legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link></span>
+            <span className="footer-legal"><Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link><Link href="/refund">Refunds</Link><Link href="/shipping">Shipping</Link><Link href="/contact">Contact</Link></span>
           </div>
         </div>
       </footer>
