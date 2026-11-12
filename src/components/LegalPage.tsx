@@ -8,7 +8,8 @@ export const COMPANY = {
   email: 'info@daxisdigiweb.com',
   phone: '+91 99113 05599',
   phoneHref: '+919911305599',
-  address: 'New Delhi, India',
+  address: 'New Delhi 110018',
+  gstin: '07AASFD4501D1ZP',
 }
 
 export function LegalPage({ title, updated, children }: { title: string; updated?: string; children: ReactNode }) {
@@ -39,6 +40,7 @@ export function LegalPage({ title, updated, children }: { title: string; updated
           <p>Email: <a href={`mailto:${COMPANY.email}`} className="text-[var(--brand)]">{COMPANY.email}</a></p>
           <p>Phone: <a href={`tel:${COMPANY.phoneHref}`} className="text-[var(--brand)]">{COMPANY.phone}</a></p>
           <p>{COMPANY.address}</p>
+          <p>GSTIN: {COMPANY.gstin}</p>
         </div>
       </main>
     </div>

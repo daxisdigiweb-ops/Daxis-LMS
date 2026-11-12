@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { Mail, Phone, MapPin, Building2 } from 'lucide-react'
+import { Mail, Phone, MapPin, Building2, FileText } from 'lucide-react'
 import { COMPANY } from '@/components/LegalPage'
 
 export default function ContactPage() {
@@ -44,6 +44,13 @@ export default function ContactPage() {
             <div>
               <div className="text-sm text-[var(--muted-foreground)]">Address</div>
               <div className="font-medium">{COMPANY.address}</div>
+            </div>
+          </div>
+          <div className="card p-5 flex items-start gap-3">
+            <FileText className="w-5 h-5 text-[var(--brand)] mt-0.5 flex-none" />
+            <div>
+              <div className="text-sm text-[var(--muted-foreground)]">GSTIN</div>
+              <div className="font-medium">{COMPANY.gstin}</div>
             </div>
           </div>
         </div>
