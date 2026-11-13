@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, Suspense } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
@@ -147,7 +148,7 @@ function LearnInner() {
                   <div className="text-xs text-[var(--muted)]">complete</div>
                 </div>
               </div>
-              <button className="mt-4 h-11 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm">Continue lesson</button>
+              <Link href={`/learn/course/${continueCourse.courseId}`} className="inline-flex items-center mt-4 h-11 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm">Continue lesson</Link>
             </div>
           )}
 
@@ -159,7 +160,7 @@ function LearnInner() {
               {enrollments.map(e=>{
                 const pct = e.total ? Math.round((e.completed/e.total)*100) : 0
                 return (
-                  <div key={e.id} className="card p-4">
+                  <Link key={e.id} href={`/learn/course/${e.courseId}`} className="card p-4 block">
                     <div className="w-12 h-12 rounded-[12px] bg-[var(--surface-2)] mb-3 flex items-center justify-center font-bold">
                       {e.courses.title.slice(0,2).toUpperCase()}
                     </div>
@@ -168,7 +169,7 @@ function LearnInner() {
                       <div className="h-full bg-[var(--brand)] transition-all" style={{width:`${pct}%`}}/>
                     </div>
                     <div className="text-xs text-[var(--muted)] mt-1">{pct}% complete</div>
-                  </div>
+                  </Link>
                 )
               })}
             </div>
