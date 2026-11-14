@@ -1,192 +1,192 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
-import { useRouter } from 'next/navigation'
+import { Suspense, useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
+import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
-import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
-import { supabase } from '@/lib/supabase/client'
-import { getRedirectPath } from '@/lib/auth/redirectForUser'
-import { animateCountUp, fadeUp } from '@/lib/motion'
-import { BookOpen, Users, Video, Calendar, GraduationCap } from 'lucide-react'
+import { TeachShell } from '@/components/teach/TeachShell'
+import { Stat, timeAgo, fmtDateTime } from '@/components/teach/bits'
+import { fadeUp } from '@/lib/motion'
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
+import { BookOpen, Users, Video, Calendar, Plus, UserPlus, CheckCircle2, Sparkles } from 'lucide-react'
 
-function Stat({ icon, value, label }: { icon: React.ReactNode; value: number; label: string }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  useEffect(() => { const el = ref.current; if (el) animateCountUp(el, value) }, [value])
-  return (
-    <div className="card p-4 flex items-center gap-3">
-      <div className="w-10 h-10 rounded-[12px] grid place-items-center bg-[var(--brand)]/10 text-[var(--brand)] flex-none">{icon}</div>
-      <div className="min-w-0">
-        <div className="text-2xl font-bold leading-none"><span ref={ref}>0</span></div>
-        <div className="text-xs text-[var(--muted-foreground)] mt-1">{label}</div>
-      </div>
-    </div>
-  )
-}
+type Activity = { type: 'enroll' | 'complete' | 'class'; text: string; sub: string; at: number }
 
-function fmt(d: string) { return new Date(d).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) }
-
-export default function TeachPage() {
-  const router = useRouter()
-  const { user, loading: authLoading } = useAuth()
+function DashboardInner() {
+  const { user } = useAuth()
   const { currentTenant } = useTenant()
-  const isSuperAdmin = useSuperAdmin()
-  const [checking, setChecking] = useState(true)
   const [name, setName] = useState('')
-  const [courses, setCourses] = useState<any[]>([])
-  const [students, setStudents] = useState<any[]>([])
-  const [sessions, setSessions] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [stats, setStats] = useState({ courses: 0, drafts: 0, students: 0, completions: 0, classes: 0 })
+  const [chart, setChart] = useState<{ day: string; count: number }[]>([])
+  const [activity, setActivity] = useState<Activity[]>([])
+  const [brand, setBrand] = useState('#D93C3C')
 
   useEffect(() => {
-    let mounted = true
-    const check = async () => {
-      if (authLoading) return
-      if (!user) { router.replace('/auth/sign-in'); return }
-      if (!currentTenant) { setChecking(false); return }
-      if (isSuperAdmin) { setChecking(false); return }
-      const { data } = await supabase.from('memberships').select('role').eq('user_id', user.id).eq('tenant_id', currentTenant.id).maybeSingle()
-      const role = data?.role || ''
-      if (['teacher', 'instructor'].includes(role)) { setChecking(false); return }
-      const target = await getRedirectPath(user.id)
-      if (mounted) router.replace(target)
-    }
-    check()
-    return () => { mounted = false }
-  }, [authLoading, user, currentTenant, isSuperAdmin, router])
+    const v = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()
+    if (v) setBrand(v)
+  }, [])
 
   useEffect(() => {
-    if (checking || !user || !currentTenant) return
+    if (!user || !currentTenant) return
+    const tid = currentTenant.id
     ;(async () => {
-      const tid = currentTenant.id
       const { data: profile } = await supabase.from('profiles').select('full_name').eq('id', user.id).maybeSingle()
       const full = profile?.full_name || (user.email ? user.email.split('@')[0] : '')
       setName(full ? full.split(' ')[0] : 'there')
 
-      const [{ data: crs }, { data: enr }, { data: les }, { data: prog }, { data: sess }] = await Promise.all([
-        supabase.from('courses').select('id, title, status').eq('tenant_id', tid).eq('status', 'published'),
-        supabase.from('enrollments').select('user_id, course_id').eq('tenant_id', tid).eq('status', 'active'),
-        supabase.from('lessons').select('id, course_id').eq('tenant_id', tid).eq('status', 'published'),
-        supabase.from('lesson_progress').select('user_id, lesson_id').eq('tenant_id', tid).not('completed_at', 'is', null),
-        supabase.from('live_sessions').select('id, title, starts_at, duration_min').eq('tenant_id', tid).gte('starts_at', new Date(Date.now() - 2 * 3600e3).toISOString()).order('starts_at', { ascending: true }).limit(5),
+      const since = new Date(Date.now() - 13 * 864e5).toISOString()
+      const [{ data: crs }, { data: enr }, { data: prog }, { data: sess }, { count: upcoming }] = await Promise.all([
+        supabase.from('courses').select('id, title, status').eq('tenant_id', tid),
+        supabase.from('enrollments').select('user_id, course_id, started_at').eq('tenant_id', tid).eq('status', 'active').order('started_at', { ascending: false }).limit(50),
+        supabase.from('lesson_progress').select('user_id, lesson_id, completed_at').eq('tenant_id', tid).not('completed_at', 'is', null).gte('completed_at', since).order('completed_at', { ascending: false }).limit(300),
+        supabase.from('live_sessions').select('id, title, starts_at').eq('tenant_id', tid).gte('starts_at', new Date().toISOString()).order('starts_at', { ascending: true }).limit(5),
+        supabase.from('live_sessions').select('id', { count: 'exact', head: true }).eq('tenant_id', tid).gte('starts_at', new Date().toISOString()),
       ])
 
-      const lessonsByCourse: Record<string, string[]> = {}
-      ;(les || []).forEach((l: any) => { (lessonsByCourse[l.course_id] ||= []).push(l.id) })
-      const doneByUser: Record<string, Set<string>> = {}
-      ;(prog || []).forEach((p: any) => { (doneByUser[p.user_id] ||= new Set()).add(p.lesson_id) })
-
-      // courses with enrollment counts
-      const enrByCourse: Record<string, number> = {}
-      ;(enr || []).forEach((e: any) => { enrByCourse[e.course_id] = (enrByCourse[e.course_id] || 0) + 1 })
-      setCourses((crs || []).map((c: any) => ({ ...c, students: enrByCourse[c.id] || 0, lessons: (lessonsByCourse[c.id] || []).length })))
-
-      // students with per-course progress
-      const userIds = Array.from(new Set((enr || []).map((e: any) => e.user_id)))
-      const { data: profs } = userIds.length ? await supabase.from('profiles').select('id, full_name, email').in('id', userIds) : { data: [] as any[] }
-      const profMap: Record<string, any> = {}
-      ;(profs || []).forEach((p: any) => { profMap[p.id] = p })
-      const courseTitle: Record<string, string> = {}
-      ;(crs || []).forEach((c: any) => { courseTitle[c.id] = c.title })
-      const studRows = (enr || []).map((e: any) => {
-        const total = (lessonsByCourse[e.course_id] || []).length
-        const done = Array.from(doneByUser[e.user_id] || []).filter(id => (lessonsByCourse[e.course_id] || []).includes(id)).length
-        return {
-          name: profMap[e.user_id]?.full_name || profMap[e.user_id]?.email?.split('@')[0] || 'Student',
-          course: courseTitle[e.course_id] || '—',
-          pct: total ? Math.round((done / total) * 100) : 0,
-        }
+      const published = (crs || []).filter((c: any) => c.status === 'published')
+      setStats({
+        courses: published.length,
+        drafts: (crs || []).length - published.length,
+        students: new Set((enr || []).map((e: any) => e.user_id)).size,
+        completions: (prog || []).length,
+        classes: upcoming || 0,
       })
-      setStudents(studRows)
-      setSessions(sess || [])
+
+      const buckets = new Map<string, number>()
+      for (let i = 13; i >= 0; i--) {
+        const d = new Date(Date.now() - i * 864e5)
+        buckets.set(d.toISOString().slice(0, 10), 0)
+      }
+      ;(prog || []).forEach((p: any) => {
+        const key = (p.completed_at as string).slice(0, 10)
+        if (buckets.has(key)) buckets.set(key, (buckets.get(key) || 0) + 1)
+      })
+      setChart(Array.from(buckets.entries()).map(([day, count]) => ({ day: new Date(day + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }), count })))
+
+      const userIds = Array.from(new Set([...(enr || []).map((e: any) => e.user_id), ...(prog || []).map((p: any) => p.user_id)]))
+      const courseIds = Array.from(new Set([...(enr || []).map((e: any) => e.course_id)]))
+      const lessonIds = Array.from(new Set((prog || []).map((p: any) => p.lesson_id)))
+      const [{ data: profs }, { data: crsFull }, { data: lesFull }] = await Promise.all([
+        userIds.length ? supabase.from('profiles').select('id, full_name, email').in('id', userIds) : Promise.resolve({ data: [] }),
+        courseIds.length ? supabase.from('courses').select('id, title').in('id', courseIds) : Promise.resolve({ data: [] }),
+        lessonIds.length ? supabase.from('lessons').select('id, title').in('id', lessonIds) : Promise.resolve({ data: [] }),
+      ])
+      const pName: Record<string, string> = {}
+      ;(profs || []).forEach((p: any) => { pName[p.id] = p.full_name || p.email?.split('@')[0] || 'A student' })
+      const cTitle: Record<string, string> = {}
+      ;(crsFull || []).forEach((c: any) => { cTitle[c.id] = c.title })
+      const lTitle: Record<string, string> = {}
+      ;(lesFull || []).forEach((l: any) => { lTitle[l.id] = l.title })
+
+      const items: Activity[] = [
+        ...(enr || []).map((e: any) => ({ type: 'enroll' as const, text: `${pName[e.user_id] || 'A student'} enrolled in ${cTitle[e.course_id] || 'a course'}`, sub: 'New enrollment', at: new Date(e.started_at).getTime() })),
+        ...(prog || []).map((p: any) => ({ type: 'complete' as const, text: `${pName[p.user_id] || 'A student'} completed ${lTitle[p.lesson_id] || 'a lesson'}`, sub: 'Lesson completed', at: new Date(p.completed_at).getTime() })),
+        ...(sess || []).map((s: any) => ({ type: 'class' as const, text: `${s.title}`, sub: `Live class · ${fmtDateTime(s.starts_at)}`, at: new Date(s.starts_at).getTime() })),
+      ].sort((a, b) => b.at - a.at).slice(0, 8)
+      setActivity(items)
       setLoading(false)
     })()
-  }, [checking, user, currentTenant])
+  }, [user, currentTenant])
 
   useEffect(() => { if (!loading) fadeUp('.teach-reveal', 0.07) }, [loading])
 
-  if (authLoading || checking) return <div className="min-h-screen bg-[var(--bg)] grid place-items-center text-[var(--muted-foreground)]">Loading…</div>
-
-  const distinctStudents = new Set(students.map(s => s.name)).size
+  const activityIcon = useMemo(() => ({
+    enroll: <UserPlus className="w-4 h-4" />,
+    complete: <CheckCircle2 className="w-4 h-4" />,
+    class: <Video className="w-4 h-4" />,
+  }), [])
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--foreground)]">
-      <header className="border-b border-[var(--border)] bg-[var(--surface)]">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center gap-3">
-          <GraduationCap className="w-6 h-6 text-[var(--brand)]" />
-          <span className="font-semibold">{currentTenant?.name || 'Teacher'} · Teaching</span>
+    <>
+      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
+        <div>
+          <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-1 teach-reveal">TEACH</div>
+          <h1 className="text-2xl font-bold teach-reveal">Welcome back, {name} 👋</h1>
         </div>
-      </header>
+        <div className="flex gap-2 teach-reveal">
+          <Link href="/teach/courses?new=1" className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition">
+            <Plus className="w-4 h-4" /> New course
+          </Link>
+          <Link href="/teach/live" className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] border border-[var(--border)] text-sm hover:bg-[var(--surface-2)] transition">
+            <Calendar className="w-4 h-4" /> Schedule class
+          </Link>
+        </div>
+      </div>
 
-      <main className="max-w-5xl mx-auto px-6 py-6">
-        <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-1 teach-reveal">TEACH</div>
-        <h1 className="text-2xl font-bold mb-6 teach-reveal">Welcome back, {name} 👋</h1>
+      {loading ? (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">{[...Array(4)].map((_, i) => <div key={i} className="h-16 bg-[var(--surface-2)] rounded-[16px] animate-pulse" />)}</div>
+          <div className="h-64 bg-[var(--surface-2)] rounded-[16px] animate-pulse" />
+          <div className="h-48 bg-[var(--surface-2)] rounded-[16px] animate-pulse" />
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
+            <div className="teach-reveal"><Stat icon={<BookOpen className="w-5 h-5" />} value={stats.courses} label={stats.drafts ? `Published courses · ${stats.drafts} draft${stats.drafts > 1 ? 's' : ''}` : 'Published courses'} /></div>
+            <div className="teach-reveal"><Stat icon={<Users className="w-5 h-5" />} value={stats.students} label="Active students" /></div>
+            <div className="teach-reveal"><Stat icon={<CheckCircle2 className="w-5 h-5" />} value={stats.completions} label="Lesson completions · 14 days" /></div>
+            <div className="teach-reveal"><Stat icon={<Video className="w-5 h-5" />} value={stats.classes} label="Upcoming classes" /></div>
+          </div>
 
-        {loading ? (
-          <div className="grid grid-cols-3 gap-3">{[...Array(3)].map((_, i) => <div key={i} className="h-16 bg-[var(--surface-2)] rounded-[16px] animate-pulse" />)}</div>
-        ) : (
-          <>
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-6 teach-reveal">
-              <Stat icon={<BookOpen className="w-5 h-5" />} value={courses.length} label="Courses" />
-              <Stat icon={<Users className="w-5 h-5" />} value={distinctStudents} label="Students" />
-              <Stat icon={<Video className="w-5 h-5" />} value={sessions.length} label="Upcoming classes" />
+          <div className="grid lg:grid-cols-3 gap-4 mb-6">
+            <div className="card stat-card p-5 lg:col-span-2 teach-reveal">
+              <div className="flex items-center gap-2 mb-1">
+                <Sparkles className="w-4 h-4 text-[var(--brand)]" />
+                <h2 className="font-semibold">Engagement</h2>
+              </div>
+              <p className="text-xs text-[var(--muted-foreground)] mb-4">Lesson completions per day · last 14 days</p>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={chart} margin={{ top: 4, right: 8, left: -18, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="teachFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={brand} stopOpacity={0.25} />
+                        <stop offset="100%" stopColor={brand} stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                    <XAxis dataKey="day" tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} tickLine={false} axisLine={false} interval="preserveStartEnd" minTickGap={24} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} tickLine={false} axisLine={false} />
+                    <Tooltip contentStyle={{ borderRadius: 12, border: '1px solid var(--border)', background: 'var(--surface)', fontSize: 12 }} labelStyle={{ color: 'var(--foreground)', fontWeight: 600 }} cursor={{ stroke: 'var(--border)' }} />
+                    <Area type="monotone" dataKey="count" name="Completions" stroke={brand} strokeWidth={2.5} fill="url(#teachFill)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
             </div>
 
-            <h2 className="font-semibold mb-3 teach-reveal">Your courses</h2>
-            {courses.length === 0 ? (
-              <div className="card p-8 text-center text-[var(--muted-foreground)] teach-reveal mb-8">No published courses in your institute yet.</div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-                {courses.map(c => (
-                  <div key={c.id} className="teach-reveal card p-4">
-                    <div className="w-11 h-11 rounded-[12px] grid place-items-center text-white font-bold mb-3" style={{ background: 'linear-gradient(135deg, var(--brand), var(--accent,#1A1F2E))' }}>{c.title.slice(0, 2).toUpperCase()}</div>
-                    <div className="font-medium line-clamp-2">{c.title}</div>
-                    <div className="text-sm text-[var(--muted-foreground)] mt-2 flex items-center gap-3">
-                      <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {c.students}</span>
-                      <span className="inline-flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" /> {c.lessons} lessons</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {sessions.length > 0 && (
-              <>
-                <h2 className="font-semibold mb-3 teach-reveal">Upcoming live classes</h2>
-                <div className="space-y-3 mb-8">
-                  {sessions.map(s => (
-                    <div key={s.id} className="teach-reveal card p-4 flex items-center gap-4">
-                      <div className="w-11 h-11 rounded-[12px] grid place-items-center bg-[var(--brand)]/10 text-[var(--brand)] flex-none"><Calendar className="w-5 h-5" /></div>
-                      <div className="flex-1 min-w-0"><div className="font-medium truncate">{s.title}</div><div className="text-sm text-[var(--muted-foreground)]">{fmt(s.starts_at)} · {s.duration_min} min</div></div>
-                    </div>
+            <div className="card stat-card p-5 teach-reveal">
+              <h2 className="font-semibold mb-4">Recent activity</h2>
+              {activity.length === 0 ? (
+                <p className="text-sm text-[var(--muted-foreground)]">No activity yet. Share your courses to get started.</p>
+              ) : (
+                <ul className="space-y-3">
+                  {activity.map((a, i) => (
+                    <li key={i} className="flex items-start gap-3">
+                      <div className={`w-8 h-8 rounded-full grid place-items-center flex-none ${a.type === 'enroll' ? 'bg-[var(--info-soft)] text-[var(--info)]' : a.type === 'complete' ? 'bg-[var(--success-soft)] text-[var(--success)]' : 'bg-[var(--brand)]/10 text-[var(--brand)]'}`}>
+                        {activityIcon[a.type]}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-sm leading-snug">{a.text}</div>
+                        <div className="text-xs text-[var(--muted-foreground)]">{a.sub} · {timeAgo(new Date(a.at).toISOString())}</div>
+                      </div>
+                    </li>
                   ))}
-                </div>
-              </>
-            )}
+                </ul>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+    </>
+  )
+}
 
-            <h2 className="font-semibold mb-3 teach-reveal">Your students</h2>
-            {students.length === 0 ? (
-              <div className="card p-8 text-center text-[var(--muted-foreground)] teach-reveal">No students enrolled yet.</div>
-            ) : (
-              <div className="card divide-y divide-[var(--border)] teach-reveal overflow-hidden">
-                {students.map((s, i) => (
-                  <div key={i} className="flex items-center gap-4 p-4">
-                    <div className="w-9 h-9 rounded-full grid place-items-center text-white text-sm font-semibold flex-none" style={{ background: 'linear-gradient(135deg, var(--brand), var(--accent,#1A1F2E))' }}>{s.name.slice(0, 1).toUpperCase()}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-medium truncate">{s.name}</div>
-                      <div className="text-xs text-[var(--muted-foreground)] truncate">{s.course}</div>
-                    </div>
-                    <div className="w-32 flex-none">
-                      <div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden"><div className="h-full bg-[var(--brand)] rounded-full" style={{ width: `${s.pct}%` }} /></div>
-                      <div className="text-xs text-[var(--muted-foreground)] mt-1 text-right">{s.pct}%</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </>
-        )}
-      </main>
-    </div>
+export default function TeachDashboardPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen grid place-items-center text-[var(--muted-foreground)]">Loading…</div>}>
+      <TeachShell active="dashboard"><DashboardInner /></TeachShell>
+    </Suspense>
   )
 }
