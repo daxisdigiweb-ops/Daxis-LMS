@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useState, Suspense } from 'react'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase/client'
-import { useAuth } from '@/lib/auth/AuthProvider'
 import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
 import { AdminShell } from '@/components/admin/AdminShell'
 import InstituteEditorPanel, { TenantRow } from '@/components/admin/institute-editor'
@@ -36,9 +34,7 @@ export default function AdminPage() {
 }
 
 function InstitutesInner() {
-  const router = useRouter()
-  const { user, loading: authLoading } = useAuth()
-  const { isSuper, loading: superLoading } = useSuperAdmin()
+  const { isSuper } = useSuperAdmin()
   const [tenants, setTenants] = useState<TenantRow[]>([])
   const [plans, setPlans] = useState<{ id: string; name: string }[]>([])
   const [counts, setCounts] = useState<Record<string, number>>({})
@@ -47,11 +43,6 @@ function InstitutesInner() {
   const [statusFilter, setStatusFilter] = useState('all')
   const [loading, setLoading] = useState(true)
   const [editor, setEditor] = useState<{ open: boolean; tenant: TenantRow | null }>({ open: false, tenant: null })
-
-  useEffect(() => {
-    if (!authLoading && !user) { router.replace('/auth/sign-in'); return }
-    if (!superLoading && !isSuper) { router.replace('/console'); return }
-  }, [authLoading, user, superLoading, isSuper, router])
 
   const load = useCallback(async () => {
     setLoading(true)

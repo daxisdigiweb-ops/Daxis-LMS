@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
+import { AccountMenu } from '@/components/shared/AccountMenu'
 import { BookOpen, Video, MessageCircle, Award, User } from 'lucide-react'
 
 export const learnNav = [
@@ -54,6 +55,7 @@ export function LearnShell({ active, children }: { active: string; children: Rea
               )
             })}
           </nav>
+          <AccountMenu variant="light" className="mt-auto pt-4" />
         </aside>
         <main className="flex-1 min-w-0 p-6 max-w-5xl">{children}</main>
       </div>

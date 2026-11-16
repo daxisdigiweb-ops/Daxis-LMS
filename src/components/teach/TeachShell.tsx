@@ -8,6 +8,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
+import { AccountMenu } from '@/components/shared/AccountMenu'
 import { GraduationCap, LayoutDashboard, BookOpen, Users, Video, BarChart3 } from 'lucide-react'
 
 export const teachNav = [
@@ -84,7 +85,7 @@ export function TeachShell({ active, children }: { active: string; children: Rea
               )
             })}
           </nav>
-          {user?.email && <div className="mt-auto px-4 pb-4 text-[11px] text-white/40 truncate">{user.email}</div>}
+          <AccountMenu variant="dark" className="mt-auto px-2 pb-3" />
         </aside>
 
         <main className="flex-1 min-w-0 p-4 md:p-6">

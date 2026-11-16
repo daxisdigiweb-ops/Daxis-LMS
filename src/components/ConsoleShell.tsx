@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react'
 import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
+import { AccountMenu } from '@/components/shared/AccountMenu'
 import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package } from 'lucide-react'
 
 const nav = [
@@ -41,7 +42,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   const router = useRouter()
   const { currentTenant } = useTenant()
-  const { user, profile, loading } = useAuth()
+  const { user, loading } = useAuth()
   const isSuperAdmin = useSuperAdmin()
   const [role, setRole] = useState<string>('')
   const [mobileOpen, setMobileOpen] = useState(false)
@@ -168,13 +169,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
             })}
           </nav>
           <div className="mt-auto pt-4 border-t border-white/10">
-            <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[var(--brand)] grid place-items-center text-xs font-bold">{profile?.full_name?.[0] || user?.email?.[0] || 'U'}</div>
-              <div className="text-xs">
-                <div className="font-medium">{profile?.full_name || user?.email || 'User'}</div>
-                <div className="opacity-70">{role || 'Member'}</div>
-              </div>
-            </div>
+            <AccountMenu variant="dark" subtitle={role || 'Member'} />
           </div>
         </aside>
 

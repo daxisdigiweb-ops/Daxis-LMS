@@ -41,14 +41,18 @@ type Draft = {
   owner_email: string
 }
 
+const STATUSES = ['trial', 'active', 'suspended', 'past_due', 'cancelled']
+const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP']
+const PACKS = ['creator', 'exam_prep', 'healthcare', 'language']
+const DEFAULT_PACK = 'exam_prep'
+
+type FieldErrors = Partial<Record<'name' | 'slug' | 'pack', string>>
+
 const empty: Draft = {
-  name: '', slug: '', status: 'trial', pack: '', plan_id: '', currency: 'INR',
+  name: '', slug: '', status: 'trial', pack: DEFAULT_PACK, plan_id: '', currency: 'INR',
   locale: 'en-IN', timezone: 'Asia/Kolkata', primary: '#D93C3C', accent: '#1A1F2E',
   logo_url: '', favicon: '', custom_domain: '', trial_ends_at: '', owner_email: '',
 }
-
-const STATUSES = ['trial', 'active', 'suspended', 'past_due', 'cancelled']
-const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP']
 
 export default function InstituteEditorPanel({
   open, onOpenChange, tenant, onSaved,
@@ -62,12 +66,14 @@ export default function InstituteEditorPanel({
   const [plans, setPlans] = useState<{ id: string; name: string }[]>([])
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [showMore, setShowMore] = useState(false)
   const [slugEdited, setSlugEdited] = useState(false)
 
   useEffect(() => {
     if (!open) return
     setError('')
+    setFieldErrors({})
     setShowMore(false)
     setSlugEdited(false)
     supabase.from('plans').select('id, name, is_public').order('created_at', { ascending: true }).then(({ data }) => {
@@ -79,7 +85,7 @@ export default function InstituteEditorPanel({
         name: tenant.name || '',
         slug: tenant.slug || '',
         status: tenant.status || 'trial',
-        pack: tenant.pack || '',
+        pack: tenant.pack || DEFAULT_PACK,
         plan_id: tenant.plan_id || '',
         currency: tenant.currency || 'INR',
         locale: tenant.locale || 'en-IN',
@@ -97,7 +103,12 @@ export default function InstituteEditorPanel({
     }
   }, [open, tenant])
 
-  const set = (k: keyof Draft, v: string) => setForm(f => ({ ...f, [k]: v }))
+  const set = (k: keyof Draft, v: string) => {
+    setForm(f => ({ ...f, [k]: v }))
+    setFieldErrors(fe => { const n = { ...fe }; delete n[k as 'name' | 'slug' | 'pack']; return n })
+  }
+
+  const packOptions = form.pack && !PACKS.includes(form.pack) ? [...PACKS, form.pack] : PACKS
 
   const checkSlugTaken = async (slug: string, selfId?: string) => {
     const { data } = await supabase.from('tenants').select('id, slug').eq('slug', slug)
@@ -121,9 +132,12 @@ export default function InstituteEditorPanel({
 
   const save = async () => {
     setError('')
-    if (!form.name.trim()) { setError('Institute name is required.'); return }
-    const slug = slugify(form.slug || form.name)
-    if (!slug) { setError('Slug is required.'); return }
+    const errs: FieldErrors = {}
+    if (!form.name.trim()) errs.name = 'Institute name is required.'
+    if (!form.slug.trim()) errs.slug = 'Slug is required.'
+    if (!form.pack) errs.pack = 'Pack is required.'
+    if (Object.keys(errs).length) { setFieldErrors(errs); return }
+    const slug = slugify(form.slug)
     setSaving(true)
     try {
       if (tenant) {
@@ -224,11 +238,12 @@ export default function InstituteEditorPanel({
             <div>
               <label className={labelCls}>Institute name *</label>
               <input className={inputCls} value={form.name} onChange={e => { set('name', e.target.value); if (!slugEdited) setForm(f => ({ ...f, name: e.target.value, slug: slugify(e.target.value) })) }} placeholder="e.g. Axon Physics Academy" />
+              {fieldErrors.name && <p className="text-xs text-[var(--danger)] mt-1">{fieldErrors.name}</p>}
             </div>
             <div>
               <label className={labelCls}>Slug *</label>
               <input className={inputCls} value={form.slug} onChange={e => { set('slug', e.target.value); setSlugEdited(true) }} placeholder="axon-physics" />
-              <p className="text-xs text-[var(--muted-foreground)] mt-1.5">Storefront lives at /store/{form.slug || 'slug'}</p>
+              {fieldErrors.slug ? <p className="text-xs text-[var(--danger)] mt-1">{fieldErrors.slug}</p> : <p className="text-xs text-[var(--muted-foreground)] mt-1.5">Storefront lives at /store/{form.slug || 'slug'}</p>}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -239,11 +254,11 @@ export default function InstituteEditorPanel({
                 </select>
               </div>
               <div>
-                <label className={labelCls}>Pack</label>
-                <input className={inputCls} value={form.pack} onChange={e => set('pack', e.target.value)} placeholder="e.g. starter" list="admin-pack-options" />
-                <datalist id="admin-pack-options">
-                  <option value="starter" /><option value="creator" /><option value="growth" />
-                </datalist>
+                <label className={labelCls}>Pack *</label>
+                <select className={inputCls} value={form.pack} onChange={e => set('pack', e.target.value)}>
+                  {packOptions.map(p => <option key={p} value={p}>{p.replace(/_/g, ' ')}</option>)}
+                </select>
+                {fieldErrors.pack && <p className="text-xs text-[var(--danger)] mt-1">{fieldErrors.pack}</p>}
               </div>
             </div>
 
