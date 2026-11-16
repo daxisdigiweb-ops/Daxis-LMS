@@ -1,138 +1,131 @@
 'use client'
 
-import { useEffect, useRef, useState, Suspense } from 'react'
+import { useCallback, useEffect, useMemo, useState, Suspense } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
-import { StatCard } from '@/components/shared/StatCard'
-import { slidePill } from '@/lib/motion'
-import { Building2, CreditCard, Settings, Menu } from 'lucide-react'
-
-const nav = [
-  { href:'/admin', label:'Institutes' },
-  { href:'#', label:'Plans', disabled:true },
-  { href:'#', label:'Settings', disabled:true },
-]
+import { AdminShell } from '@/components/admin/AdminShell'
+import InstituteEditorPanel, { TenantRow } from '@/components/admin/institute-editor'
+import { Stat, PageHeader, TenantStatusBadge, ConfirmButton, fmtDate } from '@/components/admin/bits'
+import { fadeUp } from '@/lib/motion'
+import { Building2, CheckCircle2, CreditCard, Users, Plus, ExternalLink, Pencil, Ban, RotateCcw } from 'lucide-react'
 
 function SkeletonAdmin() {
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--foreground)]">
-      <div className="flex">
-        <div className="w-64 border-r border-[var(--border)] bg-[var(--surface)] h-screen p-4">
-          <div className="h-6 w-24 bg-[var(--surface-2)] rounded animate-pulse mb-6"/>
-          <div className="space-y-3">
-            {[...Array(3)].map((_,i)=><div key={i} className="h-10 bg-[var(--surface-2)] rounded animate-pulse"/>)}
-          </div>
-        </div>
-        <div className="flex-1 p-6 space-y-6">
-          <div className="h-8 w-48 bg-[var(--surface-2)] rounded animate-pulse"/>
-          <div className="grid grid-cols-4 gap-4">
-            {[...Array(4)].map((_,i)=><div key={i} className="h-28 bg-[var(--surface-2)] rounded-[16px] animate-pulse"/>)}
-          </div>
-          <div className="h-96 bg-[var(--surface-2)] rounded-[16px] animate-pulse"/>
-        </div>
+    <div className="space-y-6">
+      <div className="h-16 w-72 bg-[var(--surface-2)] rounded-[16px] animate-pulse" />
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        {[...Array(4)].map((_, i) => <div key={i} className="h-[72px] bg-[var(--surface-2)] rounded-[16px] animate-pulse" />)}
       </div>
+      <div className="h-96 bg-[var(--surface-2)] rounded-[16px] animate-pulse" />
     </div>
   )
 }
 
 export default function AdminPage() {
   return (
-    <Suspense fallback={<SkeletonAdmin/>}>
-      <AdminInner/>
-    </Suspense>
+    <AdminShell active="institutes">
+      <Suspense fallback={<SkeletonAdmin />}>
+        <InstitutesInner />
+      </Suspense>
+    </AdminShell>
   )
 }
 
-function AdminInner() {
+function InstitutesInner() {
   const router = useRouter()
   const { user, loading: authLoading } = useAuth()
   const { isSuper, loading: superLoading } = useSuperAdmin()
-  const [tenants, setTenants] = useState<any[]>([])
-  const [stats, setStats] = useState({ institutes:0, active:0, plans:0, students:0 })
+  const [tenants, setTenants] = useState<TenantRow[]>([])
+  const [plans, setPlans] = useState<{ id: string; name: string }[]>([])
+  const [counts, setCounts] = useState<Record<string, number>>({})
+  const [stats, setStats] = useState({ institutes: 0, active: 0, plans: 0, students: 0 })
   const [search, setSearch] = useState('')
-  const [statusFilter, setStatusFilter] = useState<string>('all')
+  const [statusFilter, setStatusFilter] = useState('all')
   const [loading, setLoading] = useState(true)
+  const [editor, setEditor] = useState<{ open: boolean; tenant: TenantRow | null }>({ open: false, tenant: null })
 
-  const navRef = useRef<HTMLDivElement>(null)
-  const pillRef = useRef<HTMLDivElement>(null)
-
-  useEffect(()=>{
+  useEffect(() => {
     if (!authLoading && !user) { router.replace('/auth/sign-in'); return }
     if (!superLoading && !isSuper) { router.replace('/console'); return }
   }, [authLoading, user, superLoading, isSuper, router])
 
-  useEffect(()=>{
-    if (!isSuper) return
-    const fetchData = async () => {
-      setLoading(true)
-      const [{ count: inst }, { count: active }, { count: plans }, { count: students }] = await Promise.all([
-        supabase.from('tenants').select('*', { count:'exact', head:true }),
-        supabase.from('tenants').select('*', { count:'exact', head:true }).eq('status','active'),
-        supabase.from('plans').select('*', { count:'exact', head:true }),
-        supabase.from('memberships').select('*', { count:'exact', head:true }).eq('role','student').eq('is_active', true)
-      ])
-      setStats({ institutes: inst||0, active: active||0, plans: plans||0, students: students||0 })
-      const { data } = await supabase.from('tenants').select('*').order('created_at', { ascending:false })
-      setTenants(data||[])
-      setLoading(false)
-    }
-    fetchData()
-  }, [isSuper])
-
-  useEffect(()=>{
-    const active = navRef.current?.querySelector('a[href="/admin"]') as HTMLElement | null
-    if (pillRef.current && active) slidePill(pillRef.current, active)
+  const load = useCallback(async () => {
+    setLoading(true)
+    const [inst, act, pls, studs, tenantRows, planRows] = await Promise.all([
+      supabase.from('tenants').select('id', { count: 'exact', head: true }),
+      supabase.from('tenants').select('id', { count: 'exact', head: true }).eq('status', 'active'),
+      supabase.from('plans').select('id', { count: 'exact', head: true }),
+      supabase.from('memberships').select('id', { count: 'exact', head: true }).eq('role', 'student').eq('is_active', true),
+      supabase.from('tenants').select('*').order('created_at', { ascending: false }),
+      supabase.from('plans').select('id, name').order('created_at', { ascending: true }),
+    ])
+    setStats({ institutes: inst.count || 0, active: act.count || 0, plans: pls.count || 0, students: studs.count || 0 })
+    const rows = (tenantRows.data || []) as TenantRow[]
+    setTenants(rows)
+    setPlans((planRows.data || []) as { id: string; name: string }[])
+    const entries = await Promise.all(rows.map(async t => {
+      const { count } = await supabase.from('memberships').select('id', { count: 'exact', head: true }).eq('tenant_id', t.id).eq('is_active', true)
+      return [t.id, count || 0] as const
+    }))
+    setCounts(Object.fromEntries(entries))
+    setLoading(false)
   }, [])
 
-  if (authLoading || superLoading || loading) return <SkeletonAdmin/>
+  useEffect(() => { if (isSuper) load() }, [isSuper, load])
 
-  const filtered = tenants.filter(t=>{
-    const matchesSearch = !search || t.name.toLowerCase().includes(search.toLowerCase()) || t.slug.toLowerCase().includes(search.toLowerCase())
-    const matchesStatus = statusFilter==='all' || t.status===statusFilter
+  useEffect(() => { if (!loading) fadeUp('.inst-row', 0.04) }, [loading, search, statusFilter])
+
+  const filtered = useMemo(() => tenants.filter(t => {
+    const q = search.toLowerCase()
+    const matchesSearch = !q || t.name.toLowerCase().includes(q) || t.slug.toLowerCase().includes(q)
+    const matchesStatus = statusFilter === 'all' || t.status === statusFilter
     return matchesSearch && matchesStatus
-  })
+  }), [tenants, search, statusFilter])
 
-  const statusBadge = (status:string) => {
-    const map:any = {
-      active:'bg-[var(--success-soft)] text-[var(--success)]',
-      trial:'bg-[var(--info-soft)] text-[var(--info)]',
-      suspended:'bg-[var(--warning-soft)] text-[var(--warning)]',
-      past_due:'bg-[var(--warning-soft)] text-[var(--warning)]',
-      cancelled:'bg-[var(--muted)] text-[var(--foreground)]'
-    }
-    return map[status] || 'bg-[var(--surface-2)] text-[var(--muted)]'
+  const planName = (id: string | null) => plans.find(p => p.id === id)?.name || id || '—'
+
+  const setStatus = async (t: TenantRow, status: string) => {
+    const { error } = await supabase.from('tenants').update({ status }).eq('id', t.id)
+    if (error) { toast.error(error.message); return }
+    setTenants(rows => rows.map(r => (r.id === t.id ? { ...r, status } : r)))
+    setStats(s => ({ ...s, active: s.active + (status === 'active' ? 1 : 0) - (t.status === 'active' ? 1 : 0) }))
+    toast.success(status === 'suspended' ? `${t.name} suspended` : `${t.name} activated`)
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--foreground)]">
-      <div className="flex">
-        <aside className="w-64 border-r border-[var(--border)] bg-[var(--surface)] hidden md:flex flex-col p-4">
-          <div className="text-sm font-semibold mb-4">Super Admin</div>
-          <div ref={navRef} className="relative">
-            <div ref={pillRef} className="absolute left-0 top-0 h-10 bg-[var(--surface-2)] rounded-[12px] transition-all duration-300"/>
-            {nav.map(n=>(
-              <a key={n.label} href={n.href} className={`flex items-center gap-2 px-3 py-2 rounded-[12px] text-sm ${n.disabled?'opacity-50 pointer-events-none':''}`}>{n.label}</a>
-            ))}
-          </div>
-        </aside>
-        <main className="flex-1 p-6">
-          <div className="text-[11px] uppercase tracking-wide text-[var(--muted)] mb-1">PLATFORM</div>
-          <h1 className="text-2xl font-bold mb-1">Super admin</h1>
-          <p className="text-[var(--muted)] text-sm mb-6">A clear view of the institutes on your platform.</p>
+    <div>
+      {loading ? (
+        <SkeletonAdmin />
+      ) : (
+        <div className="space-y-6">
+          <PageHeader
+            title="Institutes"
+            subtitle="Every institute on your D-Axis platform."
+            actions={
+              <button
+                onClick={() => setEditor({ open: true, tenant: null })}
+                className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition"
+              >
+                <Plus className="w-4 h-4" /> New Institute
+              </button>
+            }
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <StatCard label="Institutes" value={stats.institutes} />
-            <StatCard label="Active institutes" value={stats.active} />
-            <StatCard label="Plans" value={stats.plans} />
-            <StatCard label="Total students" value={stats.students} />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <Stat icon={<Building2 className="w-5 h-5" />} value={stats.institutes} label="Institutes" />
+            <Stat icon={<CheckCircle2 className="w-5 h-5" />} value={stats.active} label="Active institutes" />
+            <Stat icon={<CreditCard className="w-5 h-5" />} value={stats.plans} label="Plans" />
+            <Stat icon={<Users className="w-5 h-5" />} value={stats.students} label="Total students" />
           </div>
 
           <div className="card p-4">
             <div className="flex gap-3 mb-4">
-              <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search institutes..." className="flex-1 h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)]"/>
-              <select value={statusFilter} onChange={e=>setStatusFilter(e.target.value)} className="h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)]">
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search institutes…" className="flex-1 h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)] text-sm focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/30" />
+              <select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="h-11 border border-[var(--border)] rounded-[12px] px-3 bg-[var(--surface)] text-sm">
                 <option value="all">All status</option>
                 <option value="active">active</option>
                 <option value="trial">trial</option>
@@ -143,27 +136,87 @@ function AdminInner() {
             </div>
             <div className="overflow-auto">
               <table className="w-full text-sm">
-                <thead className="text-[var(--muted)]">
-                  <tr><th className="text-left p-2">Name</th><th className="text-left p-2">Slug</th><th className="text-left p-2">Pack</th><th className="text-left p-2">Plan</th><th className="text-left p-2">Status</th><th className="text-left p-2">Created</th></tr>
+                <thead className="text-[var(--muted-foreground)] text-xs uppercase tracking-wide">
+                  <tr>
+                    <th className="text-left p-2 font-medium">Institute</th>
+                    <th className="text-left p-2 font-medium">Status</th>
+                    <th className="text-left p-2 font-medium">Plan</th>
+                    <th className="text-left p-2 font-medium">Members</th>
+                    <th className="text-left p-2 font-medium">Created</th>
+                    <th className="text-right p-2 font-medium">Actions</th>
+                  </tr>
                 </thead>
                 <tbody>
-                  {filtered.map(t=>(
-                    <tr key={t.id} className="border-t border-[var(--border)]">
-                      <td className="p-2">{t.name}</td>
-                      <td className="p-2">{t.slug}</td>
-                      <td className="p-2">{t.pack||'-'}</td>
-                      <td className="p-2">{t.plan_id||'-'}</td>
-                      <td className="p-2"><span className={`text-xs px-2 py-1 rounded-full ${statusBadge(t.status)}`}>{t.status}</span></td>
-                      <td className="p-2">{new Date(t.created_at).toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' })}</td>
+                  {filtered.map(t => (
+                    <tr key={t.id} className="border-t border-[var(--border)] inst-row hover:bg-[var(--surface-2)]/60 transition">
+                      <td className="p-2">
+                        <Link href={`/admin/institutes/${t.id}`} className="font-medium hover:text-[var(--brand)] transition">{t.name}</Link>
+                        <div className="text-xs text-[var(--muted-foreground)]">/{t.slug}</div>
+                      </td>
+                      <td className="p-2"><TenantStatusBadge status={t.status} /></td>
+                      <td className="p-2">{planName(t.plan_id)}</td>
+                      <td className="p-2">{counts[t.id] ?? '…'}</td>
+                      <td className="p-2 whitespace-nowrap">{fmtDate(t.created_at)}</td>
+                      <td className="p-2">
+                        <div className="flex justify-end gap-1.5">
+                          <a
+                            href={`/store/${t.slug}`}
+                            target="_blank"
+                            rel="noreferrer"
+                            title="Open storefront"
+                            className="h-8 w-8 grid place-items-center rounded-[10px] border border-[var(--border)] hover:bg-[var(--surface-2)] transition"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" />
+                          </a>
+                          <button
+                            onClick={() => setEditor({ open: true, tenant: t })}
+                            title="Edit institute"
+                            className="h-8 w-8 grid place-items-center rounded-[10px] border border-[var(--border)] hover:bg-[var(--surface-2)] transition"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          {t.status === 'suspended' ? (
+                            <button
+                              onClick={() => setStatus(t, 'active')}
+                              title="Activate"
+                              className="h-8 w-8 grid place-items-center rounded-[10px] border border-[var(--border)] text-emerald-600 hover:bg-emerald-50 transition"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" />
+                            </button>
+                          ) : (
+                            <ConfirmButton
+                              title={`Suspend ${t.name}?`}
+                              description="The institute will lose access until reactivated."
+                              confirmLabel="Suspend"
+                              onConfirm={() => setStatus(t, 'suspended')}
+                            >
+                              <button title="Suspend" className="h-8 w-8 grid place-items-center rounded-[10px] border border-[var(--border)] text-[var(--danger)] hover:bg-[var(--danger-bg)] transition">
+                                <Ban className="w-3.5 h-3.5" />
+                              </button>
+                            </ConfirmButton>
+                          )}
+                        </div>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-              {filtered.length===0 && <div className="p-8 text-center text-[var(--muted)]">No institutes found.</div>}
+              {filtered.length === 0 && (
+                <div className="p-10 text-center">
+                  <p className="text-[var(--muted-foreground)]">No institutes match your filters.</p>
+                </div>
+              )}
             </div>
           </div>
-        </main>
-      </div>
+        </div>
+      )}
+
+      <InstituteEditorPanel
+        open={editor.open}
+        tenant={editor.tenant}
+        onOpenChange={v => setEditor(s => ({ ...s, open: v }))}
+        onSaved={load}
+      />
     </div>
   )
 }
