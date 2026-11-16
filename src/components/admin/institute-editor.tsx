@@ -43,7 +43,7 @@ type Draft = {
 
 const STATUSES = ['trial', 'active', 'suspended', 'past_due', 'cancelled']
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP']
-const PACKS = ['creator', 'exam_prep', 'healthcare', 'language']
+const PACKS = ['corporate', 'creator', 'exam_prep', 'healthcare', 'language']
 const DEFAULT_PACK = 'exam_prep'
 
 type FieldErrors = Partial<Record<'name' | 'slug' | 'pack', string>>
