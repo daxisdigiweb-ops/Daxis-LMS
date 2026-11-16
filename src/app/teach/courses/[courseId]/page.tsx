@@ -8,14 +8,14 @@ import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { TeachShell } from '@/components/teach/TeachShell'
-import CourseModal from '@/components/teach/course-modal'
+import CourseEditorPanel from '@/components/teach/course-editor'
 import LessonModal from '@/components/teach/lesson-modal'
-import { StatusBadge, fmtPrice, inputCls, labelCls, ConfirmButton } from '@/components/teach/bits'
+import { StatusBadge, fmtPrice, inputCls, labelCls, ConfirmButton, PageHeader } from '@/components/teach/bits'
 import { fadeUp } from '@/lib/motion'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import {
   ArrowLeft, ArrowDown, ArrowUp, AlignLeft, BookOpen, FileText, FolderPlus, Pencil,
-  PencilLine, PlayCircle, Plus, Rocket, RotateCcw, Trash2, Users,
+  PencilLine, PlayCircle, Plus, Rocket, RotateCcw, Trash2,
 } from 'lucide-react'
 
 type Course = {
@@ -175,30 +175,28 @@ function DetailInner() {
         <ArrowLeft className="w-4 h-4" /> Courses
       </Link>
 
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-2xl font-bold truncate">{course.title}</h1>
-            <StatusBadge status={course.status} />
-          </div>
-          <div className="text-sm text-[var(--muted-foreground)] flex items-center gap-3 flex-wrap">
-            {course.subtitle && <span className="truncate">{course.subtitle}</span>}
-            <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" /> {students} students</span>
-            <span className="font-medium text-[var(--foreground)]">{fmtPrice(course.is_free ? 0 : course.price_minor, course.currency)}</span>
-            {course.language && <span>{course.language}</span>}
-          </div>
-        </div>
-        <div className="flex gap-2">
-          <button onClick={() => setCourseModal(true)} className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] border border-[var(--border)] text-sm hover:bg-[var(--surface-2)] transition">
-            <Pencil className="w-4 h-4" /> Edit details
-          </button>
-          <button onClick={togglePublish} disabled={busy} className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-60">
-            {course.status === 'published' ? <><RotateCcw className="w-4 h-4" /> Unpublish</> : <><Rocket className="w-4 h-4" /> Publish</>}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title={course.title}
+        subtitle={[
+          course.subtitle,
+          `${students} student${students === 1 ? '' : 's'}`,
+          fmtPrice(course.is_free ? 0 : course.price_minor, course.currency),
+          course.language,
+        ].filter(Boolean).join('  ·  ')}
+        actions={
+          <>
+            <span className="inline-flex items-center h-10"><StatusBadge status={course.status} /></span>
+            <button onClick={() => setCourseModal(true)} className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] border border-[var(--border)] text-sm hover:bg-[var(--surface-2)] transition">
+              <Pencil className="w-4 h-4" /> Edit details
+            </button>
+            <button onClick={togglePublish} disabled={busy} className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] text-white text-sm font-medium hover:opacity-90 transition disabled:opacity-60" style={{ background: course.status === 'published' ? 'var(--accent,#1A1F2E)' : 'var(--brand,#D93C3C)' }}>
+              {course.status === 'published' ? <><RotateCcw className="w-4 h-4" /> Unpublish</> : <><Rocket className="w-4 h-4" /> Publish</>}
+            </button>
+          </>
+        }
+      />
 
-      <CourseModal open={courseModal} onOpenChange={setCourseModal} tenantId={course.tenant_id} course={course} onSaved={load} />
+      <CourseEditorPanel open={courseModal} onOpenChange={setCourseModal} tenantId={course.tenant_id} course={course} showLessons={false} onSaved={load} />
       <LessonModal
         open={lessonModal.open}
         onOpenChange={v => setLessonModal(s => ({ ...s, open: v }))}

@@ -54,23 +54,21 @@ export function TeachShell({ active, children }: { active: string; children: Rea
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--foreground)]">
-      <header className="border-b border-[var(--border)] bg-[var(--surface)] sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center gap-3">
-          <GraduationCap className="w-6 h-6 text-[var(--brand)]" />
-          <span className="font-semibold truncate">{currentTenant?.name || 'Teaching'} · Teaching</span>
-          {user?.email && <span className="ml-auto text-xs text-[var(--muted-foreground)] truncate max-w-[220px] hidden sm:block">{user.email}</span>}
-        </div>
-        <nav className="md:hidden flex gap-1 overflow-x-auto px-4 pb-2">
-          {teachNav.map(n => (
-            <Link key={n.key} href={n.href} className={`flex-none px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${n.key === active ? 'bg-[var(--brand)]/10 text-[var(--brand)] font-medium' : 'text-[var(--muted-foreground)]'}`}>{n.label}</Link>
-          ))}
-        </nav>
-      </header>
-
       <div className="max-w-6xl mx-auto flex">
-        <aside className="w-56 border-r border-[var(--border)] hidden md:flex flex-col py-6 pr-2 shrink-0">
-          <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-3 px-3">Teach</div>
-          <nav className="space-y-1">
+        <aside
+          className="w-64 hidden md:flex flex-col shrink-0 sticky top-0 h-screen rounded-[16px] my-4 ml-4 mr-2 overflow-hidden"
+          style={{ background: 'var(--accent,#1A1F2E)' }}
+        >
+          <div className="flex items-center gap-2.5 px-4 py-5">
+            <div className="w-9 h-9 rounded-[12px] grid place-items-center text-white flex-none" style={{ background: 'var(--brand,#D93C3C)' }}>
+              <GraduationCap className="w-5 h-5" />
+            </div>
+            <div className="min-w-0">
+              <div className="text-white font-semibold text-sm leading-tight">Teach</div>
+              <div className="text-white/50 text-xs truncate">{currentTenant?.name || 'Institute'}</div>
+            </div>
+          </div>
+          <nav className="px-3 space-y-1 mt-2">
             {teachNav.map(n => {
               const Icon = n.icon
               const isActive = n.key === active
@@ -78,15 +76,39 @@ export function TeachShell({ active, children }: { active: string; children: Rea
                 <Link
                   key={n.key}
                   href={n.href}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-[12px] text-sm transition ${isActive ? 'bg-[var(--brand)]/10 text-[var(--brand)] font-medium' : 'text-[var(--foreground)] hover:bg-[var(--surface-2)]'}`}
+                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-[12px] text-sm transition ${isActive ? 'text-white font-medium' : 'text-white/60 hover:text-white hover:bg-white/5'}`}
+                  style={isActive ? { background: 'var(--brand,#D93C3C)' } : undefined}
                 >
                   <Icon className="w-4 h-4" /> {n.label}
                 </Link>
               )
             })}
           </nav>
+          {user?.email && <div className="mt-auto px-4 pb-4 text-[11px] text-white/40 truncate">{user.email}</div>}
         </aside>
-        <main className="flex-1 min-w-0 p-4 md:p-6">{children}</main>
+
+        <main className="flex-1 min-w-0 p-4 md:p-6">
+          <div className="md:hidden flex items-center gap-2 mb-4">
+            <div className="w-8 h-8 rounded-[10px] grid place-items-center text-white" style={{ background: 'var(--brand,#D93C3C)' }}>
+              <GraduationCap className="w-4 h-4" />
+            </div>
+            <span className="font-semibold text-sm">Teach</span>
+            <span className="text-xs text-[var(--muted-foreground)] truncate">{currentTenant?.name}</span>
+          </div>
+          <nav className="md:hidden flex gap-1.5 overflow-x-auto mb-4 -mx-1 px-1">
+            {teachNav.map(n => (
+              <Link
+                key={n.key}
+                href={n.href}
+                className={`flex-none px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${n.key === active ? 'text-white font-medium' : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted-foreground)]'}`}
+                style={n.key === active ? { background: 'var(--brand,#D93C3C)' } : undefined}
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          {children}
+        </main>
       </div>
     </div>
   )

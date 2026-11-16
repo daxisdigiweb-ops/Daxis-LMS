@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { TeachShell } from '@/components/teach/TeachShell'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
+import { PageHeader, NewCourseButton, ScheduleClassButton } from '@/components/teach/bits'
 import { fadeUp } from '@/lib/motion'
 import { Users, Search, CheckCircle2, Circle } from 'lucide-react'
 
@@ -94,10 +95,11 @@ function StudentsInner() {
 
   return (
     <>
-      <div className="mb-6">
-        <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-1 teach-reveal">ROSTER</div>
-        <h1 className="text-2xl font-bold teach-reveal">Students</h1>
-      </div>
+      <PageHeader
+        title="Students"
+        subtitle="Track every learner's progress across your courses."
+        actions={<><NewCourseButton href="/teach/courses?new=1" /><ScheduleClassButton href="/teach/live" /></>}
+      />
 
       {students.length > 0 && (
         <div className="relative mb-4 teach-reveal">

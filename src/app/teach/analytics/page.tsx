@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { TeachShell } from '@/components/teach/TeachShell'
-import { Stat } from '@/components/teach/bits'
+import { Stat, PageHeader, NewCourseButton, ScheduleClassButton } from '@/components/teach/bits'
 import { fadeUp } from '@/lib/motion'
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { Users, CheckCircle2, TrendingUp, CalendarClock, BarChart3 } from 'lucide-react'
@@ -83,10 +83,11 @@ function AnalyticsInner() {
 
   return (
     <>
-      <div className="mb-6">
-        <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-1 teach-reveal">INSIGHTS</div>
-        <h1 className="text-2xl font-bold teach-reveal">Analytics</h1>
-      </div>
+      <PageHeader
+        title="Analytics"
+        subtitle="Engagement and completion insights across your institute."
+        actions={<><NewCourseButton href="/teach/courses?new=1" /><ScheduleClassButton href="/teach/live" /></>}
+      />
 
       {loading ? (
         <div className="space-y-4">

@@ -8,8 +8,8 @@ import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { TeachShell } from '@/components/teach/TeachShell'
-import CourseModal from '@/components/teach/course-modal'
-import { StatusBadge, fmtPrice, inputCls } from '@/components/teach/bits'
+import CourseEditorPanel from '@/components/teach/course-editor'
+import { StatusBadge, fmtPrice, inputCls, PageHeader, NewCourseButton, ScheduleClassButton } from '@/components/teach/bits'
 import { fadeUp } from '@/lib/motion'
 import { BookOpen, Users, Plus, Pencil, Rocket, RotateCcw, Search } from 'lucide-react'
 
@@ -32,31 +32,41 @@ function CoursesInner() {
   const { currentTenant } = useTenant()
   const search = useSearchParams()
   const [courses, setCourses] = useState<Course[]>([])
-  const [counts, setCounts] = useState<Record<string, { students: number; lessons: number }>>({})
+  const [counts, setCounts] = useState<Record<string, { students: number; lessons: number; avg: number }>>({})
   const [loading, setLoading] = useState(true)
-  const [modalOpen, setModalOpen] = useState(false)
+  const [editorOpen, setEditorOpen] = useState(false)
   const [editing, setEditing] = useState<Course | null>(null)
   const [toggling, setToggling] = useState('')
   const [q, setQ] = useState('')
 
   useEffect(() => {
-    if (search.get('new') === '1') setModalOpen(true)
+    if (search.get('new') === '1') setEditorOpen(true)
   }, [search])
 
   const load = async () => {
     if (!user || !currentTenant) return
     const tid = currentTenant.id
-    const [{ data: crs }, { data: enr }, { data: les }] = await Promise.all([
+    const [{ data: crs }, { data: enr }, { data: les }, { data: prog }] = await Promise.all([
       supabase.from('courses').select('id, title, subtitle, description, thumbnail_url, status, price_minor, is_free, currency, language, created_at').eq('tenant_id', tid).order('created_at', { ascending: false }),
-      supabase.from('enrollments').select('course_id').eq('tenant_id', tid).eq('status', 'active'),
+      supabase.from('enrollments').select('course_id, user_id').eq('tenant_id', tid).eq('status', 'active'),
       supabase.from('lessons').select('id, course_id').eq('tenant_id', tid),
+      supabase.from('lesson_progress').select('user_id, lesson_id').eq('tenant_id', tid).not('completed_at', 'is', null),
     ])
-    const enrBy: Record<string, number> = {}
-    ;(enr || []).forEach((e: any) => { enrBy[e.course_id] = (enrBy[e.course_id] || 0) + 1 })
-    const lesBy: Record<string, number> = {}
-    ;(les || []).forEach((l: any) => { lesBy[l.course_id] = (lesBy[l.course_id] || 0) + 1 })
-    const c: Record<string, { students: number; lessons: number }> = {}
-    ;(crs || []).forEach((r: any) => { c[r.id] = { students: enrBy[r.id] || 0, lessons: lesBy[r.id] || 0 } })
+    const doneByUser: Record<string, Set<string>> = {}
+    ;(prog || []).forEach((p: any) => { (doneByUser[p.user_id] ||= new Set()).add(p.lesson_id) })
+    const lesBy: Record<string, string[]> = {}
+    ;(les || []).forEach((l: any) => { (lesBy[l.course_id] ||= []).push(l.id) })
+    const c: Record<string, { students: number; lessons: number; avg: number }> = {}
+    ;(crs || []).forEach((r: any) => {
+      const enrolled = (enr || []).filter((e: any) => e.course_id === r.id)
+      const ls = lesBy[r.id] || []
+      let sum = 0
+      enrolled.forEach((e: any) => {
+        const done = (doneByUser[e.user_id] || new Set())
+        sum += ls.length ? ls.filter(id => done.has(id)).length / ls.length : 0
+      })
+      c[r.id] = { students: enrolled.length, lessons: ls.length, avg: enrolled.length && ls.length ? Math.round((sum / enrolled.length) * 100) : 0 }
+    })
     setCourses((crs as Course[]) || [])
     setCounts(c)
     setLoading(false)
@@ -83,18 +93,11 @@ function CoursesInner() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
-        <div>
-          <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-1 teach-reveal">CATALOGUE</div>
-          <h1 className="text-2xl font-bold teach-reveal">Courses</h1>
-        </div>
-        <button
-          onClick={() => { setEditing(null); setModalOpen(true) }}
-          className="teach-reveal inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition"
-        >
-          <Plus className="w-4 h-4" /> New course
-        </button>
-      </div>
+      <PageHeader
+        title="Courses"
+        subtitle="Manage your institute's catalogue — create courses, build curricula and publish."
+        actions={<><NewCourseButton onClick={() => { setEditing(null); setEditorOpen(true) }} /><ScheduleClassButton href="/teach/live" /></>}
+      />
 
       {courses.length > 0 && (
         <div className="relative mb-4 teach-reveal">
@@ -103,7 +106,7 @@ function CoursesInner() {
         </div>
       )}
 
-      {currentTenant && <CourseModal open={modalOpen} onOpenChange={setModalOpen} tenantId={currentTenant.id} course={editing} onSaved={load} />}
+      {currentTenant && <CourseEditorPanel open={editorOpen} onOpenChange={setEditorOpen} tenantId={currentTenant.id} course={editing} onSaved={load} />}
 
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -114,7 +117,7 @@ function CoursesInner() {
           <BookOpen className="w-10 h-10 text-[var(--muted-foreground)] mx-auto mb-3" />
           <h2 className="font-semibold mb-1">No courses yet</h2>
           <p className="text-sm text-[var(--muted-foreground)] mb-5">Create your first course, add sections and lessons, then publish it.</p>
-          <button onClick={() => { setEditing(null); setModalOpen(true) }} className="inline-flex items-center gap-2 h-10 px-5 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium">
+          <button onClick={() => { setEditing(null); setEditorOpen(true) }} className="inline-flex items-center gap-2 h-10 px-5 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium">
             <Plus className="w-4 h-4" /> New course
           </button>
         </div>
@@ -138,12 +141,18 @@ function CoursesInner() {
                 <span className="inline-flex items-center gap-1"><BookOpen className="w-3.5 h-3.5" /> {counts[c.id]?.lessons || 0} lessons</span>
                 <span className="font-medium text-[var(--foreground)]">{fmtPrice(c.is_free ? 0 : c.price_minor, c.currency)}</span>
               </div>
+              <div className="mt-3">
+                <div className="h-2 bg-[var(--surface-2)] rounded-full overflow-hidden">
+                  <div className="h-full bg-[var(--brand)] rounded-full transition-all duration-700" style={{ width: `${counts[c.id]?.avg || 0}%` }} />
+                </div>
+                <div className="text-[11px] text-[var(--muted-foreground)] mt-1">{counts[c.id]?.avg ? `${counts[c.id].avg}% avg completion` : 'No student progress yet'}</div>
+              </div>
               <div className="flex items-center gap-2 mt-4 pt-3 border-t border-[var(--border)]">
                 <Link href={`/teach/courses/${c.id}`} className="flex-1 h-9 rounded-[12px] bg-[var(--brand)]/10 text-[var(--brand)] text-sm font-medium inline-flex items-center justify-center hover:bg-[var(--brand)]/15 transition">
                   Manage content
                 </Link>
                 <button
-                  onClick={() => { setEditing(c); setModalOpen(true) }}
+                  onClick={() => { setEditing(c); setEditorOpen(true) }}
                   className="h-9 w-9 grid place-items-center rounded-[12px] border border-[var(--border)] hover:bg-[var(--surface-2)] transition"
                   aria-label={`Edit ${c.title}`}
                 >

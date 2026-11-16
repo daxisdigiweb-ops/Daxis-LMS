@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Plus, Calendar } from 'lucide-react'
 import { animateCountUp } from '@/lib/motion'
 import {
   AlertDialog,
@@ -106,4 +108,29 @@ export function ConfirmButton({
       </AlertDialogContent>
     </AlertDialog>
   )
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle: string; actions?: React.ReactNode }) {
+  return (
+    <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold teach-reveal">{title}</h1>
+        <p className="text-sm text-[var(--muted-foreground)] mt-1 teach-reveal">{subtitle}</p>
+      </div>
+      {actions && <div className="flex gap-2 teach-reveal flex-none">{actions}</div>}
+    </div>
+  )
+}
+
+export function NewCourseButton({ onClick, href }: { onClick?: () => void; href?: string }) {
+  const cls = 'inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition'
+  if (href) return <Link href={href} className={cls}><Plus className="w-4 h-4" /> New Course</Link>
+  return <button onClick={onClick} className={cls}><Plus className="w-4 h-4" /> New Course</button>
+}
+
+export function ScheduleClassButton({ onClick, href }: { onClick?: () => void; href?: string }) {
+  const cls = 'inline-flex items-center gap-2 h-10 px-4 rounded-[12px] text-white text-sm font-medium hover:opacity-90 transition'
+  const style = { background: 'var(--accent,#1A1F2E)' }
+  if (href) return <Link href={href} className={cls} style={style}><Calendar className="w-4 h-4" /> Schedule Class</Link>
+  return <button onClick={onClick} className={cls} style={style}><Calendar className="w-4 h-4" /> Schedule Class</button>
 }

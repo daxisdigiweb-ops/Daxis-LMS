@@ -1,15 +1,14 @@
 'use client'
 
 import { Suspense, useEffect, useMemo, useState } from 'react'
-import Link from 'next/link'
 import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { TeachShell } from '@/components/teach/TeachShell'
-import { Stat, timeAgo, fmtDateTime } from '@/components/teach/bits'
+import { Stat, PageHeader, NewCourseButton, ScheduleClassButton, timeAgo, fmtDateTime } from '@/components/teach/bits'
 import { fadeUp } from '@/lib/motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
-import { BookOpen, Users, Video, Calendar, Plus, UserPlus, CheckCircle2, Sparkles } from 'lucide-react'
+import { BookOpen, Users, Video, UserPlus, CheckCircle2, Sparkles } from 'lucide-react'
 
 type Activity = { type: 'enroll' | 'complete' | 'class'; text: string; sub: string; at: number }
 
@@ -18,7 +17,7 @@ function DashboardInner() {
   const { currentTenant } = useTenant()
   const [name, setName] = useState('')
   const [loading, setLoading] = useState(true)
-  const [stats, setStats] = useState({ courses: 0, drafts: 0, students: 0, completions: 0, classes: 0 })
+  const [stats, setStats] = useState({ courses: 0, published: 0, drafts: 0, students: 0, classes: 0 })
   const [chart, setChart] = useState<{ day: string; count: number }[]>([])
   const [activity, setActivity] = useState<Activity[]>([])
   const [brand, setBrand] = useState('#D93C3C')
@@ -47,10 +46,10 @@ function DashboardInner() {
 
       const published = (crs || []).filter((c: any) => c.status === 'published')
       setStats({
-        courses: published.length,
+        courses: (crs || []).length,
+        published: published.length,
         drafts: (crs || []).length - published.length,
         students: new Set((enr || []).map((e: any) => e.user_id)).size,
-        completions: (prog || []).length,
         classes: upcoming || 0,
       })
 
@@ -100,20 +99,11 @@ function DashboardInner() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
-        <div>
-          <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-1 teach-reveal">TEACH</div>
-          <h1 className="text-2xl font-bold teach-reveal">Welcome back, {name} 👋</h1>
-        </div>
-        <div className="flex gap-2 teach-reveal">
-          <Link href="/teach/courses?new=1" className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition">
-            <Plus className="w-4 h-4" /> New course
-          </Link>
-          <Link href="/teach/live" className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] border border-[var(--border)] text-sm hover:bg-[var(--surface-2)] transition">
-            <Calendar className="w-4 h-4" /> Schedule class
-          </Link>
-        </div>
-      </div>
+      <PageHeader
+        title="Dashboard"
+        subtitle={`Welcome back, ${name} — here's how your institute is doing.`}
+        actions={<><NewCourseButton href="/teach/courses?new=1" /><ScheduleClassButton href="/teach/live" /></>}
+      />
 
       {loading ? (
         <div className="space-y-4">
@@ -123,10 +113,9 @@ function DashboardInner() {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-            <div className="teach-reveal"><Stat icon={<BookOpen className="w-5 h-5" />} value={stats.courses} label={stats.drafts ? `Published courses · ${stats.drafts} draft${stats.drafts > 1 ? 's' : ''}` : 'Published courses'} /></div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+            <div className="teach-reveal"><Stat icon={<BookOpen className="w-5 h-5" />} value={stats.courses} label={stats.drafts ? `Total courses · ${stats.published} published, ${stats.drafts} draft${stats.drafts > 1 ? 's' : ''}` : `Total courses · ${stats.published} published`} /></div>
             <div className="teach-reveal"><Stat icon={<Users className="w-5 h-5" />} value={stats.students} label="Active students" /></div>
-            <div className="teach-reveal"><Stat icon={<CheckCircle2 className="w-5 h-5" />} value={stats.completions} label="Lesson completions · 14 days" /></div>
             <div className="teach-reveal"><Stat icon={<Video className="w-5 h-5" />} value={stats.classes} label="Upcoming classes" /></div>
           </div>
 

@@ -7,7 +7,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { TeachShell } from '@/components/teach/TeachShell'
 import LiveModal from '@/components/teach/live-modal'
-import { fmtDateTime, ConfirmButton } from '@/components/teach/bits'
+import { fmtDateTime, ConfirmButton, PageHeader, NewCourseButton, ScheduleClassButton } from '@/components/teach/bits'
 import { fadeUp } from '@/lib/motion'
 import { Calendar, Video, Plus, Pencil, Trash2, ExternalLink } from 'lucide-react'
 
@@ -97,15 +97,11 @@ function LiveInner() {
 
   return (
     <>
-      <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
-        <div>
-          <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)] mb-1 teach-reveal">SCHEDULE</div>
-          <h1 className="text-2xl font-bold teach-reveal">Live classes</h1>
-        </div>
-        <button onClick={() => { setEditing(null); setModalOpen(true) }} className="teach-reveal inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition">
-          <Plus className="w-4 h-4" /> Schedule class
-        </button>
-      </div>
+      <PageHeader
+        title="Live classes"
+        subtitle="Schedule sessions and share join links with your students."
+        actions={<><NewCourseButton href="/teach/courses?new=1" /><ScheduleClassButton onClick={() => { setEditing(null); setModalOpen(true) }} /></>}
+      />
 
       {currentTenant && <LiveModal open={modalOpen} onOpenChange={setModalOpen} tenantId={currentTenant.id} session={editing} courses={courses} onSaved={load} />}
 
