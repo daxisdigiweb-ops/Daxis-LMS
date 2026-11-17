@@ -62,7 +62,7 @@ function BillingInner() {
     ])
     setPlans((plansQ.data || []) as PlanRow[])
     setTenants((tenantsQ.data || []) as TenantRow[])
-    setPayments((paymentsQ.data || []) as PaymentRow[])
+    setPayments((paymentsQ.data || []) as unknown as PaymentRow[])
     setPaymentCount(pCount.count || 0)
     setOrderCount(oCount.count || 0)
     setLoading(false)

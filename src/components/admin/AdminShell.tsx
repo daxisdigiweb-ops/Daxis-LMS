@@ -102,7 +102,7 @@ export function AdminShell({ active, children }: { active: string; children: Rea
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div className="min-w-0">
-              <div className="text-white font-semibold text-sm leading-tight">Control Plane</div>
+              <div className="text-white font-semibold text-sm leading-tight">Control Panel</div>
               <div className="text-white/50 text-xs truncate">D-Axis Platform</div>
             </div>
           </div>
@@ -130,7 +130,7 @@ export function AdminShell({ active, children }: { active: string; children: Rea
             <div className="w-8 h-8 rounded-[10px] grid place-items-center text-white" style={{ background: 'var(--brand,#D93C3C)' }}>
               <ShieldCheck className="w-4 h-4" />
             </div>
-            <span className="font-semibold text-sm">Control Plane</span>
+            <span className="font-semibold text-sm">Control Panel</span>
           </div>
           <nav className="md:hidden flex gap-1.5 overflow-x-auto mb-4 -mx-1 px-1">
             {adminNav.map(n => (
