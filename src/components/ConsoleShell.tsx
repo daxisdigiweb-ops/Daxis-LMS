@@ -183,7 +183,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
               <button className="p-2"><Bell className="w-4 h-4" /></button>
             </div>
           </header>
-          <main className="p-4 md:p-6">{children}</main>
+          <main className="p-4 md:p-6 lg:px-8">{children}</main>
         </div>
       </div>
 

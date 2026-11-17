@@ -5,7 +5,7 @@
 - [ ] Run `bun run build` locally, confirm 0 errors
 - [ ] Run QA checklist
 - [ ] Create Supabase storage bucket `lms-videos`
-- [ ] Set up Razorpay webhook URL: `https://<domain>/api/payments/webhook`
+- [ ] Set up payment gateway (PayGlocal) webhook URL once approved: `https://<domain>/api/payments/webhook`
 
 ## Deploy
 - `bun install`

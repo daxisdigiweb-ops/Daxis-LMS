@@ -29,7 +29,7 @@
 
 ## Stage 9 Payments
 - [ ] Create order API
-- [ ] Razorpay checkout opens
+- [ ] Payment gateway (PayGlocal) checkout opens
 - [ ] Webhook updates invoice & tenant pack
 
 ## Stage 11 AI

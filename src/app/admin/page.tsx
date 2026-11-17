@@ -295,7 +295,7 @@ function OverviewInner() {
               </Link>
             </div>
             {payments.length === 0 ? (
-              <p className="text-sm text-[var(--muted-foreground)] py-6 text-center">No payments recorded yet — storefront checkout (Razorpay) will land here once students start paying.</p>
+              <p className="text-sm text-[var(--muted-foreground)] py-6 text-center">No payments recorded yet — this fills in once online checkout goes live (payment gateway pending approval).</p>
             ) : (
               <div className="overflow-auto">
                 <table className="w-full text-sm">

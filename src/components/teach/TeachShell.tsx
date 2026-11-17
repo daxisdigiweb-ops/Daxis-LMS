@@ -55,7 +55,7 @@ export function TeachShell({ active, children }: { active: string; children: Rea
 
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--foreground)]">
-      <div className="max-w-6xl mx-auto flex">
+      <div className="flex">
         <aside
           className="w-64 hidden md:flex flex-col shrink-0 sticky top-0 h-screen rounded-[16px] my-4 ml-4 mr-2 overflow-hidden"
           style={{ background: 'var(--accent,#1A1F2E)' }}
@@ -88,7 +88,7 @@ export function TeachShell({ active, children }: { active: string; children: Rea
           <AccountMenu variant="dark" className="mt-auto px-2 pb-3" />
         </aside>
 
-        <main className="flex-1 min-w-0 p-4 md:p-6">
+        <main className="flex-1 min-w-0 p-4 md:p-6 lg:px-8">
           <div className="md:hidden flex items-center gap-2 mb-4">
             <div className="w-8 h-8 rounded-[10px] grid place-items-center text-white" style={{ background: 'var(--brand,#D93C3C)' }}>
               <GraduationCap className="w-4 h-4" />

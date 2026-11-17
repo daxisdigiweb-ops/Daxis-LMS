@@ -57,7 +57,7 @@ export function LearnShell({ active, children }: { active: string; children: Rea
           </nav>
           <AccountMenu variant="light" className="mt-auto pt-4" />
         </aside>
-        <main className="flex-1 min-w-0 p-6 max-w-5xl">{children}</main>
+        <main className="flex-1 min-w-0 px-6 lg:px-8 py-6">{children}</main>
       </div>
     </div>
   )

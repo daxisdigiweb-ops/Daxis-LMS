@@ -21,7 +21,7 @@ export default function CartPage() {
       status: 'pending'
     }).select().single()
     if (!error && data) {
-      // TODO: create Razorpay/Stripe order
+      // TODO: create gateway order once payments go live
       alert('Order created: '+data.id)
     }
   }
@@ -37,7 +37,7 @@ export default function CartPage() {
       ))}
       <div className="text-right font-semibold mt-4">Total: ₹{(total/100).toFixed(2)}</div>
       <button onClick={createOrder} className="mt-4 px-4 py-2 rounded text-white" style={{backgroundColor:'var(--brand)'}}>Checkout</button>
-      <p className="text-sm text-[var(--muted)] mt-2">Creates order & gateway order. Enrolment not granted yet.</p>
+      <p className="text-sm text-[var(--muted)] mt-2">Order recorded as pending — online payment and enrolment unlock once payments go live.</p>
     </div>
   )
 }
