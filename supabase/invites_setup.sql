@@ -20,22 +20,10 @@ create table if not exists public.invites (
 create index if not exists invites_tenant_idx on public.invites (tenant_id);
 create index if not exists invites_email_idx on public.invites (email);
 
--- 2) Tenant-staff helper (owner/admin/staff of a given tenant) -------------
-create or replace function public.is_tenant_staff(p_tenant_id uuid)
-returns boolean
-language sql
-security definer
-set search_path = ''
-stable
-as $$
-  select exists (
-    select 1 from public.memberships m
-    where m.tenant_id = p_tenant_id
-      and m.user_id = auth.uid()
-      and m.is_active
-      and m.role in ('owner','admin','staff')
-  )
-$$;
+-- 2) Tenant-staff helper ----------------------------------------------------
+-- NOTE: public.is_tenant_staff(t uuid) ALREADY EXISTS in the live database
+-- (it grants teachers content access). Do NOT recreate or replace it —
+-- the invites_staff_manage policy below uses the existing function.
 
 -- 3) Row level security ----------------------------------------------------
 alter table public.invites enable row level security;
