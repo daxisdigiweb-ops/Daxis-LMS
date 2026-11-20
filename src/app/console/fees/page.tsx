@@ -45,9 +45,10 @@ function FeesInner() {
   const load = useCallback(async () => {
     if (!currentTenantId) return
     setLoading(true)
+    const { data: { user } } = await supabase.auth.getUser()
     const [{ data: s }, { data: mem }] = await Promise.all([
       supabase.from('tenant_payment_settings').select('provider, key_id, is_active, updated_at').eq('tenant_id', currentTenantId).maybeSingle(),
-      supabase.from('memberships').select('role').eq('tenant_id', currentTenantId).eq('is_active', true).in('role', ['owner', 'admin', 'staff']).limit(1),
+      supabase.from('memberships').select('role').eq('user_id', user?.id ?? '').eq('tenant_id', currentTenantId).eq('is_active', true).in('role', ['owner', 'admin', 'staff']).maybeSingle(),
     ])
     setSettings((s as Settings) || null)
     setRole((mem as any)?.role || '')
