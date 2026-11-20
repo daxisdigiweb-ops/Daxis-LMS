@@ -51,6 +51,7 @@ export default function StorefrontPage() {
   const [courses, setCourses] = useState<Course[]>([])
   const [loading, setLoading] = useState(true)
   const [missing, setMissing] = useState(false)
+  const [whiteLabel, setWhiteLabel] = useState(false)
   const gridRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -71,6 +72,9 @@ export default function StorefrontPage() {
         return
       }
       setInst(institute)
+      supabase.rpc('get_tenant_white_label', { p_slug: slug }).then(({ data }) => {
+        if (active && data === true) setWhiteLabel(true)
+      })
       const { data: cRows } = await supabase
         .from('public_courses')
         .select('*')
@@ -220,7 +224,7 @@ export default function StorefrontPage() {
       <footer className="border-t border-[var(--border)] mt-8">
         <div className="max-w-6xl mx-auto px-5 py-6 text-sm text-[var(--muted-foreground)] flex flex-wrap items-center justify-between gap-2">
           <span>© {new Date().getFullYear()} {inst?.name}</span>
-          <span>Powered by D-Axis</span>
+          {!whiteLabel && <span>Powered by D-Axis</span>}
         </div>
       </footer>
     </div>

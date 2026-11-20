@@ -35,15 +35,16 @@ type Draft = {
   storefront: boolean
   branded_app: boolean
   consultations: boolean
+  white_label: boolean
 }
 
 const empty: Draft = {
   id: '', name: '', price_rupees: '', currency: 'INR', interval: 'month',
   max_learners: '', max_storage_gb: '', ai_credits: '',
-  is_public: true, batches: false, storefront: true, branded_app: false, consultations: false,
+  is_public: true, batches: false, storefront: true, branded_app: false, consultations: false, white_label: false,
 }
 
-const FLAG_KEYS = ['batches', 'storefront', 'branded_app', 'consultations'] as const
+const FLAG_KEYS = ['batches', 'storefront', 'branded_app', 'consultations', 'white_label'] as const
 
 const num = (v: string) => {
   const n = parseFloat(v)
@@ -83,6 +84,7 @@ export default function PlansEditorPanel({
         storefront: !!f.storefront,
         branded_app: !!f.branded_app,
         consultations: !!f.consultations,
+        white_label: !!f.white_label,
       })
     } else {
       setForm(empty)
@@ -217,6 +219,7 @@ export default function PlansEditorPanel({
                 ['storefront', 'Storefront'],
                 ['branded_app', 'Branded app'],
                 ['consultations', 'Consultations'],
+                ['white_label', 'White-label (remove “Powered by D-Axis”)'],
               ].map(([k, label]) => (
                 <div key={k} className="flex items-center justify-between">
                   <span className="text-sm">{label}</span>

@@ -92,6 +92,52 @@ function CartInner() {
     setIds(next)
   }
 
+  const openRazorpay = (data: any) => {
+    const script = document.createElement('script')
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js'
+    script.onload = () => {
+      const rzp = new (window as any).Razorpay({
+        key: data.keyId,
+        amount: data.amountMinor,
+        currency: data.currency,
+        order_id: data.gatewayOrderId,
+        name: data.tenantName || inst?.name || 'D-Axis',
+        description: 'Course purchase',
+        prefill: { email: user?.email || '', name: user?.user_metadata?.full_name || '' },
+        theme: { color: (inst?.branding?.primary) || '#D93C3C' },
+        handler: async (resp: any) => {
+          const v = await fetch('/api/payments/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              tenantId: inst!.id,
+              provider: 'razorpay',
+              gatewayOrderId: resp.razorpay_order_id,
+              gatewayPaymentId: resp.razorpay_payment_id,
+              signature: resp.razorpay_signature,
+            }),
+          })
+          if (v.ok) {
+            writeCart(slug, [])
+            router.push(`/store/${slug}/cart/success?order=${data.orderId}&paid=1`)
+          } else {
+            const j = await v.json().catch(() => ({}))
+            setError(j.error || 'Payment received but verification failed — the institute will confirm your enrollment. Keep your payment receipt.')
+            setPlacing(false)
+          }
+        },
+        modal: { ondismiss: () => { setPlacing(false); setError('Payment cancelled — your order is saved as pending.') } },
+      })
+      rzp.on('payment.failed', () => {
+        setPlacing(false)
+        setError('Payment failed. Your order is saved as pending — try again anytime.')
+      })
+      rzp.open()
+    }
+    script.onerror = () => { setPlacing(false); setError('Could not load the payment gateway. Check your connection and try again.') }
+    document.body.appendChild(script)
+  }
+
   const checkout = async () => {
     if (!inst || !user || courses.length === 0) return
     setPlacing(true); setError('')
@@ -107,6 +153,25 @@ function CartInner() {
     }))
     const { error: iErr } = await supabase.from('order_items').insert(items)
     if (iErr) { setError(iErr.message); setPlacing(false); return }
+
+    const { data: gw } = await supabase
+      .from('tenant_payment_settings')
+      .select('provider, is_active')
+      .eq('tenant_id', inst.id)
+      .maybeSingle()
+
+    if (gw?.is_active && gw.provider === 'razorpay' && subtotal > 0) {
+      const res = await fetch('/api/payments/create-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tenantId: inst.id, orderId: order.id }),
+      })
+      const json = await res.json()
+      if (!res.ok) { setError(json.error || 'Could not start the payment.'); setPlacing(false); return }
+      openRazorpay(json)
+      return
+    }
+
     writeCart(slug, [])
     router.push(`/store/${slug}/cart/success?order=${order.id}`)
   }
@@ -205,7 +270,7 @@ function CartInner() {
                 <Lock className="w-4 h-4" /> Sign in to checkout
               </Link>
             )}
-            <p className="mt-3 text-xs text-[var(--muted-foreground)] text-center">Secure checkout. Online payment coming soon.</p>
+            <p className="mt-3 text-xs text-[var(--muted-foreground)] text-center">Secure checkout — you&apos;ll pay the institute directly via its own payment gateway.</p>
           </div>
         </aside>
       </main>
