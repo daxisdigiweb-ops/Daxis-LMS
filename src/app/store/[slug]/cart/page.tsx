@@ -106,9 +106,10 @@ function CartInner() {
         prefill: { email: user?.email || '', name: user?.user_metadata?.full_name || '' },
         theme: { color: (inst?.branding?.primary) || '#D93C3C' },
         handler: async (resp: any) => {
+          const { data: { session } } = await supabase.auth.getSession()
           const v = await fetch('/api/payments/verify', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
             body: JSON.stringify({
               tenantId: inst!.id,
               provider: 'razorpay',
@@ -161,9 +162,10 @@ function CartInner() {
       .maybeSingle()
 
     if (gw?.is_active && gw.provider === 'razorpay' && subtotal > 0) {
+      const { data: { session } } = await supabase.auth.getSession()
       const res = await fetch('/api/payments/create-order', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${session?.access_token ?? ''}` },
         body: JSON.stringify({ tenantId: inst.id, orderId: order.id }),
       })
       const json = await res.json()

@@ -21,3 +21,14 @@ export async function getSupabaseServerClient() {
     }
   )
 }
+
+export async function getRequestUser(req: Request) {
+  const supabase = await getSupabaseServerClient()
+  const { data: { user } } = await supabase.auth.getUser()
+  if (user) return user
+  const authz = req.headers.get('authorization') || ''
+  const token = authz.toLowerCase().startsWith('bearer ') ? authz.slice(7).trim() : ''
+  if (!token) return null
+  const { data } = await supabase.auth.getUser(token)
+  return data.user ?? null
+}

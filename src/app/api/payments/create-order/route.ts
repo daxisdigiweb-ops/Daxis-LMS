@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseServerClient } from '@/lib/supabase/server'
+import { getRequestUser } from '@/lib/supabase/server'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
 import { getAdapter } from '@/lib/payments'
 
@@ -15,8 +15,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'tenantId and orderId are required.' }, { status: 400 })
   }
 
-  const supabase = await getSupabaseServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getRequestUser(req)
   if (!user) return NextResponse.json({ error: 'Sign in first.' }, { status: 401 })
 
   let admin

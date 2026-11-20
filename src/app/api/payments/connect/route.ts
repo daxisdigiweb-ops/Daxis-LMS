@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseServerClient } from '@/lib/supabase/server'
+import { getRequestUser } from '@/lib/supabase/server'
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
 
 export const runtime = 'nodejs'
@@ -12,11 +12,11 @@ type Body = {
   webhookSecret?: string
 }
 
-async function requireTenantAdmin(tenantId: string) {
-  const supabase = await getSupabaseServerClient()
-  const { data: { user } } = await supabase.auth.getUser()
+async function requireTenantAdmin(req: NextRequest, tenantId: string) {
+  const user = await getRequestUser(req)
   if (!user) return { error: 'not_signed_in' as const }
-  const { data: mem } = await supabase
+  const admin = getSupabaseAdminClient()
+  const { data: mem } = await admin
     .from('memberships')
     .select('role')
     .eq('user_id', user.id)
@@ -61,7 +61,12 @@ export async function POST(req: NextRequest) {
   }
   if (!keySecret) return NextResponse.json({ error: 'Key Secret is required.' }, { status: 400 })
 
-  const gate = await requireTenantAdmin(tenantId)
+  let gate
+  try {
+    gate = await requireTenantAdmin(req, tenantId)
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || 'Server configuration missing.' }, { status: 503 })
+  }
   if ('error' in gate && gate.error === 'not_signed_in') {
     return NextResponse.json({ error: 'Sign in first.' }, { status: 401 })
   }
@@ -114,7 +119,12 @@ export async function DELETE(req: NextRequest) {
   const tenantId = body.tenantId || ''
   if (!tenantId) return NextResponse.json({ error: 'tenantId is required.' }, { status: 400 })
 
-  const gate = await requireTenantAdmin(tenantId)
+  let gate
+  try {
+    gate = await requireTenantAdmin(req, tenantId)
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || 'Server configuration missing.' }, { status: 503 })
+  }
   if ('error' in gate && gate.error === 'not_signed_in') {
     return NextResponse.json({ error: 'Sign in first.' }, { status: 401 })
   }
