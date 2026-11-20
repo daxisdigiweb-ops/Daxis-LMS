@@ -8,8 +8,9 @@ import { supabase } from '@/lib/supabase/client'
 import { AdminShell } from '@/components/admin/AdminShell'
 import InstituteEditorPanel, { TenantRow } from '@/components/admin/institute-editor'
 import { TenantStatusBadge, RoleBadge, ConfirmButton, fmtDate } from '@/components/admin/bits'
+import { InvitesPanel } from '@/components/shared/invites-panel'
 import { fadeUp } from '@/lib/motion'
-import { ArrowLeft, ExternalLink, Pencil, Ban, RotateCcw, Clock3, Globe, Palette, Users, CreditCard, Mail } from 'lucide-react'
+import { ArrowLeft, ExternalLink, Pencil, Ban, RotateCcw, Clock3, Globe, Palette, Users, CreditCard } from 'lucide-react'
 
 type Member = {
   id: string
@@ -52,7 +53,6 @@ function DetailInner() {
   const [loading, setLoading] = useState(true)
   const [missing, setMissing] = useState(false)
   const [editorOpen, setEditorOpen] = useState(false)
-  const [attaching, setAttaching] = useState(false)
 
   const load = useCallback(async () => {
     if (!id) return
@@ -83,25 +83,6 @@ function DetailInner() {
     if (error) { toast.error(error.message); return }
     setTenant(t => (t ? { ...t, status } : t))
     toast.success(status === 'suspended' ? 'Institute suspended' : 'Institute activated')
-  }
-
-  const pendingEmail = ((tenant?.flags || {}) as any).pending_owner_email as string | undefined
-  const hasOwner = members.some(m => m.role === 'owner' && m.is_active !== false)
-
-  const attachPending = async () => {
-    if (!tenant || !pendingEmail) return
-    setAttaching(true)
-    const { data: prof } = await supabase.from('profiles').select('id').ilike('email', pendingEmail).limit(1)
-    const profile = (prof || [])[0]
-    if (!profile) { toast.warning(`No account found for ${pendingEmail} yet — they need to sign up first.`); setAttaching(false); return }
-    const { error } = await supabase.from('memberships').insert({ tenant_id: tenant.id, user_id: profile.id, role: 'owner', is_active: true })
-    if (error) { toast.error(error.message); setAttaching(false); return }
-    const flags = { ...((tenant.flags || {}) as any) }
-    delete flags.pending_owner_email
-    await supabase.from('tenants').update({ flags }).eq('id', tenant.id)
-    toast.success('Owner attached to this institute')
-    setAttaching(false)
-    load()
   }
 
   if (loading) return <SkeletonDetail />
@@ -190,17 +171,7 @@ function DetailInner() {
         </div>
       </div>
 
-      {pendingEmail && (
-        <div className="card p-4 dt-block flex items-center justify-between gap-3 flex-wrap border-[var(--warning)]/30 bg-[var(--warning-soft)]">
-          <div className="flex items-center gap-2.5 text-sm">
-            <Mail className="w-4 h-4 text-[var(--warning)]" />
-            <span><span className="font-medium">Pending owner:</span> {pendingEmail} — no D-Axis account yet. Attach them here once they sign up.</span>
-          </div>
-          <button onClick={attachPending} disabled={attaching} className="h-9 px-3.5 rounded-[10px] bg-[var(--brand)] text-white text-xs font-medium disabled:opacity-60">
-            {attaching ? 'Checking…' : 'Attach now'}
-          </button>
-        </div>
-      )}
+      <InvitesPanel tenantId={tenant.id} roles={['owner', 'admin', 'staff', 'teacher', 'instructor', 'student', 'parent']} />
 
       <div className="card p-5 dt-block">
         <div className="flex items-center justify-between mb-4">
@@ -212,7 +183,7 @@ function DetailInner() {
           </div>
         </div>
         {members.length === 0 ? (
-          <p className="text-sm text-[var(--muted-foreground)] py-4">No members yet. Provision an owner when creating an institute, or edit it to add one.</p>
+          <p className="text-sm text-[var(--muted-foreground)] py-4">No members yet. Create an owner invite below or when adding the institute.</p>
         ) : (
           <ul className="divide-y divide-[var(--border)]">
             {members.map(m => {

@@ -5,6 +5,8 @@ import { toast } from 'sonner'
 import { supabase } from '@/lib/supabase/client'
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { inputCls, labelCls, slugify, uniqueSlug } from './bits'
+import { copyInviteLink, inviteUrlFor } from '@/components/shared/invites-panel'
+import { Check, Copy, ExternalLink } from 'lucide-react'
 
 export type TenantRow = {
   id: string
@@ -69,6 +71,7 @@ export default function InstituteEditorPanel({
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
   const [showMore, setShowMore] = useState(false)
   const [slugEdited, setSlugEdited] = useState(false)
+  const [created, setCreated] = useState<{ inviteUrl: string; email: string } | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -76,6 +79,7 @@ export default function InstituteEditorPanel({
     setFieldErrors({})
     setShowMore(false)
     setSlugEdited(false)
+    setCreated(null)
     supabase.from('plans').select('id, name, is_public').order('created_at', { ascending: true }).then(({ data }) => {
       setPlans(((data || []) as any[]).filter(p => p.is_public !== false).map(p => ({ id: p.id, name: p.name })))
     })
@@ -115,19 +119,19 @@ export default function InstituteEditorPanel({
     return (data || []).some((r: any) => r.id !== selfId)
   }
 
-  const provisionOwner = async (tenantId: string, existingFlags: any) => {
+  const inviteOwner = async (tenantId: string) => {
     const email = form.owner_email.trim().toLowerCase()
-    if (!email) return { warnings: [] as string[] }
-    const { data: prof } = await supabase.from('profiles').select('id').ilike('email', email).limit(1)
-    const profile = (prof || [])[0]
-    if (profile) {
-      const { error: mErr } = await supabase.from('memberships').insert({ tenant_id: tenantId, user_id: profile.id, role: 'owner', is_active: true })
-      if (mErr) return { warnings: [`Tenant created, but the owner membership failed: ${mErr.message}`] }
-      return { warnings: [] }
+    if (!email) return null
+    const { data: inv, error: invErr } = await supabase
+      .from('invites')
+      .insert({ tenant_id: tenantId, email, role: 'owner' })
+      .select('token')
+      .single()
+    if (invErr || !inv) {
+      toast.warning(`Institute created, but the owner invite failed: ${invErr?.message || 'no invite returned'}`)
+      return null
     }
-    const { error: fErr } = await supabase.from('tenants').update({ flags: { ...(existingFlags || {}), pending_owner_email: email } }).eq('id', tenantId)
-    if (fErr) return { warnings: [`No account found for ${email}, and it could not be flagged as a pending owner: ${fErr.message}`] }
-    return { warnings: [`No D-Axis account found for ${email} yet — flagged as pending owner on the institute. Once they sign up, attach them from the institute page.`] }
+    return inviteUrlFor((inv as any).token as string)
   }
 
   const save = async () => {
@@ -191,12 +195,15 @@ export default function InstituteEditorPanel({
         }).select('id').single()
         if (insErr) throw insErr
         const newId = (created as any).id as string
-        const { warnings } = await provisionOwner(newId, null)
-        if (warnings.length) toast.warning(warnings.join(' '))
-        else if (form.owner_email.trim()) toast.success('Institute created and owner added')
-        else toast.success('Institute created')
-        onSaved()
-        onOpenChange(false)
+        const inviteUrl = await inviteOwner(newId)
+        if (inviteUrl) {
+          setCreated({ inviteUrl, email: form.owner_email.trim().toLowerCase() })
+          onSaved()
+        } else {
+          toast.success('Institute created')
+          onSaved()
+          onOpenChange(false)
+        }
       }
     } catch (e: any) {
       setError(e?.message || 'Could not save the institute.')
@@ -235,6 +242,28 @@ export default function InstituteEditorPanel({
           </div>
 
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+            {created ? (
+              <div className="text-center py-6">
+                <div className="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 grid place-items-center mx-auto mb-4"><Check className="w-6 h-6" /></div>
+                <h3 className="font-semibold text-lg">Institute created</h3>
+                <p className="text-sm text-[var(--muted-foreground)] mt-1.5 max-w-sm mx-auto">
+                  <b>{created.email}</b> is invited as owner. Share this accept link with them — it stays valid for 14 days. No email is sent automatically, so pass it along directly (chat, WhatsApp, SMS).
+                </p>
+                <div className="mt-5 rounded-[12px] border border-[var(--border)] bg-[var(--bg)] p-3 text-left">
+                  <div className="text-[11px] uppercase tracking-wide text-[var(--muted-foreground)]">Invite link</div>
+                  <div className="text-xs font-mono break-all mt-1.5">{created.inviteUrl}</div>
+                </div>
+                <div className="flex justify-center gap-2 mt-4">
+                  <button onClick={() => copyInviteLink(created.inviteUrl.split('/invite/')[1])} className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition">
+                    <Copy className="w-4 h-4" /> Copy link
+                  </button>
+                  <a href={created.inviteUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 h-10 px-4 rounded-[12px] border border-[var(--border)] text-sm hover:bg-[var(--surface-2)] transition">
+                    <ExternalLink className="w-4 h-4" /> Preview
+                  </a>
+                </div>
+              </div>
+            ) : (
+            <>
             <div>
               <label className={labelCls}>Institute name *</label>
               <input className={inputCls} value={form.name} onChange={e => { set('name', e.target.value); if (!slugEdited) setForm(f => ({ ...f, name: e.target.value, slug: slugify(e.target.value) })) }} placeholder="e.g. Axon Physics Academy" />
@@ -294,9 +323,9 @@ export default function InstituteEditorPanel({
 
             {!tenant && (
               <div className="rounded-[12px] border border-[var(--border)] p-3">
-                <label className={labelCls}>Provision owner by email</label>
+                <label className={labelCls}>Invite owner by email</label>
                 <input className={inputCls} type="email" value={form.owner_email} onChange={e => set('owner_email', e.target.value)} placeholder="owner@institute.edu" />
-                <p className="text-xs text-[var(--muted-foreground)] mt-1.5">If an account with this email exists, they become the institute owner. If not, they are flagged as a pending owner.</p>
+                <p className="text-xs text-[var(--muted-foreground)] mt-1.5">After creating, you&apos;ll get a shareable invite link — the owner accepts it to claim the institute.</p>
               </div>
             )}
 
@@ -327,14 +356,22 @@ export default function InstituteEditorPanel({
             )}
 
             {error && <div className="text-sm text-[var(--danger)] bg-[var(--danger-bg)] border border-[var(--danger)]/20 rounded-[12px] p-3">{error}</div>}
+            </>
+            )}
           </div>
 
           <div className="border-t border-[var(--border)] px-6 py-4 flex justify-end gap-3 bg-[var(--surface)]">
+            {created ? (
+              <button onClick={() => onOpenChange(false)} className="h-10 px-5 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium hover:opacity-90 transition">Done</button>
+            ) : (
+            <>
             <button onClick={() => onOpenChange(false)} className="h-10 px-4 rounded-[12px] border border-[var(--border)] text-sm hover:bg-[var(--surface-2)] transition">Cancel</button>
             <button onClick={save} disabled={saving} className="h-10 px-5 rounded-[12px] bg-[var(--brand)] text-white text-sm font-medium disabled:opacity-60 flex items-center gap-2">
               {saving && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
               {saving ? 'Saving…' : tenant ? 'Save changes' : 'Create institute'}
             </button>
+            </>
+            )}
           </div>
         </div>
       </SheetContent>
