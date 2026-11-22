@@ -50,6 +50,12 @@ export async function proxy(req: NextRequest) {
     const host = (req.headers.get('host') || '').split(':')[0].toLowerCase()
     if (!host || PLATFORM_HOSTS.includes(host) || host.endsWith('.vercel.app')) return NextResponse.next()
 
+    if (req.nextUrl.pathname === '/__proxycheck')
+      return new NextResponse(
+        JSON.stringify({ host, reqUrl: req.url, resolved: await resolveHost(req, host) }),
+        { status: 200, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } },
+      )
+
     const path = req.nextUrl.pathname
     if (
       path.startsWith('/store') ||
