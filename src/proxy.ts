@@ -23,33 +23,23 @@ function withDebugHeaders(
   return res
 }
 
-async function resolveHost(host: string): Promise<{ slug: string; isActive: boolean; rpcStatus: string }> {
+async function resolveHost(
+  req: NextRequest,
+  host: string,
+): Promise<{ slug: string; isActive: boolean; rpcStatus: string }> {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), 2500)
-  let fetched = false
-  let rpcStatus = 'error'
   try {
-    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || ''
-    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/get_tenant_slug_by_domain`, {
-      method: 'POST',
-      headers: {
-        apikey: key,
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ p_host: host }),
-      signal: controller.signal,
-    })
-    fetched = true
-    rpcStatus = String(res.status)
-    const rows = (await res.json()) as Array<{ slug?: string; is_active?: boolean }>
-    const row = Array.isArray(rows) ? rows[0] : null
-    if (!row?.slug) return { slug: '', isActive: false, rpcStatus }
-    return { slug: row.slug, isActive: row.is_active === true, rpcStatus }
+    const u = new URL('/api/resolve-domain', req.url)
+    u.searchParams.set('host', host)
+    const res = await fetch(u, { signal: controller.signal })
+    const rpcStatus = String(res.status)
+    const body = (await res.json()) as { slug?: string; isActive?: boolean }
+    return { slug: body?.slug || '', isActive: body?.isActive === true, rpcStatus }
   } catch (err) {
     const name = (err as { name?: string })?.name || ''
     if (name === 'AbortError') return { slug: '', isActive: false, rpcStatus: 'timeout' }
-    return { slug: '', isActive: false, rpcStatus: fetched ? 'exception' : 'error' }
+    return { slug: '', isActive: false, rpcStatus: 'error' }
   } finally {
     clearTimeout(timer)
   }
@@ -85,7 +75,7 @@ export async function proxy(req: NextRequest) {
       return withDebugHeaders(NextResponse.rewrite(url), host, cached.slug, cached.isActive, 'cache')
     }
 
-    const { slug, isActive, rpcStatus } = await resolveHost(host)
+    const { slug, isActive, rpcStatus } = await resolveHost(req, host)
     hostCache.set(host, { slug, isActive, exp: now + CACHE_TTL_MS })
     if (slug && isActive) {
       const url = req.nextUrl.clone()
