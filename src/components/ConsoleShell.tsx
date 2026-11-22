@@ -11,7 +11,7 @@ import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package } from 'lucide-react'
+import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Globe } from 'lucide-react'
 
 const nav = [
   { href:'/console', label:'Dashboard', icon: LayoutDashboard },
@@ -25,6 +25,7 @@ const nav = [
   { href:'/console/fees', label:'Fees & payments', icon: CreditCard },
   { href:'/console/support', label:'Support', icon: LifeBuoy },
   { href:'/console/reports', label:'Reports', icon: BarChart3 },
+  { href:'/console/domain', label:'Custom domain', icon: Globe },
   { href:'/console/settings', label:'Settings', icon: Settings },
 ]
 
@@ -124,7 +125,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
           <aside className="hidden md:block w-[280px] p-4">
             <div className="skeleton h-8 w-32 rounded mb-4" />
             <div className="skeleton h-16 w-full rounded-xl mb-4" />
-            {Array.from({length:11}).map((_,i)=><div key={i} className="skeleton h-9 w-full rounded mb-2" />)}
+            {Array.from({length:12}).map((_,i)=><div key={i} className="skeleton h-9 w-full rounded mb-2" />)}
           </aside>
           <div className="flex-1 p-6">
             <div className="skeleton h-12 w-full rounded mb-4" />
