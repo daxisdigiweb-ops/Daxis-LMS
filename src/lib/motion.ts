@@ -45,8 +45,12 @@ export const fadeUp = (selector: string, stagger = 0.05) => {
   gsap.from(selector, { y: 12, opacity: 0, duration: 0.4, stagger, ease: 'power2.out' })
 }
 
-export const dashboardEntrance = (opts: { hero: string; heroInner: string; stats: string; panels: string }) => {
+export const dashboardEntrance = (
+  opts: { hero: string; heroInner: string; stats: string; panels: string },
+  timing: { panelsAt?: number; panelsStagger?: number } = {},
+) => {
   if (getPrefersReduced()) return
+  const { panelsAt = 0.45, panelsStagger = 0.08 } = timing
   const root = document.documentElement
   root.classList.add('dx-entering')
   const tl = gsap.timeline({
@@ -56,7 +60,7 @@ export const dashboardEntrance = (opts: { hero: string; heroInner: string; stats
   tl.from(opts.hero, { y: 18, opacity: 0, duration: 0.5 }, 0)
     .from(opts.heroInner, { y: 10, opacity: 0, duration: 0.4, stagger: 0.06 }, 0.08)
     .from(opts.stats, { y: 16, scale: 0.97, opacity: 0, duration: 0.45, stagger: 0.08 }, 0.15)
-    .from(opts.panels, { y: 16, opacity: 0, duration: 0.4, stagger: 0.08 }, 0.45)
+    .from(opts.panels, { y: 16, opacity: 0, duration: 0.4, stagger: panelsStagger }, panelsAt)
   return tl
 }
 

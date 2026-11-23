@@ -63,12 +63,12 @@ export function StatusBadge({ status }: { status: string | null | undefined }) {
   )
 }
 
-export function Stat({ icon, value, label, suffix }: { icon: React.ReactNode; value: number; label: string; suffix?: string }) {
+export function Stat({ icon, value, label, suffix, delay = 0 }: { icon: React.ReactNode; value: number; label: string; suffix?: string; delay?: number }) {
   const ref = useRef<HTMLSpanElement>(null)
-  useEffect(() => { const el = ref.current; if (el) animateCountUp(el, value) }, [value])
+  useEffect(() => { const el = ref.current; if (el) animateCountUp(el, value, 0.8, false, delay) }, [value, delay])
   return (
-    <div className="card stat-card p-4 flex items-center gap-3">
-      <div className="w-10 h-10 rounded-[12px] grid place-items-center bg-[var(--brand)]/10 text-[var(--brand)] flex-none">{icon}</div>
+    <div className="card stat-card p-4 flex items-center gap-3 dx-tile">
+      <div className="stat-badge w-10 h-10 rounded-[12px] grid place-items-center bg-[var(--brand)]/10 text-[var(--brand)] flex-none">{icon}</div>
       <div className="min-w-0">
         <div className="text-2xl font-bold leading-none"><span ref={ref}>0</span>{suffix && <span className="text-base font-semibold text-[var(--muted-foreground)]">{suffix}</span>}</div>
         <div className="text-xs text-[var(--muted-foreground)] mt-1">{label}</div>
@@ -112,12 +112,12 @@ export function ConfirmButton({
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle: string; actions?: React.ReactNode }) {
   return (
-    <div className="flex items-start justify-between gap-4 flex-wrap mb-6">
+    <div className="dx-head flex items-start justify-between gap-4 flex-wrap mb-6">
       <div className="min-w-0">
-        <h1 className="text-2xl font-bold teach-reveal">{title}</h1>
-        <p className="text-sm text-[var(--muted-foreground)] mt-1 teach-reveal">{subtitle}</p>
+        <h1 className="dx-head-line text-2xl font-bold teach-reveal">{title}</h1>
+        <p className="dx-head-line text-sm text-[var(--muted-foreground)] mt-1 teach-reveal">{subtitle}</p>
       </div>
-      {actions && <div className="flex gap-2 teach-reveal flex-none">{actions}</div>}
+      {actions && <div className="dx-head-line flex gap-2 teach-reveal flex-none">{actions}</div>}
     </div>
   )
 }

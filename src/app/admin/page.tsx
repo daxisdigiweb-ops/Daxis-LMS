@@ -7,7 +7,7 @@ import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
 import { AdminShell } from '@/components/admin/AdminShell'
 import InstituteEditorPanel, { TenantRow } from '@/components/admin/institute-editor'
 import { Stat, PageHeader, fmtPrice, timeAgo, fmtDate } from '@/components/admin/bits'
-import { fadeUp } from '@/lib/motion'
+import { dashboardEntrance } from '@/lib/motion'
 import { AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { Building2, Users, BookOpen, GraduationCap, UserPlus, UserRound, IndianRupee, Plus, Layers, Sparkles, ArrowUpRight, CreditCard } from 'lucide-react'
 
@@ -133,7 +133,13 @@ function OverviewInner() {
     const v = getComputedStyle(document.documentElement).getPropertyValue('--brand').trim()
     if (v) setBrand(v)
   }, [])
-  useEffect(() => { if (!loading) fadeUp('.ov', 0.06) }, [loading])
+  useEffect(() => {
+    if (loading) return
+    dashboardEntrance(
+      { hero: '.dx-head', heroInner: '.dx-head .dx-head-line', stats: '.dx-tile', panels: '.dx-panel' },
+      { panelsAt: 0.4, panelsStagger: 0.07 },
+    )
+  }, [loading])
 
   const mrr = useMemo(() => {
     let sum = 0
@@ -184,15 +190,15 @@ function OverviewInner() {
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
-            <div className="ov"><Stat icon={<Building2 className="w-5 h-5" />} value={tenants.length} label={`Institutes · ${activeCount} active, ${trialCount} trial, ${suspendedCount} suspended`} /></div>
-            <div className="ov"><Stat icon={<Users className="w-5 h-5" />} value={stats.students} label="Students platform-wide" /></div>
-            <div className="ov"><Stat icon={<BookOpen className="w-5 h-5" />} value={stats.courses} label="Courses across institutes" /></div>
-            <div className="ov"><Stat icon={<GraduationCap className="w-5 h-5" />} value={stats.enrollments} label="Enrollments" /></div>
-            <div className="ov"><Stat icon={<IndianRupee className="w-5 h-5" />} value={Math.round(mrr / 100)} label="Est. MRR · active + trial plans" /></div>
+            <div className="ov"><Stat icon={<Building2 className="w-5 h-5" />} value={tenants.length} label={`Institutes · ${activeCount} active, ${trialCount} trial, ${suspendedCount} suspended`} delay={0.15} /></div>
+            <div className="ov"><Stat icon={<Users className="w-5 h-5" />} value={stats.students} label="Students platform-wide" delay={0.23} /></div>
+            <div className="ov"><Stat icon={<BookOpen className="w-5 h-5" />} value={stats.courses} label="Courses across institutes" delay={0.31} /></div>
+            <div className="ov"><Stat icon={<GraduationCap className="w-5 h-5" />} value={stats.enrollments} label="Enrollments" delay={0.39} /></div>
+            <div className="ov"><Stat icon={<IndianRupee className="w-5 h-5" />} value={Math.round(mrr / 100)} label="Est. MRR · active + trial plans" delay={0.47} /></div>
           </div>
 
           <div className="grid lg:grid-cols-3 gap-4">
-            <div className="card stat-card p-5 lg:col-span-2 ov">
+            <div className="card stat-card p-5 lg:col-span-2 ov dx-panel">
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="w-4 h-4 text-[var(--brand)]" />
                 <h2 className="font-semibold">Institutes growth</h2>
@@ -217,7 +223,7 @@ function OverviewInner() {
               </div>
             </div>
 
-            <div className="card stat-card p-5 ov">
+            <div className="card stat-card p-5 ov dx-panel">
               <h2 className="font-semibold mb-1">Plan distribution</h2>
               <p className="text-xs text-[var(--muted-foreground)] mb-2">Institutes per plan</p>
               {planDist.length === 0 ? (
@@ -246,7 +252,7 @@ function OverviewInner() {
           </div>
 
           <div className="grid lg:grid-cols-3 gap-4">
-            <div className="card stat-card p-5 lg:col-span-2 ov">
+            <div className="card stat-card p-5 lg:col-span-2 ov dx-panel">
               <h2 className="font-semibold mb-1">Enrollments</h2>
               <p className="text-xs text-[var(--muted-foreground)] mb-4">Across all institutes · last 30 days</p>
               <div className="h-52">
@@ -262,7 +268,7 @@ function OverviewInner() {
               </div>
             </div>
 
-            <div className="card stat-card p-5 ov">
+            <div className="card stat-card p-5 ov dx-panel">
               <h2 className="font-semibold mb-4">Recent activity</h2>
               {feed.length === 0 ? (
                 <p className="text-sm text-[var(--muted-foreground)]">Nothing happening yet.</p>
@@ -284,7 +290,7 @@ function OverviewInner() {
             </div>
           </div>
 
-          <div className="card p-5 ov">
+          <div className="card p-5 ov dx-panel">
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-[var(--brand)]" />

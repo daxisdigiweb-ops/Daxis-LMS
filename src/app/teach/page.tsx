@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { TeachShell } from '@/components/teach/TeachShell'
 import { Stat, PageHeader, NewCourseButton, ScheduleClassButton, timeAgo, fmtDateTime } from '@/components/teach/bits'
-import { fadeUp } from '@/lib/motion'
+import { dashboardEntrance } from '@/lib/motion'
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts'
 import { BookOpen, Users, Video, UserPlus, CheckCircle2, Sparkles } from 'lucide-react'
 
@@ -89,7 +89,10 @@ function DashboardInner() {
     })()
   }, [user, currentTenant])
 
-  useEffect(() => { if (!loading) fadeUp('.teach-reveal', 0.07) }, [loading])
+  useEffect(() => {
+    if (loading) return
+    dashboardEntrance({ hero: '.dx-head', heroInner: '.dx-head .dx-head-line', stats: '.dx-tile', panels: '.dx-panel' })
+  }, [loading])
 
   const activityIcon = useMemo(() => ({
     enroll: <UserPlus className="w-4 h-4" />,
@@ -114,13 +117,13 @@ function DashboardInner() {
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
-            <div className="teach-reveal"><Stat icon={<BookOpen className="w-5 h-5" />} value={stats.courses} label={stats.drafts ? `Total courses · ${stats.published} published, ${stats.drafts} draft${stats.drafts > 1 ? 's' : ''}` : `Total courses · ${stats.published} published`} /></div>
-            <div className="teach-reveal"><Stat icon={<Users className="w-5 h-5" />} value={stats.students} label="Active students" /></div>
-            <div className="teach-reveal"><Stat icon={<Video className="w-5 h-5" />} value={stats.classes} label="Upcoming classes" /></div>
+            <div className="teach-reveal"><Stat icon={<BookOpen className="w-5 h-5" />} value={stats.courses} label={stats.drafts ? `Total courses · ${stats.published} published, ${stats.drafts} draft${stats.drafts > 1 ? 's' : ''}` : `Total courses · ${stats.published} published`} delay={0.15} /></div>
+            <div className="teach-reveal"><Stat icon={<Users className="w-5 h-5" />} value={stats.students} label="Active students" delay={0.23} /></div>
+            <div className="teach-reveal"><Stat icon={<Video className="w-5 h-5" />} value={stats.classes} label="Upcoming classes" delay={0.31} /></div>
           </div>
 
           <div className="grid lg:grid-cols-3 gap-4 mb-6">
-            <div className="card stat-card p-5 lg:col-span-2 teach-reveal">
+            <div className="card stat-card p-5 lg:col-span-2 teach-reveal dx-panel">
               <div className="flex items-center gap-2 mb-1">
                 <Sparkles className="w-4 h-4 text-[var(--brand)]" />
                 <h2 className="font-semibold">Engagement</h2>
@@ -145,7 +148,7 @@ function DashboardInner() {
               </div>
             </div>
 
-            <div className="card stat-card p-5 teach-reveal">
+            <div className="card stat-card p-5 teach-reveal dx-panel">
               <h2 className="font-semibold mb-4">Recent activity</h2>
               {activity.length === 0 ? (
                 <p className="text-sm text-[var(--muted-foreground)]">No activity yet. Share your courses to get started.</p>
