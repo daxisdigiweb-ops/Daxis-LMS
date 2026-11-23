@@ -147,10 +147,52 @@ nextjs-portal {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
-  transition: box-shadow .2s, transform .2s;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
 }
-.stat-card:hover {
-  box-shadow: var(--shadow-lg);
-  transform: translateY(-2px);
+.stat-badge {
+  transition: transform .18s ease;
+}
+.dx-lift {
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
+    border-color: color-mix(in srgb, var(--brand) 26%, var(--border));
+  }
+  .stat-card:hover .stat-badge {
+    transform: scale(1.08);
+  }
+  .dx-lift:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--brand) 22%, transparent);
+  }
+}
+
+/* Slow, low-opacity sheen sweeping across the console hero */
+.dx-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 42%, color-mix(in srgb, var(--brand) 11%, transparent) 50%, transparent 58%);
+  transform: translateX(-100%);
+  animation: dx-sheen 8s ease-in-out 2s infinite;
+  pointer-events: none;
+}
+@keyframes dx-sheen {
+  to { transform: translateX(100%); }
+}
+
+/* Freeze hover transitions while the entrance timeline is running */
+.dx-entering .card,
+.dx-entering .stat-badge,
+.dx-entering .dx-lift {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card, .stat-badge, .dx-lift { transition: none; }
+  .dx-hero::after { animation: none; opacity: 0; }
 }
 

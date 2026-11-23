@@ -6,7 +6,7 @@ import { useTenant } from '@/lib/tenant/TenantContext'
 import { supabase } from '@/lib/supabase/client'
 import { useEffect, useState, useRef } from 'react'
 import { StatCard } from '@/components/shared/StatCard'
-import { animateCountUp, fadeUp } from '@/lib/motion'
+import { dashboardEntrance } from '@/lib/motion'
 import { Users, BookOpen, GraduationCap, LifeBuoy } from 'lucide-react'
 import Link from 'next/link'
 
@@ -54,7 +54,13 @@ export default function ConsolePage() {
   const institute = currentTenant?.name || 'Institute'
 
   useEffect(()=>{
-    if (!loading) fadeUp('.stat-card,.card',0.05)
+    if (loading || !currentTenant) return
+    dashboardEntrance({
+      hero: '.dx-hero',
+      heroInner: '.dx-hero > *',
+      stats: '.stat-card',
+      panels: '.dx-panel',
+    })
   },[loading])
 
   if (!currentTenant) {
@@ -78,32 +84,32 @@ export default function ConsolePage() {
 
   return (
     <ConsoleShell>
-      <div className="relative overflow-hidden rounded-[var(--radius)] p-6 mb-6" style={{background:'linear-gradient(135deg, color-mix(in srgb, var(--brand) 10%, white), white)'}}>
+      <div className="dx-hero relative overflow-hidden rounded-[var(--radius)] p-6 mb-6" style={{background:'linear-gradient(135deg, color-mix(in srgb, var(--brand) 10%, white), white)'}}>
         <div className="text-[11px] uppercase tracking-wide text-[var(--brand)] mb-1">YOUR WORKSPACE</div>
         <h1 className="text-2xl font-bold">{greet}, {firstName}</h1>
         <p className="text-[var(--muted)] text-sm mt-1">{institute} · {today}</p>
-        <Link href="/console/courses" className="inline-block mt-4 px-4 py-2 rounded-lg bg-[var(--brand)] text-white text-sm">Create course</Link>
+        <Link href="/console/courses" className="dx-lift inline-block mt-4 px-4 py-2 rounded-lg bg-[var(--brand)] text-white text-sm">Create course</Link>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <StatCard label="Active students" value={stats.students} icon={<Users className="w-4 h-4"/>} tone="red" />
-        <StatCard label="Courses" value={stats.courses} icon={<BookOpen className="w-4 h-4"/>} tone="orange" />
-        <StatCard label="Enrolments this month" value={stats.enrollmentsMonth} icon={<GraduationCap className="w-4 h-4"/>} tone="green" />
-        <StatCard label="Open support tickets" value={stats.tickets} icon={<LifeBuoy className="w-4 h-4"/>} tone="blue" />
+        <StatCard label="Active students" value={stats.students} icon={<Users className="w-4 h-4"/>} tone="red" delay={0.15} />
+        <StatCard label="Courses" value={stats.courses} icon={<BookOpen className="w-4 h-4"/>} tone="orange" delay={0.23} />
+        <StatCard label="Enrolments this month" value={stats.enrollmentsMonth} icon={<GraduationCap className="w-4 h-4"/>} tone="green" delay={0.31} />
+        <StatCard label="Open support tickets" value={stats.tickets} icon={<LifeBuoy className="w-4 h-4"/>} tone="blue" delay={0.39} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 card p-4">
+        <div className="lg:col-span-2 card p-4 dx-panel">
           <div className="font-semibold mb-2">Revenue</div>
           <div className="text-sm text-[var(--muted)]">Available after payments are set up</div>
           <div className="text-2xl font-bold mt-2">—</div>
         </div>
-        <div className="card p-4">
+        <div className="card p-4 dx-panel">
           <div className="font-semibold mb-3">Coming up</div>
           {upcoming.length===0 ? (
             <div className="text-center py-8">
               <div className="text-[var(--muted)] text-sm">Nothing scheduled in the next 7 days</div>
-              <Link href="/console/live" className="inline-block mt-3 text-sm text-[var(--brand)]">Schedule a live class</Link>
+              <Link href="/console/live" className="dx-lift inline-block mt-3 text-sm text-[var(--brand)]">Schedule a live class</Link>
             </div>
           ) : (
             <div className="space-y-3">

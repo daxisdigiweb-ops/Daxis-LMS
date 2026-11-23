@@ -15,15 +15,16 @@ export function useGSAPOnce(cb: () => void | (() => void), deps: any[] = []) {
   }, deps)
 }
 
-export const animateCountUp = (el: HTMLElement | null, to: number, duration = 0.8, money = false) => {
-  if (!el || getPrefersReduced()) { 
+export const animateCountUp = (el: HTMLElement | null, to: number, duration = 0.8, money = false, delay = 0) => {
+  if (!el || getPrefersReduced()) {
     if (el) el.textContent = money ? `Rs ${new Intl.NumberFormat('en-IN').format(Math.round(to/100))}` : new Intl.NumberFormat('en-IN').format(to)
-    return 
+    return
   }
   const obj = { v: 0 }
   gsap.to(obj, {
     v: to,
     duration,
+    delay,
     ease: 'power2.out',
     onUpdate: () => {
       const v = Math.round(obj.v)
@@ -42,6 +43,21 @@ export const slidePill = (pill: HTMLElement | null | undefined, target: HTMLElem
 export const fadeUp = (selector: string, stagger = 0.05) => {
   if (getPrefersReduced()) return
   gsap.from(selector, { y: 12, opacity: 0, duration: 0.4, stagger, ease: 'power2.out' })
+}
+
+export const dashboardEntrance = (opts: { hero: string; heroInner: string; stats: string; panels: string }) => {
+  if (getPrefersReduced()) return
+  const root = document.documentElement
+  root.classList.add('dx-entering')
+  const tl = gsap.timeline({
+    defaults: { ease: 'power3.out', clearProps: 'transform,opacity' },
+    onComplete: () => root.classList.remove('dx-entering'),
+  })
+  tl.from(opts.hero, { y: 18, opacity: 0, duration: 0.5 }, 0)
+    .from(opts.heroInner, { y: 10, opacity: 0, duration: 0.4, stagger: 0.06 }, 0.08)
+    .from(opts.stats, { y: 16, scale: 0.97, opacity: 0, duration: 0.45, stagger: 0.08 }, 0.15)
+    .from(opts.panels, { y: 16, opacity: 0, duration: 0.4, stagger: 0.08 }, 0.45)
+  return tl
 }
 
 export const drawPath = (selector: string) => {
