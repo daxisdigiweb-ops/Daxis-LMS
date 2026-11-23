@@ -11,7 +11,7 @@ import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Globe } from 'lucide-react'
+import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package } from 'lucide-react'
 
 const nav = [
   { href:'/console', label:'Dashboard', icon: LayoutDashboard },
@@ -25,7 +25,6 @@ const nav = [
   { href:'/console/fees', label:'Fees & payments', icon: CreditCard },
   { href:'/console/support', label:'Support', icon: LifeBuoy },
   { href:'/console/reports', label:'Reports', icon: BarChart3 },
-  { href:'/console/domain', label:'Custom domain', icon: Globe },
   { href:'/console/settings', label:'Settings', icon: Settings },
 ]
 
