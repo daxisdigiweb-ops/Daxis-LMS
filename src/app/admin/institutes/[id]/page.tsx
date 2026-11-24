@@ -59,12 +59,20 @@ function DetailInner() {
     setLoading(true)
     const [{ data: t }, { data: m }] = await Promise.all([
       supabase.from('tenants').select('*').eq('id', id).maybeSingle(),
-      supabase.from('memberships').select('id, user_id, role, is_active, created_at, profiles(full_name, email, avatar_url)').eq('tenant_id', id).order('created_at', { ascending: true }),
+      supabase.from('memberships').select('id, user_id, role, is_active, created_at').eq('tenant_id', id).order('created_at', { ascending: true }),
     ])
     if (!t) { setMissing(true); setLoading(false); return }
     const row = t as TenantRow
     setTenant(row)
-    setMembers((m || []) as unknown as Member[])
+    const memberRows = (m || []) as unknown as { id: string; user_id: string; role: string | null; is_active: boolean | null; created_at: string }[]
+    const userIds = Array.from(new Set(memberRows.map(r => r.user_id).filter(Boolean)))
+    let profiles: { id: string; full_name: string | null; email: string | null; avatar_url: string | null }[] = []
+    if (userIds.length) {
+      const { data: profs } = await supabase.from('profiles').select('id, full_name, email, avatar_url').in('id', userIds)
+      profiles = ((profs || []) as unknown as { id: string; full_name: string | null; email: string | null; avatar_url: string | null }[])
+    }
+    const byId = new Map(profiles.map(p => [p.id, p]))
+    setMembers(memberRows.map(r => ({ ...r, profiles: byId.get(r.user_id) || null })))
     if (row.plan_id) {
       const { data: plan } = await supabase.from('plans').select('name').eq('id', row.plan_id).maybeSingle()
       setPlanName((plan as any)?.name || row.plan_id)
