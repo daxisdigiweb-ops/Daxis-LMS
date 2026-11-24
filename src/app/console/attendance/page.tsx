@@ -37,34 +37,38 @@ export default function AttendancePage() {
   const [roster, setRoster] = useState<Student[]>([])
   const [statuses, setStatuses] = useState<Record<string, Status>>({})
 
-  const canManage = role === 'owner' || role === 'admin' || role === 'staff'
+  const canManage = role === 'owner' || role === 'admin' || role === 'staff' || role === 'teacher' || role === 'instructor'
 
   const load = useCallback(async () => {
     if (!currentTenantId) return
     setLoading(true)
     const { data: { user } } = await supabase.auth.getUser()
     const [{ data: mem }, { data: crs }] = await Promise.all([
-      supabase.from('memberships').select('role').eq('user_id', user?.id ?? '').eq('tenant_id', currentTenantId).eq('is_active', true).in('role', ['owner', 'admin', 'staff']).maybeSingle(),
+      supabase.from('memberships').select('role').eq('user_id', user?.id ?? '').eq('tenant_id', currentTenantId).eq('is_active', true).in('role', ['owner', 'admin', 'staff', 'teacher', 'instructor']).maybeSingle(),
       supabase.from('courses').select('id, title').eq('tenant_id', currentTenantId).order('title'),
     ])
     setRole((mem as { role?: string } | null)?.role || '')
     setCourses((crs as { id: string; title: string }[]) || [])
 
     const rosterQ = courseId
-      ? supabase.from('enrollments').select('user_id, profiles(full_name, email)').eq('course_id', courseId).eq('tenant_id', currentTenantId).eq('status', 'active')
-      : supabase.from('memberships').select('user_id, profiles(full_name, email)').eq('tenant_id', currentTenantId).eq('role', 'student').eq('is_active', true)
+      ? supabase.from('enrollments').select('user_id').eq('course_id', courseId).eq('tenant_id', currentTenantId).eq('status', 'active')
+      : supabase.from('memberships').select('user_id').eq('tenant_id', currentTenantId).eq('role', 'student').eq('is_active', true)
     const [{ data: rows }, { data: rec }] = await Promise.all([
       rosterQ,
       supabase.from('attendance_records').select('student_id, status').eq('tenant_id', currentTenantId).eq('date', date),
     ])
 
-    const seen = new Set<string>()
-    const list: Student[] = []
-    for (const raw of ((rows || []) as unknown as { user_id: string; profiles: { full_name: string | null; email: string | null } | null }[])) {
-      if (!raw.user_id || seen.has(raw.user_id)) continue
-      seen.add(raw.user_id)
-      list.push({ user_id: raw.user_id, full_name: raw.profiles?.full_name || raw.profiles?.email || 'Student', email: raw.profiles?.email || null })
+    const userIds = Array.from(new Set((((rows || []) as unknown as { user_id: string }[])).map(r => r.user_id).filter(Boolean)))
+    let profiles: { id: string; full_name: string | null; email: string | null }[] = []
+    if (userIds.length) {
+      const { data: profs } = await supabase.from('profiles').select('id, full_name, email').in('id', userIds)
+      profiles = ((profs || []) as unknown as { id: string; full_name: string | null; email: string | null }[])
     }
+    const byId = new Map(profiles.map(p => [p.id, p]))
+    const list: Student[] = userIds.map(uid => {
+      const p = byId.get(uid)
+      return { user_id: uid, full_name: p?.full_name || p?.email || 'Student', email: p?.email || null }
+    })
     list.sort((a, b) => a.full_name.localeCompare(b.full_name))
     setRoster(list)
 
