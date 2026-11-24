@@ -150,6 +150,7 @@ export default function StorefrontPage() {
                 <div className="flex items-center gap-5 mt-3 text-sm">
                   <Link href={`/store/${slug}`} className="font-medium text-[var(--brand)]">Courses</Link>
                   <Link href={`/store/${slug}/materials`} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">Study material</Link>
+                  <Link href={`/store/${slug}/attendance`} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">Attendance</Link>
                 </div>
               </div>
             </div>

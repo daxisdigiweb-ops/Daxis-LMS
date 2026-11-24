@@ -144,6 +144,7 @@ export default function MaterialsPage() {
             <div className="flex items-center gap-5 mt-5 text-sm">
               <Link href={`/store/${slug}`} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">Courses</Link>
               <Link href={`/store/${slug}/materials`} className="font-medium text-[var(--brand)]">Study material</Link>
+              <Link href={`/store/${slug}/attendance`} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">Attendance</Link>
             </div>
           )}
         </div>

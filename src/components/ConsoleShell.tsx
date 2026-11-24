@@ -11,12 +11,13 @@ import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Plug, MonitorPlay, Award, Sparkles, Receipt, ShieldCheck } from 'lucide-react'
+import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Plug, MonitorPlay, Award, Sparkles, Receipt, ShieldCheck, CalendarCheck } from 'lucide-react'
 
 const nav = [
   { href:'/console', label:'Dashboard', icon: LayoutDashboard },
   { href:'/console/courses', label:'Courses', icon: BookOpen },
   { href:'/console/study-material', label:'Study material', icon: BookOpen },
+  { href:'/console/attendance', label:'Attendance', icon: CalendarCheck },
   { href:'/console/bundles', label:'Bundles', icon: Package },
   { href:'/console/learners', label:'Students', icon: Users },
   { href:'/console/batches', label:'Batches', icon: Calendar },
