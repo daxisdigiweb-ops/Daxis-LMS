@@ -11,7 +11,7 @@ import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Plug } from 'lucide-react'
+import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Plug, MonitorPlay, Award, Sparkles, Receipt, ShieldCheck } from 'lucide-react'
 
 const nav = [
   { href:'/console', label:'Dashboard', icon: LayoutDashboard },
@@ -20,12 +20,17 @@ const nav = [
   { href:'/console/learners', label:'Students', icon: Users },
   { href:'/console/batches', label:'Batches', icon: Calendar },
   { href:'/console/live', label:'Live classes', icon: Video },
+  { href:'/console/video', label:'Video', icon: MonitorPlay },
   { href:'/console/consultations', label:'Consultations', icon: MessageCircle },
   { href:'/console/question-bank', label:'Tests', icon: FileText },
+  { href:'/console/certificates', label:'Certificates', icon: Award },
   { href:'/console/fees', label:'Fees & payments', icon: CreditCard },
   { href:'/console/support', label:'Support', icon: LifeBuoy },
   { href:'/console/reports', label:'Reports', icon: BarChart3 },
+  { href:'/console/billing', label:'Billing', icon: Receipt },
+  { href:'/console/ai', label:'AI', icon: Sparkles },
   { href:'/console/integrations', label:'Integrations', icon: Plug },
+  { href:'/console/security', label:'Security', icon: ShieldCheck },
   { href:'/console/settings', label:'Settings', icon: Settings },
 ]
 
