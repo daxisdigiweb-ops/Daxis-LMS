@@ -16,6 +16,7 @@ import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileT
 const nav = [
   { href:'/console', label:'Dashboard', icon: LayoutDashboard },
   { href:'/console/courses', label:'Courses', icon: BookOpen },
+  { href:'/console/study-material', label:'Study material', icon: BookOpen },
   { href:'/console/bundles', label:'Bundles', icon: Package },
   { href:'/console/learners', label:'Students', icon: Users },
   { href:'/console/batches', label:'Batches', icon: Calendar },

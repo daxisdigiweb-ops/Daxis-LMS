@@ -147,6 +147,10 @@ export default function StorefrontPage() {
                 <div className="text-[11px] uppercase tracking-wide text-[var(--brand)] font-semibold">Course Store</div>
                 <h1 className="text-2xl md:text-3xl font-bold leading-tight">{inst?.name}</h1>
                 <p className="text-[var(--muted-foreground)] text-sm mt-1">Browse our courses and start learning today.</p>
+                <div className="flex items-center gap-5 mt-3 text-sm">
+                  <Link href={`/store/${slug}`} className="font-medium text-[var(--brand)]">Courses</Link>
+                  <Link href={`/store/${slug}/materials`} className="text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors">Study material</Link>
+                </div>
               </div>
             </div>
           )}
