@@ -8,13 +8,14 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { ShieldCheck, LayoutDashboard, Building2, Users, IndianRupee, Layers, Settings } from 'lucide-react'
+import { ShieldCheck, LayoutDashboard, Building2, Users, IndianRupee, CreditCard, Layers, Settings } from 'lucide-react'
 
 export const adminNav = [
   { key: 'overview', href: '/admin', label: 'Overview', icon: LayoutDashboard },
   { key: 'institutes', href: '/admin/institutes', label: 'Institutes', icon: Building2 },
   { key: 'members', href: '/admin/members', label: 'Members', icon: Users },
   { key: 'billing', href: '/admin/billing', label: 'Billing', icon: IndianRupee },
+  { key: 'subscriptions', href: '/admin/subscriptions', label: 'Subscriptions', icon: CreditCard },
   { key: 'plans', href: '/admin/plans', label: 'Plans', icon: Layers },
   { key: 'settings', href: '/admin/settings', label: 'Settings', icon: Settings },
 ]

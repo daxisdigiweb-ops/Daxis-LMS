@@ -85,9 +85,9 @@ export function RoleBadge({ role }: { role: string | null | undefined }) {
   )
 }
 
-export function Stat({ icon, value, label, suffix, delay = 0 }: { icon: React.ReactNode; value: number; label: string; suffix?: string; delay?: number }) {
+export function Stat({ icon, value, label, suffix, delay = 0, money = false }: { icon: React.ReactNode; value: number; label: string; suffix?: string; delay?: number; money?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null)
-  useEffect(() => { const el = ref.current; if (el) animateCountUp(el, value, 0.8, false, delay) }, [value, delay])
+  useEffect(() => { const el = ref.current; if (el) animateCountUp(el, value, 0.8, money, delay) }, [value, delay, money])
   return (
     <div className="card stat-card p-4 flex items-center gap-3 dx-tile">
       <div className="stat-badge w-10 h-10 rounded-[12px] grid place-items-center bg-[var(--brand)]/10 text-[var(--brand)] flex-none">{icon}</div>
