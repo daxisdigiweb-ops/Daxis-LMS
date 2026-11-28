@@ -1,4 +1,5 @@
 'use client'
+/* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react'
 import { useAuth } from '@/lib/auth/AuthProvider'
@@ -314,7 +315,7 @@ export default function LandingClient() {
       <header className={scrolled ? 'nav scrolled' : 'nav'} id="nav">
         <div className="container nav-inner">
           <a className="logo" href="#top" aria-label="D-Axis LMS home" onClick={e => jump(e, '#top')}>
-            <svg className="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect className="lm-bg" width="32" height="32" rx="9"/><path className="lm-d" d="M11.5 9.5h5a6.5 6.5 0 0 1 0 13h-5z"/><circle className="lm-dot" cx="16" cy="16" r="1.7"/></svg>
+            <img className="logo-mark" src="/brand/daxis-logo-128.png" alt="" aria-hidden="true" width={32} height={32} />
             D-Axis LMS
           </a>
           <nav className="nav-links" aria-label="Primary">
@@ -341,7 +342,7 @@ export default function LandingClient() {
       <div className={sheetOpen ? 'sheet open' : 'sheet'} id="sheet" role="dialog" aria-modal="true" aria-label="Menu">
         <div className="sheet-top">
           <a className="logo" href="#top" onClick={e => jump(e, '#top')}>
-            <svg className="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect className="lm-bg" width="32" height="32" rx="9"/><path className="lm-d" d="M11.5 9.5h5a6.5 6.5 0 0 1 0 13h-5z"/><circle className="lm-dot" cx="16" cy="16" r="1.7"/></svg>
+            <img className="logo-mark" src="/brand/daxis-logo-128.png" alt="" aria-hidden="true" width={32} height={32} />
             D-Axis LMS
           </a>
           <button className="icon-btn" id="sheetClose" type="button" aria-label="Close menu" onClick={() => setSheetOpen(false)}><Ic id="i-x" /></button>
@@ -924,7 +925,7 @@ export default function LandingClient() {
           <div className="footer-grid">
             <div className="footer-brand">
               <a className="logo" href="#top" aria-label="D-Axis LMS home" onClick={e => jump(e, '#top')}>
-                <svg className="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect className="lm-bg" width="32" height="32" rx="9"/><path className="lm-d" d="M11.5 9.5h5a6.5 6.5 0 0 1 0 13h-5z"/><circle className="lm-dot" cx="16" cy="16" r="1.7"/></svg>
+                <img className="logo-mark" src="/brand/daxis-logo-128.png" alt="" aria-hidden="true" width={32} height={32} />
                 D-Axis LMS
               </a>
               <p>A white-label learning platform for coaching institutes, language academies and independent educators.</p>

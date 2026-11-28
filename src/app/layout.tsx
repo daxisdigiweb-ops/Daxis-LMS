@@ -17,6 +17,8 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "D-Axis LMS",
   description: "Learning management for institutes",
+  // Default (non-D-Axis) icon. The landing page and /admin override this with the D-Axis logo.
+  icons: { icon: "/favicon.ico" },
 };
 
 export default function RootLayout({
