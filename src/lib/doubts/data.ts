@@ -164,8 +164,21 @@ export async function fetchDoubtThread(doubtId: string) {
 
   const profileOf = (id: string) => (profiles || []).find((p: any) => p.id === id)
 
+  const [courseRes, lessonRes] = await Promise.all([
+    (doubt as any).course_id
+      ? supabase.from('courses').select('id, title').eq('id', (doubt as any).course_id).maybeSingle()
+      : Promise.resolve({ data: null as any }),
+    (doubt as any).lesson_id
+      ? supabase.from('lessons').select('id, title').eq('id', (doubt as any).lesson_id).maybeSingle()
+      : Promise.resolve({ data: null as any }),
+  ])
+
   return {
-    doubt: doubt as Doubt,
+    doubt: {
+      ...(doubt as Doubt),
+      course_title: (courseRes.data as any)?.title || null,
+      lesson_title: (lessonRes.data as any)?.title || null,
+    },
     replies: ((replies || []) as DoubtReply[]).map(r => ({
       ...r,
       author_name: r.author_name || profileOf(r.author_id)?.full_name || 'Member',

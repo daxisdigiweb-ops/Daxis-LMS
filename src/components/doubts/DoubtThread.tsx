@@ -134,7 +134,7 @@ export function DoubtThread({
   canAssign,
 }: {
   doubtId: string
-  scope: 'admin' | 'teacher'
+  scope: 'admin' | 'teacher' | 'student'
   isStaff: boolean
   canAssign: boolean
 }) {
@@ -229,7 +229,7 @@ export function DoubtThread({
       await load()
       toast.success(internal ? 'Internal note added' : 'Reply sent')
       if (!internal) {
-        await notifyDoubtEvent(scope === 'admin' ? 'staff_reply' : 'staff_reply', doubt.id)
+        await notifyDoubtEvent(isStaff ? 'staff_reply' : 'student_reply', doubt.id)
       }
     } catch (e: any) {
       toast.error(e?.message || 'Could not send reply')
@@ -261,7 +261,6 @@ export function DoubtThread({
       await updateDoubtStatus(doubt.id, 'open')
       await load()
       toast.success('Doubt reopened')
-      await notifyDoubtEvent('staff_reply', doubt.id)
     } catch (e: any) {
       toast.error(e?.message || 'Could not update')
     } finally {
@@ -324,7 +323,7 @@ export function DoubtThread({
               </div>
             </div>
             <div className="flex items-center gap-2 flex-none">
-              {doubt.status === 'resolved' ? (
+              {isStaff && (doubt.status === 'resolved' ? (
                 <button
                   onClick={reopen}
                   disabled={busy}
@@ -340,7 +339,7 @@ export function DoubtThread({
                 >
                   <CheckCircle2 className="w-3.5 h-3.5" /> Mark resolved
                 </button>
-              )}
+              ))}
               {canAssign && (
                 <div className="relative">
                   <button
@@ -518,8 +517,9 @@ export function DoubtThread({
 
       {/* Side panel */}
       <aside className="space-y-4">
-        <div className="card p-4">
-          <div className="text-xs uppercase tracking-wide text-[var(--muted)] mb-3">Student</div>
+        {scope !== 'student' && (
+          <div className="card p-4">
+            <div className="text-xs uppercase tracking-wide text-[var(--muted)] mb-3">Student</div>
           <div className="flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-full grid place-items-center text-white text-sm font-semibold flex-none"
@@ -575,7 +575,7 @@ export function DoubtThread({
         </div>
 
         <Link
-          href={scope === 'admin' ? '/console/doubts' : '/teach/doubts'}
+          href={scope === 'admin' ? '/console/doubts' : scope === 'teacher' ? '/teach/doubts' : '/learn/doubt'}
           className="block text-center text-sm text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition"
         >
           ← Back to all doubts

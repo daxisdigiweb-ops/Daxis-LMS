@@ -17,6 +17,8 @@ export type Doubt = {
   created_at: string
   updated_at: string
   resolved_at: string | null
+  course_title?: string | null
+  lesson_title?: string | null
 }
 
 export type DoubtReply = {

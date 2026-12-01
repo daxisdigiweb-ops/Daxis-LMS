@@ -55,7 +55,8 @@ export function RichText({ text, className = '' }: { text: string; className?: s
   const out: React.ReactNode[] = []
   let list: React.ReactNode[] = []
   let listType: 'ul' | 'ol' | null = null
-  let codeLines: string[] | null = null
+  const codeBuffer: string[] = []
+  let inCode = false
 
   const flushList = () => {
     if (!list.length || !listType) {
@@ -76,22 +77,23 @@ export function RichText({ text, className = '' }: { text: string; className?: s
 
   blocks.forEach((line, idx) => {
     if (line.trim().startsWith('```')) {
-      if (codeLines === null) {
+      if (!inCode) {
         flushList()
-        codeLines = []
+        inCode = true
       } else {
         out.push(
           <pre key={`c-${idx}`} className="bg-[var(--surface-2)] rounded-[12px] p-3 overflow-x-auto text-xs font-mono">
-            <code>{codeLines.join('\n')}</code>
+            <code>{codeBuffer.join('\n')}</code>
           </pre>,
         )
-        codeLines = null
+        codeBuffer.length = 0
+        inCode = false
       }
       return
     }
 
-    if (codeLines !== null) {
-      codeLines.push(line)
+    if (inCode) {
+      codeBuffer.push(line)
       return
     }
 
@@ -130,10 +132,10 @@ export function RichText({ text, className = '' }: { text: string; className?: s
     )
   })
 
-  if (codeLines !== null) {
+  if (inCode) {
     out.push(
       <pre key="c-end" className="bg-[var(--surface-2)] rounded-[12px] p-3 overflow-x-auto text-xs font-mono">
-        <code>{codeLines.join('\n')}</code>
+        <code>{codeBuffer.join('\n')}</code>
       </pre>,
     )
   }
