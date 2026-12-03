@@ -7,12 +7,13 @@ import { supabase } from '@/lib/supabase/client'
 import { useAuth } from '@/lib/auth/AuthProvider'
 import { useTenant } from '@/lib/tenant/TenantContext'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { BookOpen, Video, MessageCircle, Award, User } from 'lucide-react'
+import { BookOpen, Video, MessageCircle, MessageCircleQuestion, Award, User } from 'lucide-react'
 
 export const learnNav = [
   { key: 'courses', href: '/learn', label: 'My courses', icon: BookOpen },
   { key: 'live', href: '/learn/live', label: 'Live classes', icon: Video },
   { key: 'consultations', href: '/learn/consultations', label: 'Consultations', icon: MessageCircle },
+  { key: 'doubts', href: '/learn/doubt', label: 'My doubts', icon: MessageCircleQuestion },
   { key: 'certificates', href: '/learn/certificates', label: 'Certificates', icon: Award },
   { key: 'profile', href: '/learn/profile', label: 'Profile', icon: User },
 ]
