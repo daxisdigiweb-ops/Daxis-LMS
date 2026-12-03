@@ -139,7 +139,10 @@ function DoubtsInner() {
   // deep link from a notification
   useEffect(() => {
     const d = searchParams.get('d')
-    if (d) setOpenId(d)
+    if (d) {
+      setOpenId(d)
+      markSeen(d)
+    }
   }, [searchParams])
 
   const hasNewAnswer = (d: DoubtListItem) => {
