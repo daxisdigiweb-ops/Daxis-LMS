@@ -190,9 +190,9 @@ export function DoubtThread({
   }, [doubtId, tenantId])
 
   useEffect(() => {
-    if (!tenantId || !canAssign) return
+    if (!tenantId || scope === 'student') return
     fetchInstituteTeachers(tenantId).then(setTeachers)
-  }, [tenantId, canAssign])
+  }, [tenantId, scope])
 
   const visibleReplies = useMemo(
     () => (isStaff ? replies : replies.filter(r => !r.is_internal_note)),
