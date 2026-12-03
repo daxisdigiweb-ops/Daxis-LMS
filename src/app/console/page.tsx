@@ -7,13 +7,13 @@ import { supabase } from '@/lib/supabase/client'
 import { useEffect, useState, useRef } from 'react'
 import { StatCard } from '@/components/shared/StatCard'
 import { dashboardEntrance } from '@/lib/motion'
-import { Users, BookOpen, GraduationCap, LifeBuoy } from 'lucide-react'
+import { Users, BookOpen, GraduationCap, LifeBuoy, MessageCircleQuestion } from 'lucide-react'
 import Link from 'next/link'
 
 export default function ConsolePage() {
   const { profile } = useAuth()
   const { currentTenant } = useTenant()
-  const [stats, setStats] = useState({ students:0, courses:0, enrollmentsMonth:0, tickets:0 })
+  const [stats, setStats] = useState({ students:0, courses:0, enrollmentsMonth:0, tickets:0, openDoubts:0 })
   const [upcoming, setUpcoming] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
@@ -22,17 +22,19 @@ export default function ConsolePage() {
       if (!currentTenant?.id) { setLoading(false); return }
       const tenantId = currentTenant.id
       const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(),1).toISOString()
-      const [mRes, cRes, eRes, tRes] = await Promise.all([
+      const [mRes, cRes, eRes, tRes, dRes] = await Promise.all([
         supabase.from('memberships').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).eq('role','student').eq('is_active', true),
         supabase.from('courses').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId),
         supabase.from('enrollments').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).gte('started_at', monthStart),
-        supabase.from('support_tickets').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).neq('status','resolved').neq('status','closed')
+        supabase.from('support_tickets').select('id', { count:'exact', head:false }).eq('tenant_id', tenantId).neq('status','resolved').neq('status','closed'),
+        supabase.from('doubts').select('id', { count:'exact', head:true }).eq('tenant_id', tenantId).eq('status','open')
       ])
       setStats({
         students: mRes.count || 0,
         courses: cRes.count || 0,
         enrollmentsMonth: eRes.count || 0,
-        tickets: tRes.count || 0
+        tickets: tRes.count || 0,
+        openDoubts: dRes.count || 0
       })
       const now = new Date()
       const in7 = new Date(); in7.setDate(now.getDate()+7)
@@ -91,11 +93,14 @@ export default function ConsolePage() {
         <Link href="/console/courses" className="dx-lift inline-block mt-4 px-4 py-2 rounded-lg bg-[var(--brand)] text-white text-sm">Create course</Link>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 mb-6">
         <StatCard label="Active students" value={stats.students} icon={<Users className="w-4 h-4"/>} tone="red" delay={0.15} />
         <StatCard label="Courses" value={stats.courses} icon={<BookOpen className="w-4 h-4"/>} tone="orange" delay={0.23} />
         <StatCard label="Enrolments this month" value={stats.enrollmentsMonth} icon={<GraduationCap className="w-4 h-4"/>} tone="green" delay={0.31} />
         <StatCard label="Open support tickets" value={stats.tickets} icon={<LifeBuoy className="w-4 h-4"/>} tone="blue" delay={0.39} />
+        <Link href="/console/doubts" className="dx-lift block">
+          <StatCard label="Open doubts" value={stats.openDoubts} icon={<MessageCircleQuestion className="w-4 h-4"/>} tone="red" delay={0.47} />
+        </Link>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
