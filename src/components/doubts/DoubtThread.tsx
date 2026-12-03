@@ -449,8 +449,8 @@ export function DoubtThread({
             </div>
           )}
 
-          {/* Composer */}
-          <div className="mt-5 pt-4 border-t border-[var(--border)]">
+          {/* Composer — sticky on mobile so the reply box is always reachable */}
+          <div className="sticky bottom-0 z-10 -mx-5 mt-5 px-5 pt-3 pb-4 bg-[var(--surface)] border-t border-[var(--border)] sm:static sm:mx-0 sm:px-0 sm:pb-0 sm:bg-transparent sm:border-t-0">
             {isStaff ? (
               <label className="inline-flex items-center gap-2 text-xs text-[var(--muted-foreground)] mb-2 cursor-pointer select-none">
                 <input
