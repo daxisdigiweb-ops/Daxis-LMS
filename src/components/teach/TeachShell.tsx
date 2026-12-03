@@ -9,12 +9,14 @@ import { useTenant } from '@/lib/tenant/TenantContext'
 import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { GraduationCap, LayoutDashboard, BookOpen, Users, Video, BarChart3 } from 'lucide-react'
+import { useOpenDoubtCount } from '@/lib/doubts/useOpenDoubtCount'
+import { GraduationCap, LayoutDashboard, BookOpen, Users, Video, BarChart3, MessageCircleQuestion } from 'lucide-react'
 
-export const teachNav = [
+export const teachNav: { key: string; href: string; label: string; icon: any; badge?: 'doubts' }[] = [
   { key: 'dashboard', href: '/teach', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'courses', href: '/teach/courses', label: 'Courses', icon: BookOpen },
   { key: 'students', href: '/teach/students', label: 'Students', icon: Users },
+  { key: 'doubts', href: '/teach/doubts', label: 'Doubts', icon: MessageCircleQuestion, badge: 'doubts' },
   { key: 'live', href: '/teach/live', label: 'Live Classes', icon: Video },
   { key: 'analytics', href: '/teach/analytics', label: 'Analytics', icon: BarChart3 },
 ]
@@ -24,6 +26,7 @@ export function TeachShell({ active, children }: { active: string; children: Rea
   const { user, loading: authLoading } = useAuth()
   const { currentTenant } = useTenant()
   const { isSuper, loading: superLoading } = useSuperAdmin()
+  const openDoubts = useOpenDoubtCount()
   const [checking, setChecking] = useState(true)
 
   useEffect(() => {
@@ -73,6 +76,7 @@ export function TeachShell({ active, children }: { active: string; children: Rea
             {teachNav.map(n => {
               const Icon = n.icon
               const isActive = n.key === active
+              const showBadge = n.badge === 'doubts' && openDoubts > 0
               return (
                 <Link
                   key={n.key}
@@ -81,6 +85,11 @@ export function TeachShell({ active, children }: { active: string; children: Rea
                   style={isActive ? { background: 'var(--brand,#D93C3C)' } : undefined}
                 >
                   <Icon className="w-4 h-4" /> {n.label}
+                  {showBadge && (
+                    <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--danger)] text-white text-[10px] font-bold grid place-items-center">
+                      {openDoubts > 99 ? '99+' : openDoubts}
+                    </span>
+                  )}
                 </Link>
               )
             })}
@@ -97,16 +106,24 @@ export function TeachShell({ active, children }: { active: string; children: Rea
             <span className="text-xs text-[var(--muted-foreground)] truncate">{currentTenant?.name}</span>
           </div>
           <nav className="md:hidden flex gap-1.5 overflow-x-auto mb-4 -mx-1 px-1">
-            {teachNav.map(n => (
-              <Link
-                key={n.key}
-                href={n.href}
-                className={`flex-none px-3 py-1.5 rounded-full text-xs whitespace-nowrap ${n.key === active ? 'text-white font-medium' : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted-foreground)]'}`}
-                style={n.key === active ? { background: 'var(--brand,#D93C3C)' } : undefined}
-              >
-                {n.label}
-              </Link>
-            ))}
+            {teachNav.map(n => {
+              const showBadge = n.badge === 'doubts' && openDoubts > 0
+              return (
+                <Link
+                  key={n.key}
+                  href={n.href}
+                  className={`flex-none px-3 py-1.5 rounded-full text-xs whitespace-nowrap inline-flex items-center gap-1.5 ${n.key === active ? 'text-white font-medium' : 'bg-[var(--surface)] border border-[var(--border)] text-[var(--muted-foreground)]'}`}
+                  style={n.key === active ? { background: 'var(--brand,#D93C3C)' } : undefined}
+                >
+                  {n.label}
+                  {showBadge && (
+                    <span className="min-w-[16px] h-4 px-1 rounded-full bg-[var(--danger)] text-white text-[9px] font-bold grid place-items-center">
+                      {openDoubts > 99 ? '99+' : openDoubts}
+                    </span>
+                  )}
+                </Link>
+              )
+            })}
           </nav>
           {children}
         </main>

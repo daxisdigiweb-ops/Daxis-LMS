@@ -11,9 +11,10 @@ import { slidePill } from '@/lib/motion'
 import { gsap } from 'gsap'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
-import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Plug, MonitorPlay, Award, Sparkles, Receipt, ShieldCheck, CalendarCheck } from 'lucide-react'
+import { useOpenDoubtCount } from '@/lib/doubts/useOpenDoubtCount'
+import { LayoutDashboard, BookOpen, Users, Calendar, Video, MessageCircle, MessageCircleQuestion, FileText, CreditCard, LifeBuoy, BarChart3, Settings, Menu, Bell, Eye, EyeOff, Package, Plug, MonitorPlay, Award, Sparkles, Receipt, ShieldCheck, CalendarCheck } from 'lucide-react'
 
-const nav = [
+const nav: { href: string; label: string; icon: any; badge?: 'doubts' }[] = [
   { href:'/console', label:'Dashboard', icon: LayoutDashboard },
   { href:'/console/courses', label:'Courses', icon: BookOpen },
   { href:'/console/study-material', label:'Study material', icon: BookOpen },
@@ -24,6 +25,7 @@ const nav = [
   { href:'/console/live', label:'Live classes', icon: Video },
   { href:'/console/video', label:'Video', icon: MonitorPlay },
   { href:'/console/consultations', label:'Consultations', icon: MessageCircle },
+  { href:'/console/doubts', label:'Doubts', icon: MessageCircleQuestion, badge: 'doubts' },
   { href:'/console/question-bank', label:'Tests', icon: FileText },
   { href:'/console/certificates', label:'Certificates', icon: Award },
   { href:'/console/fees', label:'Fees & payments', icon: CreditCard },
@@ -52,6 +54,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
   const { currentTenant } = useTenant()
   const { user, loading } = useAuth()
   const isSuperAdmin = useSuperAdmin()
+  const openDoubts = useOpenDoubtCount()
   const [role, setRole] = useState<string>('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const navRef = useRef<HTMLDivElement>(null)
@@ -168,10 +171,16 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
             {nav.map(item => {
               const Icon = item.icon
               const active = activeHref === item.href
+              const showBadge = item.badge === 'doubts' && openDoubts > 0
               return (
                 <Link key={item.href} href={item.href} className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors ${active ? 'text-white' : 'text-white/80 hover:bg-white/5'}`}>
                   <Icon className="w-4 h-4" />
                   <span>{item.label}</span>
+                  {showBadge && (
+                    <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--danger)] text-white text-[10px] font-bold grid place-items-center">
+                      {openDoubts > 99 ? '99+' : openDoubts}
+                    </span>
+                  )}
                 </Link>
               )
             })}
@@ -208,9 +217,15 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
               {nav.map(item => {
                 const Icon = item.icon
                 const active = activeHref === item.href
+                const showBadge = item.badge === 'doubts' && openDoubts > 0
                 return (
                   <Link key={item.href} href={item.href} onClick={()=>setMobileOpen(false)} className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm ${active ? 'bg-white/10' : 'text-white/80'}`}>
                     <Icon className="w-4 h-4" /><span>{item.label}</span>
+                    {showBadge && (
+                      <span className="ml-auto min-w-[20px] h-5 px-1.5 rounded-full bg-[var(--danger)] text-white text-[10px] font-bold grid place-items-center">
+                        {openDoubts > 99 ? '99+' : openDoubts}
+                      </span>
+                    )}
                   </Link>
                 )
               })}
