@@ -520,21 +520,21 @@ export function DoubtThread({
         {scope !== 'student' && (
           <div className="card p-4">
             <div className="text-xs uppercase tracking-wide text-[var(--muted)] mb-3">Student</div>
-          <div className="flex items-center gap-3">
-            <div
-              className="w-10 h-10 rounded-full grid place-items-center text-white text-sm font-semibold flex-none"
-              style={{ background: 'linear-gradient(135deg, var(--brand), var(--accent,#1A1F2E))' }}
-            >
-              {(student?.name || 'S').slice(0, 1).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <div className="text-sm font-medium truncate">{student?.name || 'Student'}</div>
-              {student?.email && (
-                <div className="text-[11px] text-[var(--muted-foreground)] truncate">{student.email}</div>
-              )}
+            <div className="flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-full grid place-items-center text-white text-sm font-semibold flex-none"
+                style={{ background: 'linear-gradient(135deg, var(--brand), var(--accent,#1A1F2E))' }}
+              >
+                {(student?.name || 'S').slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-medium truncate">{student?.name || 'Student'}</div>
+                {student?.email && (
+                  <div className="text-[11px] text-[var(--muted-foreground)] truncate">{student.email}</div>
+                )}
+              </div>
             </div>
           </div>
-        </div>
         )}
 
         <div className="card p-4">

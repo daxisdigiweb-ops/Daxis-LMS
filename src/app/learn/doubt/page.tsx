@@ -178,7 +178,12 @@ function DoubtsInner() {
       setCourseId('')
       await load()
       toast.success('Doubt sent to your institute')
-      if (data?.id) await notifyDoubtEvent('new_doubt', data.id as string)
+      if (data?.id) {
+        // the student has seen their own question, so only later staff
+        // answers should light up the "New answer" badge
+        writeSeen(`doubt:seen:${data.id as string}`, new Date().toISOString())
+        await notifyDoubtEvent('new_doubt', data.id as string)
+      }
     } catch (e: any) {
       toast.error(e?.message || 'Could not send your doubt')
     } finally {
