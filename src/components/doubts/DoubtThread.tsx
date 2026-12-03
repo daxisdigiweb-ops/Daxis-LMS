@@ -535,6 +535,7 @@ export function DoubtThread({
             </div>
           </div>
         </div>
+        )}
 
         <div className="card p-4">
           <div className="text-xs uppercase tracking-wide text-[var(--muted)] mb-3">Details</div>
