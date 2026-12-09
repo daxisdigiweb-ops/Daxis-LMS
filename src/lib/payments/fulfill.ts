@@ -1,4 +1,113 @@
 import { getSupabaseAdminClient } from '@/lib/supabase/admin'
+import { appBaseUrl, loadInstitute, sendEmail } from '@/lib/email/send'
+import { paymentReceiptTemplate, welcomeTemplate } from '@/lib/email/templates'
+
+function formatMinor(amountMinor: number, currency: string): string {
+  const minor = Number.isFinite(amountMinor) ? amountMinor : 0
+  const major = minor / 100
+  try {
+    return new Intl.NumberFormat('en-IN', {
+      style: 'currency',
+      currency: currency || 'INR',
+      maximumFractionDigits: 2,
+    }).format(major)
+  } catch {
+    return `${major.toFixed(2)} ${currency || 'INR'}`
+  }
+}
+
+function formatDate(value: string | null | undefined): string {
+  if (!value) return new Date().toISOString()
+  const d = new Date(value)
+  if (Number.isNaN(d.getTime())) return new Date().toISOString()
+  return d.toISOString()
+}
+
+/**
+ * Sends the payment receipt and the welcome email for a paid order.
+ *
+ * Never throws: an email problem must never fail the fulfilment.
+ */
+export async function sendOrderEmails(orderId: string): Promise<void> {
+  try {
+    const admin = getSupabaseAdminClient()
+
+    const { data: order } = await admin
+      .from('orders')
+      .select('id, tenant_id, buyer_id, total_minor, currency, created_at')
+      .eq('id', orderId)
+      .maybeSingle()
+    if (!order || !order.buyer_id) return
+
+    const { data: buyer } = await admin
+      .from('profiles')
+      .select('email, full_name')
+      .eq('id', order.buyer_id)
+      .maybeSingle()
+    const to = buyer?.email
+    if (!to) {
+      console.warn('[email] order has no buyer email — receipt skipped', { orderId })
+      return
+    }
+
+    const { data: items } = await admin
+      .from('order_items')
+      .select('course_id, item_type')
+      .eq('order_id', orderId)
+    const courseIds = (items || [])
+      .filter((i: any) => i.item_type === 'course' && i.course_id)
+      .map((i: any) => i.course_id as string)
+
+    let courseNames: string[] = []
+    if (courseIds.length) {
+      const { data: courses } = await admin.from('courses').select('id, title').in('id', courseIds)
+      courseNames = (courses || []).map((c: any) => c.title as string).filter(Boolean)
+    }
+
+    const institute = await loadInstitute(order.tenant_id)
+    const currency = order.currency || 'INR'
+    const amount = formatMinor(order.total_minor ?? 0, currency)
+    const paidAt = formatDate(order.created_at)
+    const base = appBaseUrl()
+
+    const receipt = paymentReceiptTemplate({
+      institute,
+      orderId: order.id,
+      courseNames,
+      amount,
+      currency,
+      paidAt,
+      receiptUrl: `${base}/cart/success?order_id=${encodeURIComponent(order.id)}`,
+    })
+    await sendEmail({
+      to,
+      subject: receipt.subject,
+      html: receipt.html,
+      text: receipt.text,
+      tenantId: order.tenant_id,
+      kind: 'payment_receipt',
+      dedupeKey: `receipt:${order.id}`,
+    })
+
+    const welcome = welcomeTemplate({
+      institute,
+      learnerName: buyer?.full_name || null,
+      courseNames,
+      learnUrl: `${base}/learn`,
+    })
+    await sendEmail({
+      to,
+      subject: welcome.subject,
+      html: welcome.html,
+      text: welcome.text,
+      tenantId: order.tenant_id,
+      kind: 'welcome',
+      dedupeKey: `welcome:${order.id}`,
+    })
+  } catch (e: any) {
+    console.warn('[email] order emails failed (fulfilment unaffected)', { orderId, error: e?.message || String(e) })
+  }
+}
 
 export async function fulfillPaidOrder(orderId: string): Promise<{ ok: boolean; error?: string }> {
   let admin
@@ -37,6 +146,13 @@ export async function fulfillPaidOrder(orderId: string): Promise<{ ok: boolean; 
       .from('enrollments')
       .insert({ user_id: order.buyer_id, course_id: it.course_id, tenant_id: order.tenant_id })
     if (eErr) return { ok: false, error: eErr.message }
+  }
+
+  // Emails are best-effort: they must never fail the fulfilment.
+  try {
+    await sendOrderEmails(orderId)
+  } catch {
+    /* already logged inside sendOrderEmails */
   }
 
   return { ok: true }
