@@ -28,7 +28,7 @@ function formatDate(value: string | null | undefined): string {
  *
  * Never throws: an email problem must never fail the fulfilment.
  */
-export async function sendOrderEmails(orderId: string): Promise<void> {
+export async function sendOrderEmails(orderId: string, isFirstEnrolment = false): Promise<void> {
   try {
     const admin = getSupabaseAdminClient()
 
@@ -89,21 +89,23 @@ export async function sendOrderEmails(orderId: string): Promise<void> {
       dedupeKey: `receipt:${order.id}`,
     })
 
-    const welcome = welcomeTemplate({
-      institute,
-      learnerName: buyer?.full_name || null,
-      courseNames,
-      learnUrl: `${base}/learn`,
-    })
-    await sendEmail({
-      to,
-      subject: welcome.subject,
-      html: welcome.html,
-      text: welcome.text,
-      tenantId: order.tenant_id,
-      kind: 'welcome',
-      dedupeKey: `welcome:${order.id}`,
-    })
+    if (isFirstEnrolment) {
+      const welcome = welcomeTemplate({
+        institute,
+        learnerName: buyer?.full_name || null,
+        courseNames,
+        learnUrl: `${base}/learn`,
+      })
+      await sendEmail({
+        to,
+        subject: welcome.subject,
+        html: welcome.html,
+        text: welcome.text,
+        tenantId: order.tenant_id,
+        kind: 'welcome',
+        dedupeKey: `welcome:${order.id}`,
+      })
+    }
   } catch (e: any) {
     console.warn('[email] order emails failed (fulfilment unaffected)', { orderId, error: e?.message || String(e) })
   }
@@ -133,6 +135,18 @@ export async function fulfillPaidOrder(orderId: string): Promise<{ ok: boolean; 
   const { data: items, error: iErr } = await admin.from('order_items').select('course_id').eq('order_id', orderId)
   if (iErr) return { ok: false, error: iErr.message }
 
+  // Was this the buyer's very first enrolment in the platform?
+  let priorEnrolments = 0
+  if (order.buyer_id) {
+    const { count } = await admin
+      .from('enrollments')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', order.buyer_id)
+    priorEnrolments = count || 0
+  }
+
+  let createdEnrolment = false
+
   for (const it of items || []) {
     if (!it.course_id || !order.buyer_id) continue
     const { data: existing } = await admin
@@ -146,11 +160,12 @@ export async function fulfillPaidOrder(orderId: string): Promise<{ ok: boolean; 
       .from('enrollments')
       .insert({ user_id: order.buyer_id, course_id: it.course_id, tenant_id: order.tenant_id })
     if (eErr) return { ok: false, error: eErr.message }
+    createdEnrolment = true
   }
 
   // Emails are best-effort: they must never fail the fulfilment.
   try {
-    await sendOrderEmails(orderId)
+    await sendOrderEmails(orderId, priorEnrolments === 0 && createdEnrolment)
   } catch {
     /* already logged inside sendOrderEmails */
   }
