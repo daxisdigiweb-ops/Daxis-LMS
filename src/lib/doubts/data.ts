@@ -302,14 +302,31 @@ export async function signedAttachmentUrl(path: string | null | undefined) {
 
 export type DoubtEventType = 'new_doubt' | 'staff_reply' | 'student_reply' | 'resolved'
 
+/** The event types that have an email counterpart. */
+const DOUBT_EMAIL_TYPES: Partial<Record<DoubtEventType, 'new_doubt' | 'answered' | 'resolved'>> = {
+  new_doubt: 'new_doubt',
+  staff_reply: 'answered',
+  resolved: 'resolved',
+}
+
 /**
- * Single entry point for doubt notifications. Today it only creates an
- * in-app notification row through the `notify_doubt_event` database function.
- * Swapping in email / WhatsApp later means extending that function only.
+ * Single entry point for doubt notifications. It creates an in-app
+ * notification row through the `notify_doubt_event` database function and
+ * then fires a background email request. Emails never block the UI.
  */
 export async function notifyDoubtEvent(type: DoubtEventType, doubtId: string) {
   try {
     await supabase.rpc('notify_doubt_event', { p_type: type, p_doubt_id: doubtId })
+
+    const emailType = DOUBT_EMAIL_TYPES[type]
+    if (emailType) {
+      // Fire and forget: never awaited, never allowed to break the flow.
+      void fetch('/api/email/doubt-event', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type: emailType, doubtId }),
+      }).catch(() => {})
+    }
   } catch {
     // notifications must never break the core flow
   }

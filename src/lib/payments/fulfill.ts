@@ -135,13 +135,14 @@ export async function fulfillPaidOrder(orderId: string): Promise<{ ok: boolean; 
   const { data: items, error: iErr } = await admin.from('order_items').select('course_id').eq('order_id', orderId)
   if (iErr) return { ok: false, error: iErr.message }
 
-  // Was this the buyer's very first enrolment in the platform?
+  // Was this the buyer's very first enrolment in this institute?
   let priorEnrolments = 0
   if (order.buyer_id) {
     const { count } = await admin
       .from('enrollments')
       .select('id', { count: 'exact', head: true })
       .eq('user_id', order.buyer_id)
+      .eq('tenant_id', order.tenant_id)
     priorEnrolments = count || 0
   }
 
