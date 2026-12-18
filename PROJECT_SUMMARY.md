@@ -57,7 +57,7 @@ Recent features and fixes, newest first.
 
 ## Known gaps & limitations
 
-- **Payments are Razorpay-only (India).** No Stripe yet, so an institute or teacher outside India (e.g. a Canada-based client) cannot collect from students.
+- **Payments are Razorpay-only (India).** No Stripe yet, so an institute or teacher outside India cannot collect from students.
 - **Subscription billing is manual.** Institute payments are recorded by hand; there is no automated recurring charge to institutes yet.
 - **No email service wired.** Invites are shared by link; there are no emailed receipts or newsletters.
 - **Doubts/Q&A is half-built.** The student page and database tables exist, but there is no staff console page for teachers to answer doubts.
@@ -74,7 +74,7 @@ Recommended build order, highest-leverage first.
 | 2 | Transactional email service | Unlocks invites by email, payment receipts and newsletters | Medium |
 | 3 | Test series with ranks | A core coaching differentiator students expect | Medium–Large |
 | 4 | Automated subscription billing | Institutes auto-pay you via Razorpay subscriptions instead of manual recording | Medium |
-| 5 | Stripe integration | Unlocks international teachers (e.g. Kuldeep in Canada) and every non-India institute | Medium |
+| 5 | Stripe integration | Unlocks international teachers and every non-India institute | Medium |
 | 6 | Coupons & CMS/blog pages | Marketing and conversion extras from client wishlists | Small–Medium |
 | 7 | Custom domains (revisit) | Per-institute domains; needs a routing workaround for the Vercel edge limitation | Large |
 
