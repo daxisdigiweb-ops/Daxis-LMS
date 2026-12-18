@@ -6,7 +6,7 @@ export const runtime = 'nodejs'
 export async function GET(req: NextRequest) {
   try {
     const host = (new URL(req.url).searchParams.get('host') || '').trim().toLowerCase()
-    if (!host) return Response.json({ slug: '', isActive: false })
+    if (!host || !/^[a-z0-9.-]{1,253}$/.test(host)) return Response.json({ slug: '', isActive: false })
 
     const supabase = getSupabaseAdminClient()
     const { data } = await supabase

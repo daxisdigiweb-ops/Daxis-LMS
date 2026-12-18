@@ -1,19 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseServerClient } from '@/lib/supabase/server'
+import { NextResponse } from 'next/server'
 
-export async function POST(req: NextRequest) {
-  const supabase = await getSupabaseServerClient()
-  const body = await req.text()
-  // TODO: Verify webhook signature using the gateway secret (PayGlocal — pending approval)
-  const event = JSON.parse(body)
-  if (event.event === 'payment.captured') {
-    const orderId = event.payload.payment.entity.order_id
-    const { data: invoice } = await supabase.from('invoices').select('*').eq('gateway_order_id', orderId).single()
-    if (invoice) {
-      await supabase.from('invoices').update({ status:'paid' }).eq('id', invoice.id)
-      // Upgrade tenant plan and activate features
-      await supabase.from('tenants').update({ pack: invoice.plan_id }).eq('id', invoice.tenant_id)
-    }
-  }
-  return NextResponse.json({ received:true })
+// PayGlocal webhook — disabled until the gateway is approved.
+// It must verify the gateway's signature before it marks any invoice paid
+// or changes a tenant's plan. Until that exists, refuse every call.
+export async function POST() {
+  return NextResponse.json({ error: 'This payment webhook is not enabled.' }, { status: 501 })
 }

@@ -201,6 +201,12 @@ create trigger trg_doubt_replies_after after insert on doubt_replies
 -- ---------------------------------------------------------------------------
 drop policy if exists p_doubts on doubts;
 drop policy if exists p_doubt_replies on doubt_replies;
+-- interim policies from 20261218000000_security_hardening (replaced below)
+drop policy if exists p_doubt_replies_read on doubt_replies;
+drop policy if exists p_doubt_replies_insert on doubt_replies;
+drop policy if exists p_doubt_replies_update on doubt_replies;
+drop policy if exists p_doubt_replies_delete on doubt_replies;
+drop policy if exists p_doubt_replies_create on doubt_replies;
 
 -- anybody with a doubt may read it (students only ever see their own,
 -- teachers only their assignments, admins their whole institute)

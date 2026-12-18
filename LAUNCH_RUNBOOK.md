@@ -13,7 +13,7 @@
 - Deploy artifacts
 
 ## Post-Launch Smoke Tests
-1. Sign in as daxisdigiweb@gmail.com → /admin
+1. Sign in as your super-admin account → /admin
 2. Switch tenant to demo-academy → /console
 3. Create course → publish
 4. Enroll test learner → /learn → play video
