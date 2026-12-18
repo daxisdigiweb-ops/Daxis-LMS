@@ -78,9 +78,17 @@ cp .env.example .env.local
 
 ### 3. Set up the database
 
-Run the SQL in the `supabase/` folder in your Supabase project (SQL editor or Supabase CLI), and create a storage bucket named `lms-videos`.
+In a **new, empty** Supabase project, run these in the SQL editor (or with `psql`), in this order:
 
-> **Note:** a complete base-schema migration is still being added to this repository. Until it lands, `supabase/` contains the newer migrations only. Contributions here are very welcome.
+1. `supabase/schema.sql`: all tables, functions, Row-Level Security policies, views, triggers and the `course-media` storage bucket.
+2. Every file in `supabase/migrations/`, oldest first.
+
+Then sign up in the app once and make that account the platform owner:
+
+```sql
+insert into public.super_admins (user_id)
+select id from auth.users where email = 'you@example.com';
+```
 
 ### 4. Run it
 
@@ -106,12 +114,12 @@ src/app/store      Institute storefronts
 src/app/learn      Student learning area
 src/app/api        Payments, webhooks, AI, email and cron routes
 src/lib            Supabase clients, payments and email helpers
-supabase/          SQL migrations
+supabase/          schema.sql (full database setup) and migrations/
 ```
 
 ## Roadmap
 
-- Complete base database schema and seed data for easy self-hosting
+- Demo seed data for easy self-hosting
 - Test series with ranks
 - Automated subscription billing
 - Stripe support for institutes outside India
