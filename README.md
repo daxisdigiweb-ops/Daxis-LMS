@@ -119,11 +119,11 @@ supabase/          SQL migrations
 
 ## Contributing
 
-Issues and pull requests are welcome. Please open an issue first for larger changes so we can agree on the approach.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Security
 
-Please don't report security problems in public issues. Email **info@daxisdigiweb.com** instead.
+Please don't report security problems in public issues. See [SECURITY.md](SECURITY.md).
 
 ## License
 
