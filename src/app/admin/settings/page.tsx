@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase/client'
 import { AdminShell } from '@/components/admin/AdminShell'
 import { PageHeader } from '@/components/admin/bits'
+import { EmailStatusCard } from '@/components/admin/EmailStatusCard'
 import { ShieldCheck, Palette, LifeBuoy, HardDrive, Info, CreditCard, ReceiptText, Database, Layers, Users } from 'lucide-react'
 
 function StatusDot({ state }: { state: 'live' | 'pending' }) {
@@ -59,6 +60,8 @@ export default function SettingsPage() {
             </ul>
           </div>
         </div>
+
+        <EmailStatusCard />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="card p-5">

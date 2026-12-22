@@ -5,6 +5,7 @@ import { useTenant } from '@/lib/tenant/TenantContext'
 import { supabase } from '@/lib/supabase/client'
 import { useEffect, useState } from 'react'
 import { InvitesPanel } from '@/components/shared/invites-panel'
+import { EmailSettingsCard } from '@/components/console/EmailSettingsCard'
 
 export default function SettingsPage() {
   const { currentTenant, currentTenantId } = useTenant()
@@ -27,6 +28,12 @@ export default function SettingsPage() {
         <button onClick={save} className="px-4 py-2 rounded text-white" style={{backgroundColor:'var(--brand)'}}>Save</button>
         <p className="mt-4 text-[var(--muted)]">Brand, domain, billing, users, feature flags.</p>
       </div>
+
+      {currentTenantId && (
+        <div className="mt-8">
+          <EmailSettingsCard key={currentTenantId} tenantId={currentTenantId} />
+        </div>
+      )}
 
       <div className="mt-8">
         <h2 className="text-lg font-semibold mb-1">Team &amp; invites</h2>

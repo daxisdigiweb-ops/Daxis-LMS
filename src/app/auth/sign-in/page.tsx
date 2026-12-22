@@ -48,9 +48,11 @@ function SignInInner() {
       setError('Please enter your email first.')
       return
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email)
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/reset-password`,
+    })
     if (error) setError(error.message)
-    else setResetMsg('If this email exists, we\'ve sent a reset link.')
+    else setResetMsg('If this email exists, we\'ve sent a reset link. Open it on this device, in this browser.')
   }
 
   return (
