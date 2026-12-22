@@ -10,13 +10,14 @@ import { useSuperAdmin } from '@/lib/auth/useSuperAdmin'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import { AccountMenu } from '@/components/shared/AccountMenu'
 import { useOpenDoubtCount } from '@/lib/doubts/useOpenDoubtCount'
-import { GraduationCap, LayoutDashboard, BookOpen, Users, Video, BarChart3, MessageCircleQuestion } from 'lucide-react'
+import { GraduationCap, LayoutDashboard, BookOpen, Users, Video, BarChart3, MessageCircleQuestion, FileText } from 'lucide-react'
 
 export const teachNav: { key: string; href: string; label: string; icon: any; badge?: 'doubts' }[] = [
   { key: 'dashboard', href: '/teach', label: 'Dashboard', icon: LayoutDashboard },
   { key: 'courses', href: '/teach/courses', label: 'Courses', icon: BookOpen },
   { key: 'students', href: '/teach/students', label: 'Students', icon: Users },
   { key: 'doubts', href: '/teach/doubts', label: 'Doubts', icon: MessageCircleQuestion, badge: 'doubts' },
+  { key: 'tests', href: '/teach/tests', label: 'Tests', icon: FileText },
   { key: 'live', href: '/teach/live', label: 'Live Classes', icon: Video },
   { key: 'analytics', href: '/teach/analytics', label: 'Analytics', icon: BarChart3 },
 ]

@@ -39,6 +39,8 @@ const nav: { href: string; label: string; icon: any; badge?: 'doubts' }[] = [
 ]
 
 function findActiveHref(pathname: string) {
+  // The test editor and results live under /console/tests but belong to the Tests menu.
+  if (pathname.startsWith('/console/tests')) return '/console/question-bank'
   let best = ''
   for (const item of nav) {
     if (pathname === item.href || pathname.startsWith(item.href + '/')) {
