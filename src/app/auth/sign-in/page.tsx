@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, Suspense } from 'react'
+import { useRef, useState, Suspense } from 'react'
 import { supabase } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Eye, EyeOff } from 'lucide-react'
@@ -13,6 +13,9 @@ function SignInInner() {
   const [error, setError] = useState('')
   const [resetMsg, setResetMsg] = useState('')
   const [showPass, setShowPass] = useState(false)
+  const [sendingReset, setSendingReset] = useState(false)
+  const [resetError, setResetError] = useState('')
+  const emailRef = useRef<HTMLInputElement>(null)
   const router = useRouter()
   const searchParams = useSearchParams()
   const asParam = searchParams.get('as') || ''
@@ -44,15 +47,26 @@ function SignInInner() {
   const handleForgot = async () => {
     setError('')
     setResetMsg('')
-    if (!email) {
-      setError('Please enter your email first.')
+    setResetError('')
+    // A browser can autofill the box without telling React, so read the box itself.
+    const address = (emailRef.current?.value || email).trim()
+    if (!address) {
+      setResetError('Type your email in the box above, then click here again.')
+      emailRef.current?.focus()
       return
     }
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/reset-password`,
-    })
-    if (error) setError(error.message)
-    else setResetMsg('If this email exists, we\'ve sent a reset link. Open it on this device, in this browser.')
+    setSendingReset(true)
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(address, {
+        redirectTo: `${window.location.origin}/auth/reset-password`,
+      })
+      if (error) setResetError(error.message)
+      else setResetMsg('If this email has an account, we\'ve sent a reset link. Open it on this device, in this browser.')
+    } catch {
+      setResetError('Could not send the reset link. Please try again.')
+    } finally {
+      setSendingReset(false)
+    }
   }
 
   return (
@@ -78,19 +92,22 @@ function SignInInner() {
             </div>
           )}
           {error && <div className="mb-4 text-sm text-[var(--danger)] bg-[var(--danger-bg)] border border-[var(--danger)]/20 rounded p-2">{error}</div>}
-          {resetMsg && <div className="mb-4 text-sm text-[var(--success)] bg-[var(--success-bg)] border border-[var(--success)]/20 rounded p-2">{resetMsg}</div>}
           <form onSubmit={handleSignIn} className="space-y-4">
             <div>
-              <label className="text-xs text-[var(--muted)]">Email</label>
-              <input className="w-full border border-[var(--border)] rounded-[12px] h-11 px-3 mt-1 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/30" type="email" value={email} onChange={e=>setEmail(e.target.value)} required />
+              <label htmlFor="email" className="text-xs text-[var(--muted)]">Email</label>
+              <input className="w-full border border-[var(--border)] rounded-[12px] h-11 px-3 mt-1 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/30" id="email" ref={emailRef} autoComplete="email" type="email" value={email} onChange={e=>setEmail(e.target.value)} required />
             </div>
             <div>
-              <label className="text-xs text-[var(--muted)]">Password</label>
+              <label htmlFor="password" className="text-xs text-[var(--muted)]">Password</label>
               <div className="relative">
-                <input className="w-full border border-[var(--border)] rounded-[12px] h-11 px-3 mt-1 pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/30" type={showPass ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} required />
-                <button type="button" onClick={()=>setShowPass(s=>!s)} className="absolute right-2 top-1/2 -translate-y-1/2">{showPass ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}</button>
+                <input className="w-full border border-[var(--border)] rounded-[12px] h-11 px-3 mt-1 pr-10 focus:outline-none focus:ring-2 focus:ring-[var(--brand)]/30" id="password" autoComplete="current-password" type={showPass ? 'text' : 'password'} value={password} onChange={e=>setPassword(e.target.value)} required />
+                <button type="button" aria-label={showPass ? 'Hide password' : 'Show password'} onClick={()=>setShowPass(s=>!s)} className="absolute right-2 top-1/2 -translate-y-1/2">{showPass ? <EyeOff className="w-4 h-4"/> : <Eye className="w-4 h-4"/>}</button>
               </div>
-              <button type="button" onClick={handleForgot} className="text-xs text-[var(--brand)] mt-1 inline-block">Forgot password?</button>
+              <button type="button" onClick={handleForgot} disabled={sendingReset} className="text-sm font-medium text-[var(--brand)] underline underline-offset-4 hover:no-underline py-2 disabled:opacity-60">{sendingReset ? 'Sending reset link…' : 'Forgot password?'}</button>
+              <div role="status">
+                {resetError && <p className="text-sm text-[var(--danger)] bg-[var(--danger-bg)] border border-[var(--danger)]/20 rounded p-2">{resetError}</p>}
+                {resetMsg && <p className="text-sm text-[var(--success)] bg-[var(--success-bg)] border border-[var(--success)]/20 rounded p-2">{resetMsg}</p>}
+              </div>
             </div>
             <button disabled={loading} className="w-full bg-[var(--brand)] text-white rounded-lg h-11 font-medium disabled:opacity-60 flex items-center justify-center gap-2">
               {loading && <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}

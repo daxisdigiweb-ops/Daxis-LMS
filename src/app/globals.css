@@ -196,3 +196,10 @@ nextjs-portal {
   .dx-hero::after { animation: none; opacity: 0; }
 }
 
+/* Tailwind 4 shows a plain arrow over buttons, which makes them look disabled. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
