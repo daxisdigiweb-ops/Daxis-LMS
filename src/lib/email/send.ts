@@ -194,7 +194,7 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
       subject,
       html,
       ...(text ? { text } : {}),
-      ...(finalReplyTo ? { reply_to: finalReplyTo } : {}),
+      ...(finalReplyTo ? { replyTo: finalReplyTo } : {}),
     })
     if (error) throw new Error(error.message || 'resend_error')
 

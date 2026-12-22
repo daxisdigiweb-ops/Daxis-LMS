@@ -73,7 +73,7 @@ cp .env.example .env.local
 | `SUPABASE_SERVICE_ROLE_KEY` | Server only | Needed for payment routes. Never expose it to the browser. |
 | `NEXT_PUBLIC_APP_URL`, `APP_BASE_URL` | Links and redirects | e.g. `http://localhost:3000` |
 | `RESEND_API_KEY`, `EMAIL_FROM_ADDRESS` | Transactional email | Optional |
-| `CRON_SECRET` | `/api/cron/keepalive` | Any long random string |
+| `CRON_SECRET` | `/api/cron/keepalive`, `/api/cron/class-reminders` (reminders do not run without it) | Any long random string |
 | `NEXT_PUBLIC_DEMO_WHATSAPP`, `NEXT_PUBLIC_DEMO_EMAIL` | Landing page "Book a demo" | Optional |
 
 ### 3. Set up the database
