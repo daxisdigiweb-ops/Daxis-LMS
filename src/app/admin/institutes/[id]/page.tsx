@@ -23,6 +23,8 @@ type Member = {
 
 type PlanRow = { id: string; name: string; price_minor: number | null; interval: string | null; currency: string | null }
 type InvoiceRow = {
+  note?: string | null
+  mode?: string | null
   id: string
   amount_minor: number | null
   currency: string | null
@@ -415,7 +417,7 @@ function DetailInner() {
               <li key={inv.id} className="flex items-center gap-3 py-2.5">
                 <div className="flex-1 min-w-0">
                   <div className="text-sm font-medium">{fmtDate(inv.created_at)}</div>
-                  <div className="text-xs text-[var(--muted-foreground)] truncate">{fmtDate(inv.period_start)} – {fmtDate(inv.period_end)}</div>
+                  <div className="text-xs text-[var(--muted-foreground)] truncate">{fmtDate(inv.period_start)} – {fmtDate(inv.period_end)}{inv.note ? ` · ${inv.note}` : ''}{inv.mode === 'test' ? ' · test, no real money' : ''}</div>
                 </div>
                 <span className="text-sm font-semibold whitespace-nowrap">{fmtPrice(inv.amount_minor, inv.currency)}</span>
                 <InvoiceStatusBadge status={inv.status} />

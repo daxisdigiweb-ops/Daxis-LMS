@@ -139,8 +139,8 @@ function BillingInner() {
                 <h2 className="font-semibold">What&apos;s wired today</h2>
               </div>
               <ul className="text-sm space-y-2.5 mt-3">
-                <li className="flex items-start gap-2"><span className="mt-1 w-1.5 h-1.5 rounded-full bg-amber-500 flex-none" /><span><b>Online payments are coming soon</b> — the payment gateway (PayGlocal) is pending approval. Storefront orders are recorded as pending until checkout goes live.</span></li>
-                <li className="flex items-start gap-2"><span className="mt-1 w-1.5 h-1.5 rounded-full bg-amber-500 flex-none" /><span><b>Subscription invoices aren&apos;t tracked yet</b> — there is no invoices table in the database, so renewals and plan invoices won&apos;t show until one is created.</span></li>
+                <li className="flex items-start gap-2"><span className="mt-1 w-1.5 h-1.5 rounded-full bg-amber-500 flex-none" /><span><b>This page shows student payments</b> collected by institutes through their own gateways. What institutes pay you is under Subscriptions.</span></li>
+                <li className="flex items-start gap-2"><span className="mt-1 w-1.5 h-1.5 rounded-full bg-amber-500 flex-none" /><span><b>Institute auto-pay</b> starts working once your Razorpay keys are added in Vercel.</span></li>
                 <li className="flex items-start gap-2"><span className="mt-1 w-1.5 h-1.5 rounded-full bg-amber-500 flex-none" /><span><b>MRR is estimated</b> from active institutes × their plan price — actual collections may differ.</span></li>
               </ul>
             </div>
@@ -152,7 +152,7 @@ function BillingInner() {
               <div className="py-10 text-center">
                 <Wallet className="w-8 h-8 text-[var(--muted-foreground)] mx-auto mb-3" />
                 <p className="font-medium mb-1">Ready when payments go live</p>
-                <p className="text-sm text-[var(--muted-foreground)] max-w-md mx-auto">Online checkout isn&apos;t live yet — the payment gateway (PayGlocal) is pending approval. Once it goes live, every payment lands here with its institute, method and status — no fake numbers until then.</p>
+                <p className="text-sm text-[var(--muted-foreground)] max-w-md mx-auto">When a student pays an institute online, the payment appears here with its institute, method and status.</p>
               </div>
             ) : (
               <div className="overflow-auto">

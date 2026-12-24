@@ -6,6 +6,7 @@ import { useAuth } from '@/lib/auth/AuthProvider'
 import { useRouter } from 'next/navigation'
 import { getRedirectPath } from '@/lib/auth/redirectForUser'
 import Link from 'next/link'
+import { rupees, withGst } from '@/lib/billing/shared'
 import './landing.css'
 
 const WHATSAPP = (process.env.NEXT_PUBLIC_DEMO_WHATSAPP || '').replace(/\D/g, '')
@@ -55,7 +56,9 @@ function Ic({ id, className = 'ic' }: { id: string; className?: string }) {
   return <svg className={className} aria-hidden="true"><use href={`#${id}`} /></svg>
 }
 
-export default function LandingClient() {
+export type LandingPlan = { id: string; name: string; price_minor: number; interval: string; max_learners: number | null; max_storage_gb: number | null }
+
+export default function LandingClient({ plans = [] }: { plans?: LandingPlan[] }) {
   const { user, loading } = useAuth()
   const router = useRouter()
   const [scrolled, setScrolled] = useState(false)
@@ -322,6 +325,7 @@ export default function LandingClient() {
             <a href="#features" onClick={e => jump(e, '#features')}>Features</a>
             <a href="#solutions" onClick={e => jump(e, '#solutions')}>Solutions</a>
             <a href="#how" onClick={e => jump(e, '#how')}>How it works</a>
+            {plans.length > 0 && <a href="#pricing" onClick={e => jump(e, '#pricing')}>Pricing</a>}
             <a href="#faq" onClick={e => jump(e, '#faq')}>FAQ</a>
           </nav>
           <div className="nav-actions">
@@ -351,6 +355,7 @@ export default function LandingClient() {
           <a href="#features" onClick={e => jump(e, '#features')}>Features <Ic id="i-arrow" /></a>
           <a href="#solutions" onClick={e => jump(e, '#solutions')}>Solutions <Ic id="i-arrow" /></a>
           <a href="#how" onClick={e => jump(e, '#how')}>How it works <Ic id="i-arrow" /></a>
+          {plans.length > 0 && <a href="#pricing" onClick={e => jump(e, '#pricing')}>Pricing <Ic id="i-arrow" /></a>}
           <a href="#faq" onClick={e => jump(e, '#faq')}>FAQ <Ic id="i-arrow" /></a>
         </nav>
         <p className="sheet-label">Login as</p>
@@ -857,7 +862,33 @@ export default function LandingClient() {
           </div>
         </section>
 
-        <section className="section alt" id="faq">
+        {plans.length > 0 && (
+          <section className="section alt" id="pricing">
+            <div className="container">
+              <div className="section-head reveal">
+                <span className="eyebrow">Pricing</span>
+                <h2>Simple monthly plans</h2>
+                <p>Every plan includes courses, live classes, tests and your own branding. Prices are in rupees, plus 18% GST.</p>
+              </div>
+              <ul className="price-grid">
+                {plans.map(p => (
+                  <li className="price-card" key={p.id}>
+                    <h3>{p.name}</h3>
+                    <p className="price-amt">{rupees(p.price_minor)}<small> / {p.interval}</small></p>
+                    <p className="price-gst">{rupees(withGst(p.price_minor).totalMinor)} with GST</p>
+                    <ul>
+                      {p.max_learners != null && <li><Ic id="i-check" />Up to {p.max_learners.toLocaleString('en-IN')} students</li>}
+                      {p.max_storage_gb != null && <li><Ic id="i-check" />{p.max_storage_gb.toLocaleString('en-IN')} GB storage</li>}
+                    </ul>
+                    <a className="btn btn-secondary btn-block" href="#demo" onClick={e => jump(e, '#demo')}>Book a demo</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+        )}
+
+        <section className={plans.length > 0 ? 'section' : 'section alt'} id="faq">
           <div className="container faq-grid">
             <div className="section-head left reveal">
               <span className="eyebrow">FAQ</span>
@@ -878,7 +909,7 @@ export default function LandingClient() {
           </div>
         </section>
 
-        <section className="section" id="demo">
+        <section className={plans.length > 0 ? 'section alt' : 'section'} id="demo">
           <div className="container">
             <div className="demo-card reveal">
               <div className="demo-copy">
@@ -937,6 +968,7 @@ export default function LandingClient() {
                   <li><a href="#features" onClick={e => jump(e, '#features')}>Features</a></li>
                   <li><a href="#solutions" onClick={e => jump(e, '#solutions')}>Solutions</a></li>
                   <li><a href="#how" onClick={e => jump(e, '#how')}>How it works</a></li>
+                  {plans.length > 0 && <li><a href="#pricing" onClick={e => jump(e, '#pricing')}>Pricing</a></li>}
                   <li><a href="#faq" onClick={e => jump(e, '#faq')}>FAQ</a></li>
                 </ul>
               </div>

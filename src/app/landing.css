@@ -42,3 +42,14 @@
   .lp .earn b{font-size:15px}
   .lp .earn small{font-size:11px}
 }
+
+.lp .price-grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:0;padding:0;list-style:none}
+.lp .price-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:28px;box-shadow:var(--shadow-sm)}
+.lp .price-card h3{font-size:18px;margin:0}
+.lp .price-amt{font-size:32px;font-weight:700;color:var(--foreground);margin:14px 0 2px;font-variant-numeric:tabular-nums}
+.lp .price-amt small{font-size:15px;font-weight:500;color:var(--muted)}
+.lp .price-gst{font-size:14px;color:var(--muted);margin:0}
+.lp .price-card ul{list-style:none;margin:20px 0 24px;padding:0;display:grid;gap:10px;font-size:15px}
+.lp .price-card ul li{display:flex;align-items:center;gap:10px}
+.lp .price-card ul .ic{width:18px;height:18px;flex:none;color:var(--success-strong)}
+.lp .price-card .btn{margin-top:auto}

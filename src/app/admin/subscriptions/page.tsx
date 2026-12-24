@@ -66,7 +66,7 @@ function SubsInner() {
     const [tenantQ, planQ, invoiceQ] = await Promise.all([
       supabase.from('tenants').select('id, name, slug, plan_id, status, trial_ends_at, current_period_end').order('created_at', { ascending: false }),
       supabase.from('plans').select('id, name, price_minor, interval, currency'),
-      supabase.from('institute_invoices').select('amount_minor, status, paid_at'),
+      supabase.from('institute_invoices').select('amount_minor, status, paid_at').neq('mode', 'test'),
     ])
     setTenants((tenantQ.data || []) as unknown as SubTenant[])
     setPlans((planQ.data || []) as unknown as PlanRow[])

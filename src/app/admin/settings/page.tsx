@@ -53,9 +53,9 @@ export default function SettingsPage() {
               <Database className="w-3.5 h-3.5" /> What&apos;s wired
             </div>
             <ul className="space-y-3 text-sm">
-              <li className="flex items-start gap-2.5"><StatusDot state="pending" /><span><b>Payments</b> — online checkout is coming soon (PayGlocal, pending approval); storefront orders are recorded as pending until then.</span></li>
+              <li className="flex items-start gap-2.5"><StatusDot state="pending" /><span><b>Payments</b> — institutes connect their own gateway for student fees. Institutes pay you by auto-pay once your Razorpay keys are added in Vercel.</span></li>
               <li className="flex items-start gap-2.5"><StatusDot state="live" /><span><b>Plans &amp; institute plan assignment</b> — managed under Plans and on each institute (there is no separate global &ldquo;default plan&rdquo; yet).</span></li>
-              <li className="flex items-start gap-2.5"><StatusDot state="pending" /><span><b>Subscription invoices</b> — no invoices table exists yet, so renewals aren&apos;t tracked.</span></li>
+              <li className="flex items-start gap-2.5"><StatusDot state="live" /><span><b>Subscription payments</b> — recorded on each institute, by hand or by auto-pay.</span></li>
               <li className="flex items-start gap-2.5"><StatusDot state="pending" /><span><b>Platform settings storage</b> — no settings table exists yet (identity above is theme-driven).</span></li>
             </ul>
           </div>

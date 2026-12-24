@@ -192,7 +192,7 @@ export function ConsoleShell({ children }: { children: React.ReactNode }) {
           </div>
         </aside>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <header className="sticky top-0 z-10 bg-[var(--surface-glass)] border-b border-[var(--border)] backdrop-blur-[14px]">
             <div className="flex items-center gap-4 px-4 py-3">
               <button className="md:hidden" onClick={()=>setMobileOpen(v=>!v)} aria-label="Menu"><Menu className="w-5 h-5" /></button>

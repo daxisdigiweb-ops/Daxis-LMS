@@ -5,7 +5,7 @@
 - [ ] Run `bun run build` locally, confirm 0 errors
 - [ ] Run QA checklist
 - [ ] Create Supabase storage bucket `lms-videos`
-- [ ] Set up payment gateway (PayGlocal) webhook URL once approved: `https://<domain>/api/payments/webhook`
+- [ ] Set up D-Axis's Razorpay webhook (all `subscription.*` events): `https://www.daxislms.com/api/webhooks/platform/razorpay`
 
 ## Deploy
 - `bun install`

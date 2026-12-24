@@ -29,7 +29,7 @@
 
 ## Stage 9 Payments
 - [ ] Create order API
-- [ ] Payment gateway (PayGlocal) checkout opens
+- [ ] Institute auto-pay checkout (Razorpay) opens from Console > Billing
 - [ ] Webhook updates invoice & tenant pack
 
 ## Stage 11 AI

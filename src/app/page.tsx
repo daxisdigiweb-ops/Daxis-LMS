@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import LandingClient from './LandingClient'
+import { createClient } from '@supabase/supabase-js'
+import LandingClient, { type LandingPlan } from './LandingClient'
 
 export const metadata: Metadata = {
   title: 'D-Axis LMS – Learning platform for Indian institutes',
@@ -20,6 +21,22 @@ export const metadata: Metadata = {
   },
 }
 
-export default function Page() {
-  return <LandingClient />
+// Prices come from the plans in the Control Panel, re-read every 5 minutes.
+export const revalidate = 300
+
+async function publicPlans(): Promise<LandingPlan[]> {
+  try {
+    const supabase = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, { auth: { persistSession: false } })
+    const { data } = await supabase
+      .from('plans')
+      .select('id, name, price_minor, interval, max_learners, max_storage_gb')
+      .eq('is_public', true).eq('currency', 'INR').gt('price_minor', 0).order('price_minor')
+    return (data as LandingPlan[]) || []
+  } catch {
+    return [] // the page works without the pricing section
+  }
+}
+
+export default async function Page() {
+  return <LandingClient plans={await publicPlans()} />
 }
